@@ -9,6 +9,7 @@ import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
 import {makeGraduation} from './graduation.js'
+import {flightPage} from './flight-page.js'
 import {makeStars,nightMark} from './stargaze.js'
 import {bookChoice} from './loan.js'
 import {makeReader} from './reader.js'
@@ -123,7 +124,7 @@ function photo(key){
   if(mode!=='photo')underPhoto=mode
   close();setMode('photo');shotKey=key
   $('shotTitle').textContent=SHOTS[key].label
-  $('lens').textContent='黄花园  /  取景 '+String(Object.keys(SHOTS).indexOf(key)+1).padStart(2,'0')
+  $('lens').textContent=(key==='zhengxin'?'校方旧照  /  2019 · ':'黄花园  /  取景 ')+String(Object.keys(SHOTS).indexOf(key)+1).padStart(2,'0')
   for(const b of $('strip').children)b.setAttribute('aria-current',String(b.dataset.key===key))
   size();body.dataset.ready=key
 }
@@ -276,17 +277,20 @@ function place(p){
       paragraph('会自动顺着跑道前进。按住加速键或空格冲刺，松开恢复体力。左右可以换道，下方向减速。随时可以暂停或停下来散步。','muted')
     }
   }
-  memoryChoice(paper,p,state,key=>{
+  const collect=key=>{
     state.wishes[p.id]=key
     visit(p.id,true)
     if(walk)updateNear(walk.near)
     updateStamp()
-  })
+  }
+  if(p.id==='zhixing')flightPage(paper,state,collect,reduced)
+  else memoryChoice(paper,p,state,collect)
   if(p.id==='clock'){
     nightMark(paper,state.wishes.stars)
     button(row(),'到钟楼下画星图',drawStars,'solid','moon')
     if(has3D&&!reading)button(row(),'取景 · 钟楼夜色',()=>photo('nocturne'),'line','camera')
   }
+  if(p.id==='album'&&has3D&&!reading)button(row(),'放大模型 · 正心楼旧影',()=>photo('zhengxin'),'line','camera')
   if(p.id==='pavilion'&&has3D&&!reading)button(row(),'进亭里坐下',breakTime,'solid','sun')
   const actions=row()
   const stamp=button(actions,'',()=>{
@@ -303,7 +307,7 @@ function place(p){
     stamp.append(collected?'已收入手记':'盖上「'+p.stamp+'」')
   }
   updateStamp()
-  if(p.photo&&has3D)button(actions,'取景',()=>photo(p.photo),'line','camera')
+  if(p.photo&&has3D&&p.id!=='album')button(actions,'取景',()=>photo(p.photo),'line','camera')
   if(has3D&&walk.near!==p)button(actions,'到这里',()=>jumpTo(p),'line','point')
   if(p.id==='quay')graduationOption()
   const next=places[(places.indexOf(p)+1)%places.length]
@@ -363,6 +367,7 @@ function about(){
   panel('高中岛　/　取景说明','北区路五十一号','about')
   paragraph('取景自重庆市巴蜀中学校黄花园校区。校门、至善楼与菩提树以学校公开照片为主要参考，按多个角度估计可见的比例。')
   paragraph('尺度、高差、未见立面与连接各处的道路经过艺术处理。这里的同学、情节和对话都是虚构的。','muted')
+  paragraph('取景簿里的正心楼来自学校 2019 年旧照，校区归属与原址还有待核实。在岛上散步时，它只出现在展台模型里。','muted')
   paragraph('游戏可离线运行。进度只保存在本浏览器，和其他站点、设备之间不会自动同步。','muted')
   paragraph('高中岛　·　'+document.querySelector('meta[name="island-release"]').content,'muted')
   button(row(),'返回',reading?journal:close,'solid','back')
@@ -478,6 +483,7 @@ function draw(){
     return
   }
   if(mode==='rest')quiet.update(reduced?0:clock)
+  world.albumScale(mode==='photo'&&shotKey==='zhengxin')
   world.librarySign(mode==='photo'&&shotKey==='bookSide')
   world.detail(camera,mode==='photo'||mode==='welcome'||mode==='stars'?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight)
   world.update(mode==='photo'||mode==='stars'||reduced?0:clock)

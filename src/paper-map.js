@@ -3,8 +3,8 @@ import {places,nearestPlace} from './places.js'
 import {rng,PI} from './math.js'
 
 // A souvenir drawing, with deliberately folded distances and no geographic coordinates.
-const positions={track:[59,62],clock:[185,57],hall:[311,47],bodhi:[308,138],gallery:[122,156],jingyuan:[215,177],
-  library:[427,47],pavilion:[431,139],avenue:[327,232],motto:[427,277],gate:[213,276],quay:[62,270]}
+const positions={track:[59,62],clock:[185,57],hall:[311,47],bodhi:[266,148],gallery:[66,162],jingyuan:[165,164],
+  library:[427,47],pavilion:[465,152],zhixing:[366,158],avenue:[361,268],album:[465,256],motto:[262,274],gate:[162,267],quay:[62,270]}
 function sketch(){
   const r=rng(511)
   const rect=(x,y,w,h,c,rad=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+c+'"/>'
@@ -21,7 +21,7 @@ function sketch(){
   svg+='<g stroke-width="1.6" stroke="#9bb284" opacity=".61">'
   for(let j=0;j<5;j++)svg+='<path d="M-5 '+(132+j*6)+'Q89 '+(125+j*5)+' 136 '+(180+j*6)+'T332 '+(173+j*6)+'T527 '+(200+j*7)+'"/>'
   svg+='</g>'
-  const route='M46 264L113 247Q151 224 175 255L211 276Q293 275 342 261T419 275Q400 219 328 211Q393 183 431 132Q368 103 295 131L224 122Q181 105 186 65L72 76L61 125Q93 142 143 148Q191 145 224 122M295 130L316 43M431 132Q478 83 427 47L316 43M431 132Q363 175 215 177L143 148'
+  const route='M46 264L113 247Q124 238 162 267L261 274Q311 251 361 268T465 256Q471 196 366 158L465 152Q368 103 271 139L224 122Q181 105 186 65L72 76L61 125Q93 142 143 148Q191 145 224 122M271 139L316 43M465 152Q478 83 427 47L316 43M465 152Q363 175 165 164L66 162'
   svg+='<path d="'+route+'" stroke="#ccb884" stroke-width="19" stroke-linecap="round"/><path d="'+route+'" stroke="#fff4ce" stroke-width="14" stroke-linecap="round"/>'
   const tree=(x,y,size,k=0)=>{
     let v=circle(x+2,y+4,size,'#386b4938')
@@ -51,11 +51,13 @@ function sketch(){
   }
   svg+=house(208,26,162,37,12)+house(174,16,30,49,3)+circle(189,30,10,'#f8e5b6')
   svg+='<path d="M189 24V30L195 32" stroke="#774836" stroke-width="1.8"/>'
-  svg+=house(381,66,107,21,8)+house(388,249,78,16,6)
-  svg+=house(174,158,79,22,4)+tree(196,178,9,1)+tree(212,177,8,1)+tree(231,177,8,1)
+  svg+=house(381,66,107,21,8)+house(222,244,78,16,6)+house(439,219,52,22,4)
+  svg+=house(131,137,79,22,4)+tree(154,167,9,1)+tree(170,166,8,1)+tree(189,166,8,1)
+  svg+=house(329,113,79,32,6)+tree(397,144,11,2)+tree(343,144,12,1)
+  svg+=rect(447,125,32,21,'#973c29')+'<path d="M440 125Q457 124 463 106Q471 124 486 125L480 130H446Z" fill="#454741"/>'
   svg+=tree(291,105,25,0)+tree(277,94,17,1)+tree(301,91,19,3)
-  svg+=rect(173,238,12,32,'#ca9c73')+rect(241,238,12,32,'#ca9c73')
-  svg+='<path d="M171 241Q213 249 255 241" stroke="#976547" stroke-width="9"/>'
+  svg+=rect(122,231,12,32,'#ca9c73')+rect(190,231,12,32,'#ca9c73')
+  svg+='<path d="M120 234Q162 242 204 234" stroke="#976547" stroke-width="9"/>'
   svg+=rect(36,237,47,25,'#aa804a',3)
   svg+='<path d="M110 246L64 248" stroke="#987648" stroke-width="17"/><path d="M34 212L71 212L63 221H45Z" fill="#945849"/>'
   svg+=rect(44,205,19,7,'#fcf1c7',2)

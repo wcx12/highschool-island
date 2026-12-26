@@ -88,7 +88,26 @@ void main(){
   // A small bloom from the light gap in the canopy. Aspect comes from the actual buffer.
   vec2 q=(tex-flare)/size;
   float d=length(q);
-  if(glare>.5){
+  if(glare<-.5){
+    // Two old lenses. A bright glint at the edge of the sky and a warmer, closer portrait.
+    if(glare< -1.5){
+      vec2 nearPane=(tex-.5)/size;
+      float radius=length(nearPane);
+      float rimLight=smoothstep(.18,.65,tex.y)*(1.-smoothstep(9.,34.,center));
+      color*=vec3(1.012,.992,.968);
+      color*=1.-.15*smoothstep(.47,.92,radius);
+      color+=vec3(.24,.225,.055)*rimLight*smoothstep(.18,.43,color.g);
+      vec2 sunPoint=nearPane-vec2(-.312,.35);
+      color+=vec3(.32,.278,.15)*exp(-dot(sunPoint,sunPoint)*12.);
+      vec2 spot=nearPane-vec2(-.111,.32);
+      color+=vec3(.103,.082,.055)*(1.-smoothstep(.051,.066,length(spot)));
+    }else{
+      float canopy=1.-smoothstep(6.1,13.,center);
+      color=mix(color*vec3(.985,1.006,1.045),color*vec3(1.51,1.3,1.13),canopy);
+      color+=vec3(.034,.029,.034)*exp(-dot(q,q)*7.);
+      color+=.006;
+    }
+  }else if(glare>.5){
     // Veiling glare and two broad lens reflections in the backlit courtyard.
     vec2 ref=(.5-flare)/size;
     vec2 g=q-ref*.818;
@@ -127,17 +146,20 @@ export function makePortraitLens(){
   let target=null
   function draw(renderer,scene,camera,plate){
     renderer.getDrawingBufferSize(dim)
+    const samples=plate.depth&&dim.x*dim.y<=1220000&&renderer.capabilities.maxSamples>=4&&renderer.getContext().getContextAttributes()?.antialias?4:0
+    if(target&&target.samples!==samples)release()
     if(!target){
       target=new T.WebGLRenderTarget(dim.x,dim.y,{
-        format:T.RGBAFormat,type:T.UnsignedByteType,
+        format:T.RGBAFormat,type:T.UnsignedByteType,samples,
         colorSpace:T.SRGBColorSpace,depthTexture:new T.DepthTexture(dim.x,dim.y,T.UnsignedIntType)
       })
       uniforms.sceneColor.value=target.texture
       uniforms.sceneDepth.value=target.depthTexture
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
-    uniforms.glare.value=plate.lens==='night'?2:plate.lens==='glare'?1:0
-    if(uniforms.glare.value)uniforms.focus.value.set(53,37)
+    uniforms.glare.value=plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
+    if(plate.depth)uniforms.focus.value.set(...plate.depth)
+    else if(uniforms.glare.value)uniforms.focus.value.set(53,37)
     else uniforms.focus.value.set(10.2,72)
     uniforms.frameScale.value=Math.min(1,dim.x/dim.y*plate.camera.height/plate.camera.width)
     uniforms.nearClip.value=camera.near
@@ -145,7 +167,7 @@ export function makePortraitLens(){
     if(plate.glow){
       source.fromArray(plate.glow).project(camera)
       uniforms.flare.value.set(.5+.5*source.x,.5+.5*source.y)
-    }
+    }else uniforms.flare.value.set(-3,3)
     const wasAuto=renderer.info.autoReset
     renderer.info.autoReset=false
     renderer.info.reset()

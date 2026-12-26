@@ -1,5 +1,6 @@
 import {trackPin} from './oval.js'
 import {galleryPoint} from './promenade.js'
+import {classPorch,albumStand} from './schoolrooms-plan.js'
 import {outsideLibrary} from './library-plan.js'
 import {pavilion} from './garden-plan.js'
 import {entranceStop} from './district.js'
@@ -14,6 +15,12 @@ export const places=[
   {id:'avenue',name:'梧桐大道',short:'梧桐',...entranceStop(-14.8,-69),range:6,stamp:'叶脉',action:'拾一片梧桐叶',
     intro:'一边是树和长栏杆，一边是石墙。越往上走，操场上的声音越清楚。',
     detail:'路旁有三片不同颜色的叶子。挑一片夹进书页，留到毕业再打开。'},
+  {id:'album',name:'旧照展台',short:'旧照',...albumStand,range:5.44,photo:'zhengxin',stamp:'旧影',action:'看展台上的模型',
+    intro:'一张小桌子，放得下整幢楼。抬头看两层凸出来的挑台，屋檐转角上还有一道细白边。',
+    detail:'这件小模型取材于学校 2019 年的正心楼老照片。楼址和所属校区待考。展台是岛上的一处虚构场景。'},
+  {id:'zhixing',name:'知行楼',short:'知行',...classPorch,range:7.58,photo:'zhixing',stamp:'纸翼',action:'折一架纸飞机',
+    intro:'抬头是三个深色的字。风从花架里穿过，吹得练习本哗啦响。',
+    detail:'下课还有几分钟。用一张写满草稿的纸，试试怎样让它飞得更远。'},
   {id:'pavilion',name:'勖艾亭',short:'勖艾',...entranceStop(pavilion.x,pavilion.z+5.31),range:6.08,photo:'pavilion',stamp:'歇脚',action:'在亭里歇一会儿',
     intro:'从绿叶间钻过去，六根红柱撑起一圈灰瓦。椅背向外弯，书包刚好能塞在脚边。',
     detail:'午休还有一会儿。旁边空着半张长凳，风吹得饭盒的塑料袋沙沙响。'},

@@ -20,6 +20,10 @@
 
 [冬夜仰望钟楼](https://wcx12.github.io/highschool-island/#photo-nocturne)取景参考[校方钟楼图组](https://bashu.com.cn/BsNew/9002)。在手记或地图到“钟楼”，选“到钟楼下画星图”。从亮圈出发，点相邻的星星，一笔连完纸船、信封或纸飞机。电脑也能按数字键，退格键撤销，H 提示。星图和灯光演出为游戏创作。
 
+在地图点“知行”，到[知行楼](https://wcx12.github.io/highschool-island/#photo-zhixing)前折飞机。向右划出手，也可以用角度和力度滑块试飞。让它落在长凳前的红线，或换种折法比一比最远距离。手记和阅读版都会保留上一次试飞的机型及最远成绩。
+
+“旧照”是岛上虚构的展台。可以放大[正心楼旧影](https://wcx12.github.io/highschool-island/#photo-zhengxin)，观察校方 [2019 年照片](https://bashu.com.cn/BsNew/9005)中的转角和挑台。原址与校区归属仍待核实。知行楼正面参考[校方照片](https://bashu.com.cn/BsNew/9003)，花架和投掷游戏是自行创作的。
+
 ## 毕业日与大学来信
 
 从手记或江边小站进入“毕业日”。可以跳过、仅下载，或把一张卡留在浏览器。可选附上你挑选的梧桐叶。卡片采用 UTF-8 JSON，一张卡最多 240 个 Unicode 码点。文件和本地副本均为明文，请避免写入个人隐私。
@@ -47,6 +51,6 @@ npm run build
 npm start
 ```
 
-打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。触屏窗口和硬件参数模拟不能替代手机实测。
+打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。触屏窗口和硬件参数模拟不能替代手机实测。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。

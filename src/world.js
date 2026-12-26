@@ -13,6 +13,7 @@ import {cityMaterials,cityWest} from './city.js'
 import {fieldBank} from './bank.js'
 import {avenue} from './avenue.js'
 import {courtyard} from './jingyuan.js'
+import {makeSchoolrooms} from './schoolrooms.js'
 import {makeLibrary} from './library.js'
 import {buildPavilion} from './pavilion.js'
 import {buildSlope} from './slope.js'
@@ -39,6 +40,7 @@ export function buildWorld(renderer,tier='high'){
   buildSlope(arrival)
   buildPavilion(arrival)
   courtyard(root)
+  const albumScale=makeSchoolrooms(arrival)
   const librarySign=makeLibrary(arrival)
   const river=riverScene(arrival,light)
   terraceGarden(root)
@@ -62,5 +64,5 @@ export function buildWorld(renderer,tier='high'){
     light.sun.shadow.dispose()
     light.sun.shadow.map=null
   }
-  return {scene,light,palette,update,dispose,detail,librarySign}
+  return {scene,light,palette,update,dispose,detail,librarySign,albumScale}
 }

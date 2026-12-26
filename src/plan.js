@@ -4,6 +4,7 @@ import straight from './field.json' with {type:'json'}
 import {RAD} from './math.js'
 import inside from './reading.json' with {type:'json'}
 import night from './nocturne.json' with {type:'json'}
+import {studyShots} from './schoolrooms-plan.js'
 import {libraryShots} from './library-plan.js'
 import {angle,high,yardFocus,yardVector} from './district.js'
 import plaza from './plaza.json' with {type:'json'}
@@ -33,7 +34,7 @@ export const SHOTS={
     glow:[jia.base[0]+21.352,high+21.313,jia.base[2]-17.575]},
   yi:courtShot(yi,'静远楼乙','一排圆树','square'),
   nocturne:{title:'自习课的灯',label:'钟楼夜色',camera:night,base:HALL,focus:[37,25,-191,38],sky:'noir',lens:'night'},
-  ...libraryShots,
+  ...libraryShots,...studyShots,
   readingHall:{title:'留到一百零三页',label:'阅览室',camera:inside.view,base:[0,0,0],interior:true}
 }
 export function setPlate(cam,shot,w,h){

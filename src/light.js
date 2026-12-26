@@ -59,6 +59,8 @@ void main(){
 export const SKIES={
   noir:{label:'冬夜自习',zenith:'#161125',horizon:'#583342',sky:'#9a90cf',ground:'#9c677e',ambient:.307,beam:'#d87962',brightness:.096,glow:'#c07460',sun:[-.47,.31,-.58],mist:'#492e38',density:.0051,cloud:.04,stars:1},
   oldLibrary:{label:'书窗 · 秋晨',zenith:'#87aacf',horizon:'#f5f4ef',sky:'#dae6f4',ground:'#dfc9a4',ambient:1.61,beam:'#fff4dc',brightness:3.73,glow:'#fffee1',sun:[.29,.84,.91],mist:'#f7efe6',density:.0028,cloud:.073,stars:0},
+  porch:{label:'知行 · 午间',zenith:'#8ab1cf',horizon:'#fbf2ec',sky:'#e1eafc',ground:'#e3d4cc',ambient:2.673,beam:'#fff8ed',brightness:3.27,glow:'#ffeacf',sun:[.93,.94,-.16],mist:'#dfe6ef',density:.0014,cloud:.22,stars:0},
+  album:{label:'旧相册 · 放晴',zenith:'#45abe4',horizon:'#d3e3eb',sky:'#ecf6fb',ground:'#f5dcc4',ambient:2.072,beam:'#fff5e2',brightness:3.52,glow:'#fff6de',sun:[.16,.93,1.13],mist:'#ffeed8',density:.003,cloud:.41,stars:0},
   sunLibrary:{label:'书窗 · 晴天',zenith:'#739bc2',horizon:'#faf0e6',sky:'#ecf0fe',ground:'#efdbcc',ambient:1.02,beam:'#fff6ec',brightness:4.23,glow:'#ffeece',sun:[.53,.79,.91],mist:'#dde5f4',density:.0033,cloud:.2,stars:0},
   haze:{label:'晴天 · 树梢',zenith:'#efeff0',horizon:'#ffffff',sky:'#f1f5ff',ground:'#f6f4f0',ambient:2.89,beam:'#fffde1',brightness:3.45,glow:'#ffffe7',sun:[-.79,.83,-.42],mist:'#ecf2fa',density:.0066,cloud:.18,stars:0},
   square:{label:'庭院 · 下午',zenith:'#83a8d9',horizon:'#f3f7fe',sky:'#eff6ff',ground:'#eddfcd',ambient:1.51,beam:'#fff2dd',brightness:3.82,glow:'#ffe9ba',sun:[-.79,.61,.87],mist:'#d5e2f1',density:.0037,cloud:.12,stars:0},

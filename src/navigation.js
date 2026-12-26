@@ -1,6 +1,7 @@
 import {clamp,dist} from './math.js'
 import {goalPosts} from './oval.js'
 import {toYard} from './district.js'
+import {studyWalls,studyLawn,studyStems} from './schoolrooms-plan.js'
 import {libraryLawn,libraryWalls} from './library-plan.js'
 import {promenadeWalls} from './promenade.js'
 import {courtWalls,courtStems} from './jingyuan-plan.js'
@@ -12,7 +13,7 @@ export const lawns=[
   [17,95,-187.6,-135],[88,125,-182,-134]
 ]
 const arrivalLawns=[
-  libraryLawn,
+  libraryLawn,studyLawn,
   [-43.16,-11,16.34,31.18],[-42.64,-23.57,30.45,41.9],
   [-13,14,-40,31],[-14,26,-31,-7],[-23,24,-42,-24],
   [-21,24,-99,-39],[-29,9,-146,-57],[-58,-22,-146,-86],
@@ -28,14 +29,14 @@ export const barriers=[
   [-103,-16,-211,-207.23],[-16,-10,-211,-205.86],[-10,5,-211,-202.71],[5,21,-211,-195.75]
 ]
 const arrivalWalls=[
-  ...slopeWalls,...gardenWalls,...libraryWalls,
+  ...slopeWalls,...gardenWalls,...libraryWalls,...studyWalls,
   [-41.55,-38.42,30.69,31.49,1.07],[-31.8,-28.69,30.66,31.56,1.07],[-43.3,-40.76,39.91,42.4,1.44],[-25.58,-23.18,39.92,42.42,1.44],
   [-13.9,-8.08,-2.74,2.1],[8.08,13.9,-2.74,2.1],[-36,-11,-.7,.5],[11,36,-.7,.5],
   [-2.96,17.18,-37.5,-28.69],[-15.51,-2.62,-43.74,-32.04],[16.1,22.52,-40.69,-32.14],
   [15.3,28,-33,-.76],[-28,-14.38,-23.82,-.76]
 ]
 export const rounds=[...courtStems,[50,-188.1,1],[68,-188.1,1],...goalPosts]
-const arrivalPosts=[...slopeStems,...[-1,1].flatMap(s=>[[s*5.47,-.43,.659],[s*6.065,-2.623,.668],[s*9.46,2.69,.94],[s*11.88,-6,.34]])]
+const arrivalPosts=[...slopeStems,...studyStems,...[-1,1].flatMap(s=>[[s*5.47,-.43,.659],[s*6.065,-2.623,.668],[s*9.46,2.69,.94],[s*11.88,-6,.34]])]
 export const playerRadius=.34
 function contains(x,z,rects,r=0,ht=-1){
   for(const a of rects){
