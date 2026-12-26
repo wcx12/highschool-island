@@ -27,6 +27,43 @@ void main(){
   float radius=coc(center);
   vec3 color=texture2D(sceneColor,tex).rgb;
   vec2 size=pixel/pixel.y*frameScale;
+  if(glare>1.5){
+    vec2 q=(tex-.5)/size;
+    // Light diffused through a hazy, partly clouded sky. The material uses
+    // standard linear RGB here, and the output transfer function below.
+    float angular=noise(gl_FragCoord.yx)*6.28319;
+    vec2 dir=vec2(cos(angular),sin(angular));
+    mat2 spin=mat2(-.73737,.67549,-.67549,-.73737);
+    vec3 haze=vec3(0.);
+    vec3 local=vec3(0.);
+    for(int i=0;i<19;i++){
+      float r=(float(i)+.5)/19.;
+      dir=spin*dir;
+      vec3 lit=texture2D(sceneColor,tex+dir*r*r*size*.037).rgb;
+      haze+=max(lit-vec3(.147,.106,.108),vec3(0.));
+      if(i<6)local+=lit;
+    }
+    float radial=dot(q,q);
+    float farBuilding=smoothstep(93.,145.,center)*(1.-smoothstep(360.,590.,center));
+    float object=1.-smoothstep(125.,600.,center);
+    float dim=1.-smoothstep(.025,.254,color.r+color.g+color.b);
+    color=mix(color,local/6.,.27*object);
+    color*=mix(vec3(1.),vec3(.65,.688,.715),object*dim);
+    color+=vec3(.016,.011,.018)*exp(-2.91*radial)*dim*object;
+    color+=vec3(.052,.027,.014)*exp(-14.*dot(q-vec2(.2,-.175),q-vec2(.2,-.175)))*dim*.086;
+    color+=haze*(.297/19.);
+    color*=1.-farBuilding*.64;
+    color*=1.-.369*smoothstep(.076,.954,radial);
+    color+=vec3(.0039,.0045,.0057)*smoothstep(.092,.641,radial);
+    vec3 grainSeed=fract(gl_FragCoord.xyx*vec3(.1031,.1030,.0973));
+    grainSeed+=dot(grainSeed,grainSeed.yzx+33.33);
+    float grit=fract((grainSeed.x+grainSeed.y)*grainSeed.z);
+    color+=(grit-.535)*(vec3(.0019)+.052*sqrt(color));
+    gl_FragColor=vec4(max(color,vec3(.00072)),1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    return;
+  }
   if(radius>.27){
     vec3 sum=color;
     float weight=1.;
@@ -99,7 +136,7 @@ export function makePortraitLens(){
       uniforms.sceneDepth.value=target.depthTexture
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
-    uniforms.glare.value=plate.lens==='glare'?1:0
+    uniforms.glare.value=plate.lens==='night'?2:plate.lens==='glare'?1:0
     if(uniforms.glare.value)uniforms.focus.value.set(53,37)
     else uniforms.focus.value.set(10.2,72)
     uniforms.frameScale.value=Math.min(1,dim.x/dim.y*plate.camera.height/plate.camera.width)

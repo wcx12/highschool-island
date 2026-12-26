@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {nightSkyGLSL} from './night-sky.js'
 import {clamp} from './math.js'
 
 // Distant haze, sky gradient and a sparse, procedurally lit cloud layer.
@@ -12,7 +13,7 @@ void main(){
 const skyFrag=`
 varying vec3 ray;
 uniform vec3 zenith, horizon, sun, glow;
-uniform float cloudiness, time, stars;
+uniform float cloudiness, time, stars, embers;
 float hash21(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);
   p3+=dot(p3,p3.yzx+33.33);
@@ -33,6 +34,7 @@ float vapour(vec2 p){
   p=m*p*2.24+5.;v+=.033*noise(p);
   return v;
 }
+${nightSkyGLSL}
 void main(){
   vec3 d=normalize(ray);
   float y=max(d.y,0.);
@@ -48,18 +50,14 @@ void main(){
     vec3 skyCloud=mix(horizon*.84,vec3(.99,.991,1.),day*.78)+.18*glow*pow(rd,4.);
     skyCloud*=1.-.16*smoothstep(.7,.93,f);
     c=mix(c,skyCloud,min(1.,clouds*(.64+.22*day)));
-    if(stars>.12){
-      vec2 sr=d.xz*500./(d.y+.32);
-      float flash=hash21(floor(sr));
-      float pin=1.-smoothstep(.025,.32,length(fract(sr)-.5));
-      c+=stars*step(.9975,flash)*pin*vec3(.76,.77,.85)*smoothstep(.02,.24,y);
-    }
   }
+  if(stars>.12)c=oldSky(d,c,embers);
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
 export const SKIES={
+  noir:{label:'冬夜自习',zenith:'#161125',horizon:'#583342',sky:'#9a90cf',ground:'#9c677e',ambient:.307,beam:'#d87962',brightness:.096,glow:'#c07460',sun:[-.47,.31,-.58],mist:'#492e38',density:.0051,cloud:.04,stars:1},
   oldLibrary:{label:'书窗 · 秋晨',zenith:'#87aacf',horizon:'#f5f4ef',sky:'#dae6f4',ground:'#dfc9a4',ambient:1.61,beam:'#fff4dc',brightness:3.73,glow:'#fffee1',sun:[.29,.84,.91],mist:'#f7efe6',density:.0028,cloud:.073,stars:0},
   sunLibrary:{label:'书窗 · 晴天',zenith:'#739bc2',horizon:'#faf0e6',sky:'#ecf0fe',ground:'#efdbcc',ambient:1.02,beam:'#fff6ec',brightness:4.23,glow:'#ffeece',sun:[.53,.79,.91],mist:'#dde5f4',density:.0033,cloud:.2,stars:0},
   haze:{label:'晴天 · 树梢',zenith:'#efeff0',horizon:'#ffffff',sky:'#f1f5ff',ground:'#f6f4f0',ambient:2.89,beam:'#fffde1',brightness:3.45,glow:'#ffffe7',sun:[-.79,.83,-.42],mist:'#ecf2fa',density:.0066,cloud:.18,stars:0},
@@ -78,7 +76,7 @@ export function makeLight(scene,renderer,palette,tier='high'){
   const uniforms={}
   for(const name of ['zenith','horizon','glow'])uniforms[name]={value:new T.Color()}
   uniforms.sun={value:new T.Vector3()}
-  for(const name of ['cloudiness','time','stars'])uniforms[name]={value:0}
+  for(const name of ['cloudiness','time','stars','embers'])uniforms[name]={value:0}
   const sky=new T.Mesh(new T.SphereGeometry(1,36,18),new T.ShaderMaterial({
     uniforms,vertexShader:skyVert,fragmentShader:skyFrag,side:T.BackSide,depthTest:false,depthWrite:false
   }))
@@ -118,6 +116,7 @@ export function makeLight(scene,renderer,palette,tier='high'){
     uniforms.sun.value.copy(dir)
     uniforms.cloudiness.value=s.cloud
     uniforms.stars.value=s.stars
+    uniforms.embers.value=name==='noir'?1:.27
     hemi.color.set(s.sky)
     hemi.groundColor.set(s.ground)
     hemi.intensity=s.ambient
@@ -126,8 +125,8 @@ export function makeLight(scene,renderer,palette,tier='high'){
     scene.fog.color.set(s.mist)
     scene.fog.density=s.density
     scene.background=new T.Color(s.horizon)
-    palette.get('lantern').emissive.set(name==='blue'?'#ffe2a0':'#937044')
-    palette.get('window').emissive.set(name==='blue'?'#8b5b2e':'#161d24')
+    palette.get('lantern').emissive.set(name==='noir'?'#34272f':name==='blue'?'#ffe2a0':'#937044')
+    palette.get('window').emissive.set(name==='noir'?'#090916':name==='blue'?'#15213b':'#161d24')
     focus(target.x,target.y,target.z,radius,true)
   }
   set('sun')

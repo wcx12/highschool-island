@@ -1,6 +1,7 @@
 import study from './study.json' with {type:'json'}
 import {PI,TAU,rng,lerp} from './math.js'
 import {shade,rectUV} from './mesh.js'
+import {lightHall} from './evening.js'
 import {HALL} from './plan.js'
 
 const p=study.zhishan.dim
@@ -68,7 +69,7 @@ function floorLine(b,y,i){
   b.box(0,y-.007,-1.39,W,.052,2.88,'#c8b49d','grain')
 }
 function gallery(b){
-  const random=rng(1933)
+  const random=rng(1933),rooms=[]
   // Deep covered galleries. Front, soffit, wall and railings are independent surfaces.
   b.box(0,12.01,-9.3,W+1.2,24.02,12.9,'#c7b196','stone')
   for(let k=1;k<=5;k++)floorLine(b,floors[k],k-1)
@@ -79,12 +80,11 @@ function gallery(b){
       const glaze=k===5?'#353535':'#c6b296'
       b.panel(mid,y+1.75,-2.831,p.bay,3.62,glaze,'grain',0,rectUV(p.bay,3.62),[.55,.55,.35,.35])
       const door=(!outside||i%3===0)&&k<5
-      if(door){
-        frontage(b,mid-1.68,y+.05,-2.746,1.48,2.91,true)
-        frontage(b,mid+.749,y+.95,-2.746,2.82,2.01)
-      } else {
-        frontage(b,mid,y+.85,-2.743,p.bay-.96,k===5?2.21:2.11)
-      }
+      const glass=door?
+        [[mid-1.68,y+.05,-2.746,1.48,2.91,true],[mid+.749,y+.95,-2.746,2.82,2.01]]:
+        [[mid,y+.85,-2.743,p.bay-.96,k===5?2.21:2.11]]
+      for(const window of glass)frontage(b,...window)
+      rooms.push({x:mid,y,glass,pitch:p.bay,ceiling:floors[k+1],level:k,bay:i})
       if(k>0&&k<5&&(outside||k>2))rails(b,mid,y+.02,.016,p.bay-.46,.95,26)
       if(k===5){
         b.panel(mid,y+.59,.01,p.bay-.36,1.1,'#a7c5ce','window')
@@ -130,6 +130,7 @@ function gallery(b){
     b.box(x,floors[5]+2.65,-.27,.558,3.89,.48,shale,'base')
     b.box(x,floors[5]+2.14,-.075,.79,.143,.652,'#786455','grain')
   }
+  return lightHall(b,rooms)
 }
 function portico(b) {
   const top=first+2*step+p.pediment,depth=p.project
@@ -167,8 +168,8 @@ function portico(b) {
   }
   b.panel(0,top-p.pediment*.51,depth*1.132,6.9,1.18,'#fffdf6',b.palette.label('至善楼',{style:'brush',spacing:.77,weight:400,ink:'#342321',shadow:false}))
 }
-function clockSurface(palette){
-  return palette.illustration('faceted-clock',768,768,(g,w,h)=>{
+function clockSurface(palette,evening=false){
+  return palette.illustration(evening?'evening-dial':'faceted-clock',768,768,(g,w,h)=>{
     g.translate(w/2,h/2)
     g.fillStyle='#f7e9be';g.fillRect(-384,-384,768,768)
     const ring=(r,c,weight)=>{
@@ -188,7 +189,8 @@ function clockSurface(palette){
       }
       g.restore()
     }
-    for(const [angle,len,width] of [[0,292,18],[5*PI/6,192,26]]){
+    const hands=evening?[[29*PI/30,291,19],[(7+29/60)*PI/6,209,31]]:[[0,292,18],[5*PI/6,192,26]]
+    for(const [angle,len,width] of hands){
       g.save();g.rotate(angle)
       g.fillStyle='#1e2226';g.beginPath()
       g.moveTo(-width*.46,52);g.lineTo(-width,-len*.63);g.lineTo(0,-len);g.lineTo(width,-len*.63);g.lineTo(width*.46,52);g.fill()
@@ -208,6 +210,7 @@ function tower(b) {
     t.box(w/2,height,-d/2,w+over,h,d+over,color,'base')
   }
   const dial=clockSurface(b.palette)
+  const dayMap=b.palette.get(dial).map,nightMap=b.palette.get(clockSurface(b.palette,true)).map
   function display(side,width,origin,angle){
     const q=t.fork(side,origin,angle)
     const h=high-p.clockDrop,diameter=3.36
@@ -232,6 +235,7 @@ function tower(b) {
     const q=t.fork('背面钟盘',pos,a)
     q.panel(0,high-p.clockDrop,.1,3.3,3.3,'#ffefc9',dial)
   }
+  return night=>{b.palette.get(dial).map=night?nightMap:dayMap}
 }
 function endWalls(b){
   for(const s of [-1,1]){
@@ -307,9 +311,8 @@ export function buildHall(root){
   const b=root.fork('至善楼',HALL)
   endWalls(b)
   returnElevation(b)
-  tower(b)
-  gallery(b)
+  const dial=tower(b),lighting=gallery(b)
   portico(b)
   b.contact(0,0,0,W+10.5,7.8,1,true)
-  return b
+  return night=>{dial(night);lighting.visible=night}
 }

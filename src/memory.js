@@ -1,7 +1,9 @@
 // The player's own writing is kept separately from these fixed, fictional memories.
+import {chartMemories} from './star-path.js'
 import {landscapeKeys} from './art-colors.js'
 export const fragments={
   jingyuan:landscapeKeys,
+  stars:chartMemories,
   library:[
     ['flood','水位线','借了《水位线》。第一页写着，水涨的时候，山也跟着变矮了一点。'],
     ['nest','巢','借了《巢》。夹在书里的草穗，长得像从书脊里钻出来的。'],

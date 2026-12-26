@@ -73,8 +73,9 @@ export function highRise(b,x,z,w,d,h,ink,style='row',base=-4,layers=Math.round(h
   if(seed%2)b.box(x,base+h+.15,z,w+.05,.36,d+.08,'#697277')
 }
 
-function roundedTower(root,x,z,h,n,angle,k){
+function roundedTower(root,x,z,h,n,angle,k,lamps){
   const b=root.fork('运动场背后的高层 '+k,[x,6.1,z],angle)
+  const windows=lamps.fork('山城零星灯光',[x,6.1,z],angle),scatter=rng(k*3131)
   const salmon='#e38f7c',cream='#f7d5b7',dark='#534a4c',shale='#526d72'
   const sill=7.73,top=h-3,dy=(top-sill)/n
   b.box(0,3.8,0,23.6,7.61,21.7,'#d59274','base')
@@ -119,6 +120,17 @@ function roundedTower(root,x,z,h,n,angle,k){
       b.quad(arc(a,4.96,y),arc(d,4.96,y),arc(d,4.96,y+.39),arc(a,4.96,y+.39),k?shale:'#9c5e42')
     }
   }
+  for(let i=0;i<n;i++){
+    const y=sill+(i+.61)*dy
+    for(const side of [-1,1]){
+      if(scatter()>.84){
+        const left=side*(5.74+scatter(0,.83))
+        const colour=i%2===0?'#f9a45d':'#fff3cc'
+        windows.panel(left,y,7.32,.712,.89,colour,'paint')
+        windows.panel(left+.74,y,7.32,.647,.85,shade(colour,.57),'paint')
+      }
+    }
+  }
   b.box(0,top+.64,0,13.92,1.37,13.75,dark)
   b.box(0,h-1,0,14.2,.35,13.88,shale)
   b.box(0,h-1.85,7.19,7.99,2.13,.66,dark)
@@ -133,8 +145,11 @@ function roundedTower(root,x,z,h,n,angle,k){
 }
 export function cityWest(root){
   // Exterior silhouette after the school sports photograph. Distant volume spacing is invented.
-  roundedTower(root,-120.3,-220.22,105.8,31,1.12,1)
-  roundedTower(root,-148.2,-202.7,83.7,25,1.26,2)
+  const lamps=root.fork('山城夜灯')
+  lamps.group.visible=false
+  roundedTower(root,-120.3,-220.22,105.8,31,1.12,1,lamps)
+  roundedTower(root,-148.2,-202.7,83.7,25,1.26,2,lamps)
+  roundedTower(root,-130.762,-240.337,110.36,33,1.117,3,lamps)
   const b=root.fork('层层楼影')
   for(const [i,v] of [
     [-108,-267,19,20,58,'#ddceb3','row'],[-86,-276,15,22,58,'#b9b7b1','row'],
@@ -142,4 +157,5 @@ export function cityWest(root){
     [-42,-279,21,19,64,'#9baeb0','grid'],[-21,-284,17,22,62,'#b9bfbc','grid'],
     [-126,-289,15,18,52,'#dfd2c0','row']
   ].entries())highRise(b,...v,-4,18,i*11+57)
+  return lamps.group
 }

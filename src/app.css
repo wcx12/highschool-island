@@ -4,6 +4,7 @@
 @import './room.css';
 @import './quiet.css';
 @import './reading.css';
+@import './stargaze.css';
 *{box-sizing:border-box}
 :root{
   --ink:#173e39;--ink2:#435b54;--cream:#fff8e8;--paper:#faf6e9;--stamp:#a63f2f;--gold:#f5c672;

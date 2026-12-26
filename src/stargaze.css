@@ -1,0 +1,71 @@
+body:not([data-mode=stars]) #stars,body[data-mode=stars] .topbar{display:none}
+body[data-mode=stars] #vignette{background:linear-gradient(110deg,#150d1f75,#380d2303 62%),linear-gradient(#19102e21,transparent 61%,#150d27a3)}
+#stars{position:absolute;inset:0;pointer-events:none;color:#fff5db}
+#stars.paper-sky{background:
+  radial-gradient(circle at 33% 30%,#ffe2b7 0 1px,transparent 1.6px) 0 0 / 53px 71px,
+  radial-gradient(circle at 61% 70%,#ffe4b97b 0 .8px,transparent 1.2px) 0 0 / 37px 43px,
+  radial-gradient(ellipse at 57% 46%,#713645,#271a31 63%,#130f20)}
+.stars-head{position:absolute;top:var(--top);left:var(--left);right:var(--right);display:flex;align-items:center;justify-content:space-between}
+.stars-head h2{font:600 clamp(20px,2.8vw,31px) / 1.4 var(--serif);letter-spacing:.07em;display:flex;align-items:center;gap:10px;text-shadow:0 1px 8px #27101c}
+.stars-head h2 svg{color:#ffd193}
+#stars .pill{background:#241927b8;border:1px solid #fff9dc80;color:#fff7e0;min-height:44px;transition:background .2s}
+#stars .pill:hover,#stars .pill:focus-visible{background:#694455}
+#stars :focus-visible{outline:2px solid #fee7ad;outline-offset:2px}
+.sky-panel{position:absolute;left:5.4%;top:calc(50% + 21px);transform:translateY(-50%);display:grid;justify-items:center;
+ width:min(45vw,560px);gap:8px;text-align:center}
+#constellations{display:flex;padding:2px;gap:3px;align-items:center;max-width:100%;background:#190f208a;border-radius:28px;pointer-events:auto}
+#constellations button{min-height:44px;padding:0 18px;font-size:15px;border-radius:23px}
+#constellations [aria-pressed=true],#stars #keepStar{background:#f8e5bb;color:#482331;font-weight:650}
+#starSquare{position:relative;width:clamp(228px,min(42vw,calc(100dvh - 293px)),480px);aspect-ratio:1;margin:0 auto;pointer-events:auto;touch-action:none;user-select:none}
+#starSquare>svg,#skyDots{position:absolute;inset:0;width:100%;height:100%}
+#starSquare line{fill:none;stroke-linecap:round}
+#pathsLeft{stroke:#fee2bdb0;stroke-width:.47;stroke-dasharray:1.1 1.9}
+#pathsDrawn{stroke:#ffdda0;stroke-width:.82;filter:drop-shadow(0 0 1px #feac54)}
+#skyDots button{position:absolute;width:44px;height:44px;translate:-50% -50%;border-radius:50%;touch-action:none;cursor:crosshair}
+#skyDots button:before{content:"";width:15px;height:15px;background:#fff3da;clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);position:absolute}
+#skyDots button:after{content:"";position:absolute;width:25px;height:25px;border:1px solid #e8caaa88;border-radius:50%;box-shadow:0 0 12px #ffc1773d,inset 0 0 9px #390f2991}
+#skyDots button span{position:absolute;left:85%;bottom:68%;font:600 12px/1.2 system-ui;color:#fff4d4;text-shadow:0 1px 4px #250b0e}
+#skyDots .node-on:before{background:#ffda87;width:23px;height:23px}
+#skyDots .node-active:after{border:2px solid #ffdc80;width:31px;height:31px;box-shadow:0 0 16px #fbd689b5,inset 0 0 8px #ffe9a5a1;animation:star-breathe 2.7s ease-in-out infinite}
+#skyDots .node-hint:after{border:2px dashed #faf8d5;background:#fff5de3a;box-shadow:0 0 12px #ffe9a7}
+#skyDots .node-on:after{border-color:#ffd79e8c}
+@keyframes star-breathe{50%{transform:scale(1.16)}}
+#stars.constellation-complete #skyDots span,#stars.constellation-complete #skyDots button:after{display:none}
+#stars.constellation-complete #skyDots button:before{background:#fff9cf}
+.star-progress{max-width:min(365px,100%);text-shadow:0 1px 7px #160d1f,0 2px 6px #160d1f;margin-top:-10px}
+.star-progress small{font-size:12px;color:#ffdb9e;letter-spacing:.1em}
+.star-progress p{margin:3px 0;font:500 18px/1.5 var(--hand);min-height:3em;text-wrap:balance}
+#starTools{display:flex;gap:8px;align-items:center}
+#stars #starTools .pill{min-width:64px;padding:0 16px}
+#starTools .pill:disabled{opacity:.55}
+.star-mark{display:flex;gap:14px;align-items:center;margin-top:13px;background:linear-gradient(125deg,#302138,#552938);color:#ffe9bf;border-radius:10px;padding:12px 16px}
+.star-mark svg{width:74px;flex:none;stroke:#ffd791;fill:#ffd791;stroke-width:1.53}
+.star-mark h3{font:600 17px/1.4 var(--serif)}
+#paper .star-mark p{color:#fff3dc;margin:5px 0 0;font:16px/1.53 var(--hand)}
+@media(max-width:800px) and (orientation:portrait){
+ .sky-panel{width:auto;left:var(--left);right:var(--right);top:auto;bottom:var(--bottom);transform:none;gap:7px}
+ #starSquare{width:clamp(226px,min(83vw,calc(100dvh - 292px)),480px)}
+ .star-progress p{font-size:17px}
+ #stars .star-progress{padding:2px 10px;border-radius:10px;background:#24142575;backdrop-filter:blur(7px)}
+}
+@media(max-height:620px) and (orientation:landscape){
+ .stars-head h2{display:none}
+ .stars-head{justify-content:flex-end}
+ .sky-panel{left:var(--left);right:var(--right);top:0;bottom:0;width:auto;transform:none;
+   grid-template-columns:45% 1fr;grid-template-rows:1fr auto auto auto;align-content:center;align-items:center;gap:6px}
+ #starSquare{grid-column:1;grid-row:1/5;width:clamp(224px,min(41vw,86dvh),462px)}
+ #constellations,.star-progress,#starTools{grid-column:2}
+ #constellations{grid-row:2}
+ .star-progress{grid-row:3;margin:1px 0;border-radius:12px;padding:2px 9px;background:#200f1c83;backdrop-filter:blur(8px)}
+ #starTools{grid-row:4;margin-bottom:clamp(18px,9vh,58px)}
+ .star-progress p{font-size:16px;max-width:min(305px,100%);color:#fffae2}
+}
+@media(max-width:640px){
+ #stars #starTools .pill{min-width:56px;font-size:14px;padding:0 10px}
+ #constellations button{padding:0 14px;font-size:14px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ .sky-panel{gap:3px}
+ .stars-head h2{font-size:18px}
+ .star-progress p{font-size:16px}
+}

@@ -9,6 +9,7 @@ import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
 import {makeGraduation} from './graduation.js'
+import {makeStars,nightMark} from './stargaze.js'
 import {bookChoice} from './loan.js'
 import {makeReader} from './reader.js'
 import {makeReadingHall} from './reading-hall.js'
@@ -26,7 +27,7 @@ const $=id=>document.getElementById(id)
 const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
 const storage=createSave(),state=storage.state
 let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader
-let lost=false,wasBusy=false
+let lost=false,wasBusy=false,starBook=null,starsRead=false
 let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
 let tier='high',movingFrame=null,toastTimer,has3D=false
@@ -150,6 +151,22 @@ function go(p){
   if(walk.near?.id===p.id)place(p)
   else walk.goTo(p)
 }
+function drawStars(){
+  starsRead=reading||!has3D
+  if(mode==='walk')remember()
+  close();setMode('stars')
+  $('stars').classList.toggle('paper-sky',starsRead)
+  starBook??=makeStars($('stars'),{
+    quit:()=>{
+      if(starsRead)readBook()
+      else begin()
+      place(placeById.clock)
+    },
+    keep:key=>{state.wishes.stars=key;visit('clock',true)}
+  })
+  starBook.start(state.wishes.stars)
+  if(!starsRead)size()
+}
 function enterLibrary(){
   if(!has3D||!walk)return
   remember()
@@ -265,6 +282,11 @@ function place(p){
     if(walk)updateNear(walk.near)
     updateStamp()
   })
+  if(p.id==='clock'){
+    nightMark(paper,state.wishes.stars)
+    button(row(),'到钟楼下画星图',drawStars,'solid','moon')
+    if(has3D&&!reading)button(row(),'取景 · 钟楼夜色',()=>photo('nocturne'),'line','camera')
+  }
   if(p.id==='pavilion'&&has3D&&!reading)button(row(),'进亭里坐下',breakTime,'solid','sun')
   const actions=row()
   const stamp=button(actions,'',()=>{
@@ -405,7 +427,25 @@ function size(){
       strip.scrollLeft+=active.left-box.left+(active.width-box.width)/2
     }
   }
-  if(mode==='library')reader.update(0)
+  if(mode==='stars'){
+    if(starsRead)return
+    const shot=SHOTS.nocturne
+    camera.near=.055
+    setPlate(camera,shot,w,h)
+    if(w/h<.94){
+      const scale=w/661
+      camera.fov=2*Math.atan(h/(2*scale*shot.camera.f))*180/Math.PI
+      const top=$('constellations').getBoundingClientRect().top
+      const targetY=Math.max(73,Math.min((top+58)*.5,h*.268))
+      camera.setViewOffset(w,h,-shot.camera.cx*scale,h*.5-targetY-16*scale-shot.camera.cy*scale,w,h)
+    }else if(h<=620){
+      const s=Math.min(w/shot.camera.width,h/shot.camera.height)
+      camera.setViewOffset(w,h,(100-shot.camera.cx)*s-.117*w,h*.281-(16+shot.camera.cy)*s,w,h)
+    }
+    world.light.set(shot.sky)
+    world.light.focus(...shot.focus,true)
+  }
+  else if(mode==='library')reader.update(0)
   else if(mode==='walk'){
     camera.clearViewOffset();walk.update(0,clock)
   }else if(mode==='photo'||mode==='welcome'){
@@ -430,6 +470,7 @@ function size(){
 }
 function draw(){
   if(!has3D||lost||mode==='reading'||mode==='room')return
+  if(mode==='stars'&&starsRead)return
   if(mode==='library'||mode==='photo'&&SHOTS[shotKey].interior){
     readingHall??=makeReadingHall(world.palette)
     lens?.release()
@@ -438,11 +479,12 @@ function draw(){
   }
   if(mode==='rest')quiet.update(reduced?0:clock)
   world.librarySign(mode==='photo'&&shotKey==='bookSide')
-  world.detail(camera,mode==='photo'||mode==='welcome'?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight)
-  world.update(mode==='photo'||reduced?0:clock)
-  if(mode==='photo'&&SHOTS[shotKey].lens&&budget.softFocus){
+  world.detail(camera,mode==='photo'||mode==='welcome'||mode==='stars'?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight)
+  world.update(mode==='photo'||mode==='stars'||reduced?0:clock)
+  const plate=mode==='stars'?SHOTS.nocturne:mode==='photo'?SHOTS[shotKey]:null
+  if(plate?.lens&&budget.softFocus){
     lens??=makePortraitLens()
-    lens.draw(renderer,world.scene,camera,SHOTS[shotKey])
+    lens.draw(renderer,world.scene,camera,plate)
   }else{
     lens?.release()
     renderer.render(world.scene,camera)
@@ -451,11 +493,11 @@ function draw(){
 function requestDraw(now=false){
   if(!has3D||lost||mode==='room'||mode==='reading')return
   if(now)draw()
-  if(!movingFrame&&!document.hidden&&mode!=='photo'&&mode!=='reading')movingFrame=requestAnimationFrame(frame)
+  if(!movingFrame&&!document.hidden&&mode!=='photo'&&mode!=='reading'&&mode!=='stars')movingFrame=requestAnimationFrame(frame)
 }
 function frame(t){
   movingFrame=null
-  if(document.hidden||dialog.open||!has3D||lost||mode==='reading'||mode==='room'||mode==='photo')return
+  if(document.hidden||dialog.open||!has3D||lost||mode==='reading'||mode==='room'||mode==='photo'||mode==='stars')return
   const busy=mode==='walk'&&walk.busy||mode==='library'&&reader.busy
   const limit=busy?budget.cap:mode==='walk'?(reduced?10:20):24
   if(t>=nextFrame-.7||busy&&!wasBusy){
@@ -620,6 +662,10 @@ dialog.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
   if(!body.dataset.ready||lost||dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
+  if(mode==='stars'){
+    if(starBook.keydown(e))e.preventDefault()
+    return
+  }
   if(mode==='library'){
     if(reader.keydown(e))e.preventDefault()
     return

@@ -18,6 +18,8 @@
 
 从地图点“借书”，可以在[图书馆](https://wcx12.github.io/highschool-island/#photo-bookFront)外散步，也能走进[阅览室](https://wcx12.github.io/highschool-island/#photo-readingHall)。轻点书架或桌面，借一本游戏里的书。到至善楼打开“还书”纸条，会读到同桌留在第 103 页的铅笔印。三本书与这段故事均为虚构。场景按[学校公开图片](https://bashu.com.cn/BsNew/9000)取材，室内是独立的想象空间。
 
+[冬夜仰望钟楼](https://wcx12.github.io/highschool-island/#photo-nocturne)取景参考[校方钟楼图组](https://bashu.com.cn/BsNew/9002)。在手记或地图到“钟楼”，选“到钟楼下画星图”。从亮圈出发，点相邻的星星，一笔连完纸船、信封或纸飞机。电脑也能按数字键，退格键撤销，H 提示。星图和灯光演出为游戏创作。
+
 ## 毕业日与大学来信
 
 从手记或江边小站进入“毕业日”。可以跳过、仅下载，或把一张卡留在浏览器。可选附上你挑选的梧桐叶。卡片采用 UTF-8 JSON，一张卡最多 240 个 Unicode 码点。文件和本地副本均为明文，请避免写入个人隐私。
@@ -45,6 +47,6 @@ npm run build
 npm start
 ```
 
-打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。触屏窗口和硬件参数模拟不能替代手机实测。
+打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。触屏窗口和硬件参数模拟不能替代手机实测。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。

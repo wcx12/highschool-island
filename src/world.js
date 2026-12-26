@@ -29,10 +29,11 @@ export function buildWorld(renderer,tier='high'){
   cityMaterials(palette)
   athletics(root)
   fieldBank(root)
-  cityWest(root)
+  const cityLights=cityWest(root)
   const arrival=root.fork('鹿鸣广场',foot,angle)
   buildGate(arrival);mottoWall(arrival)
-  buildHall(root);heroTree(root)
+  const lampTime=buildHall(root)
+  heroTree(root)
   gatewayGarden(arrival)
   avenue(root)
   buildSlope(arrival)
@@ -44,6 +45,8 @@ export function buildWorld(renderer,tier='high'){
   root.finish()
   const detail=viewDetail(root.group)
   function update(t){
+    cityLights.visible=light.uniforms.stars.value>.1
+    lampTime(cityLights.visible)
     wind.value=t
     river(t)
     light.update(t)
