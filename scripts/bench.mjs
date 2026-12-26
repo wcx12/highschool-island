@@ -2,6 +2,7 @@ import {launch} from './browser.mjs'
 import {preview} from './serve.mjs'
 import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import {strict as assert} from 'node:assert'
+import {SAVE_KEY,initialState} from '../src/state.js'
 import {places} from '../src/places.js'
 const dir='output/playwright/'+(process.env.RUN||'tmp')
 await mkdir(dir,{recursive:true})
@@ -23,6 +24,8 @@ try{
       window.__ISLAND_TEST__=true
       if(small)Object.defineProperty(navigator,'deviceMemory',{value:2})
     },name==='economy')
+    if(process.env.SKY)await page.addInitScript(({key,s})=>localStorage.setItem(key,JSON.stringify(s)),
+      {key:SAVE_KEY,s:{...initialState(),sky:process.env.SKY}})
     const tap=async sel=>touch?await page.locator(sel).tap():await page.locator(sel).click()
     const response=await page.goto(url,{timeout:60000})
     await page.locator('body[data-ready]').waitFor({state:'attached'})
@@ -34,7 +37,7 @@ try{
       await tap('#map');await tap('[data-quick=true]');await tap('[data-stop='+key+']')
       await page.keyboard.down('l')
       const result=await page.evaluate(frames=>new Promise(resolve=>{
-        const metric=window.__ISLAND_TEST__,delays=[],start=metric.inspect()
+        const metric=window.__ISLAND_TEST__,delays=[],start=metric.inspect(),weather=metric.rain
         let then=0,total=0,prev=-1,calls=0,tris=0,peak=0
         function tick(t){
           const c=metric.stats
@@ -50,7 +53,13 @@ try{
           if(delays.length<frames){requestAnimationFrame(tick);return}
           const sorted=delays.sort((a,b)=>a-b)
           const pct=n=>Math.round(sorted[Math.floor(n*delays.length)]*10)/10
-          resolve({frames,median:pct(.5),p95:pct(.95),meanFps:Math.round(1000*frames/total*10)/10,calls:Math.round(calls/frames),triangles:Math.round(tris/frames),peak,start})
+          const wet=metric.rain
+          const reflection=wet&&{
+            active:wet.reflected,passes:wet.updates-weather.updates,
+            callsPerFrame:Math.round((wet.extraCalls-weather.extraCalls)/frames),
+            trianglesPerFrame:Math.round((wet.extraFaces-weather.extraFaces)/frames)
+          }
+          resolve({frames,reflection,median:pct(.5),p95:pct(.95),meanFps:Math.round(1000*frames/total*10)/10,calls:Math.round(calls/frames),triangles:Math.round(tris/frames),peak,start})
         }
         requestAnimationFrame(tick)
       }),+(process.env.FRAMES||40))

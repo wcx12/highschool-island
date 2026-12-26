@@ -134,7 +134,7 @@ export function makeClassmates(create,palette,camera,hooks){
     if(current&&(talkLeft<=0||travel>dt*1.72||blocked))dismiss()
     shown.length=0
     const visible=[]
-    const reach=palette.low?32:46
+    const reach=palette.low?32:46,drizzle=hooks.story?.().sky==='shower'
     // Keep each path clear of the player without changing the player's collision surface.
     for(const a of people){
       const {route}=a
@@ -161,8 +161,8 @@ export function makeClassmates(create,palette,camera,hooks){
         const nz=oz+(d>.0001?dz/d:0)*amount
         if(free(x+nx,z+nz,.273)){ox=nx;oz=nz}
       }
-      avoid(p,.821)
-      for(const o of visible)avoid(o.pos,.717)
+      avoid(p,drizzle?1.43:.821)
+      for(const o of visible)avoid(o.pos,drizzle?1.33:.717)
       if(!free(x+ox,z+oz,.25))ox=oz=0
       a.offsetX=ox;a.offsetZ=oz
       const next={x:x+ox,z:z+oz}
@@ -176,7 +176,8 @@ export function makeClassmates(create,palette,camera,hooks){
       const camDist=Math.hypot(camera.position.x-next.x,camera.position.z-next.z)
       model.visible=camDist>.674||camera.position.y-y>2.6
       a.person.pose({...next,y,yaw:a.yaw,time:reduced?0:t+a.index*.371,delta:dt,
-        distance:Math.min(move,dt*4.15),run:route.runner||route.speed>1.88,wave:waving,hold:a.carry})
+        distance:Math.min(move,dt*4.15),run:route.runner||route.speed>1.88,wave:waving,hold:a.carry,
+        rain:drizzle&&!route.runner&&!a.carry})
       visible.push(a)
       if(blocked||!model.visible||dist(next,p)>7.47)continue
       const topY=y+1.41*route.scale

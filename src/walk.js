@@ -219,7 +219,7 @@ export function makeWalk(camera,world,canvas,hooks) {
     const y=groundAt(p.x,p.z)
     const waving=waveUntil-t
     const wave=!reduce()&&waving>0?Math.min(smooth(0,.27,waving),smooth(1.65,1.28,waving)):0
-    hero.pose({x:p.x,y,z:p.z,yaw:p.yaw,distance:travel,run:travel>dt*3.04,delta:dt,time:t,wave})
+    hero.pose({x:p.x,y,z:p.z,yaw:p.yaw,distance:travel,run:travel>dt*3.04,delta:dt,time:t,wave,rain:!lap&&hooks.story?.().sky==='shower'})
     placeCamera(y,dt)
     friends.update(p,dt,t,reduce(),travel,!!lap||!!path.length)
     const next=nearestPlace(p,true)

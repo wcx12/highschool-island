@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {umbrellaFactory,grip} from './umbrella.js'
 import {Batch,shade,blend} from './mesh.js'
 import {TAU,PI,clamp,lerp,rng} from './math.js'
 
@@ -130,7 +131,7 @@ function buildPerson(parent,palette,style=0,detail=true){
   return b.group
 }
 export function createStudentFactory(scene,palette) {
-  const models=new Map()
+  const models=new Map(),makeCanopy=umbrellaFactory(palette)
   const shadowGeo=new T.PlaneGeometry(1.15,.846)
   shadowGeo.rotateX(-PI/2)
   const shadow=palette.get('contact').clone()
@@ -151,8 +152,8 @@ export function createStudentFactory(scene,palette) {
     model.add(blob)
     model.scale.setScalar(scale)
     scene.add(model)
-    let phase=0,pace=0
-    function pose({x,y,z,yaw,time,delta,distance=0,run=false,wave=0,hold=false}){
+    let phase=0,pace=0,canopy=null
+    function pose({x,y,z,yaw,time,delta,distance=0,run=false,wave=0,hold=false,rain=false}){
       if(lunch)lunch.visible=false
       if(sticks)sticks.visible=false
       blob.position.z=0
@@ -190,7 +191,10 @@ export function createStudentFactory(scene,palette) {
         upper.rotation.x=-.028-f*(run?.79:.47)*pace+.05*lean*s
         upper.rotation.z=s*(.097+.036*Math.sin(time*1.47))
         lower.rotation.x=.151+pace*(run?1.05:.27)
-        if(hold&&s>0){
+        if(rain&&s>0){
+          upper.rotation.set(.319+.038*f*pace,0,.09)
+          lower.rotation.set(1.534,0,-.17)
+        }else if(hold&&s>0){
           upper.rotation.x=.32-f*.069*pace
           upper.rotation.z=.114
           lower.rotation.x=1.111
@@ -202,9 +206,18 @@ export function createStudentFactory(scene,palette) {
           lower.rotation.z=wave*.36*Math.sin(time*13)
         }else lower.rotation.z=0
       }
+      if(rain){
+        if(!canopy){
+          canopy=makeCanopy(detail?0:(style%3)+1)
+          model.add(canopy)
+        }
+        grip(model,limbs[1].lower,canopy,time,pace)
+      }
+      if(canopy)canopy.visible=rain
     }
     let lunch=null,sticks=null
     function sit({x,y,z,yaw,time=0,turn=0,tilt=0,eating=false,read=false}){
+      if(canopy)canopy.visible=false
       model.visible=true
       model.position.set(x,y,z);model.rotation.y=yaw
       pelvis.position.set(0,.545,0)

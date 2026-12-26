@@ -15,6 +15,7 @@ import {bookChoice} from './loan.js'
 import {makeReader} from './reader.js'
 import {makeSailing} from './sailing.js'
 import {waterNotes} from './boat.js'
+import {makeRain} from './after-rain.js'
 import {makePool} from './pool-scene.js'
 import {makeReadingHall} from './reading-hall.js'
 import {makeRoom} from './room.js'
@@ -30,7 +31,7 @@ import {formatSeconds,lapNotes} from './lap.js'
 const $=id=>document.getElementById(id)
 const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
 const storage=createSave(),state=storage.state
-let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader,pool
+let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader,pool,showers
 let lost=false,wasBusy=false,starBook=null,starsRead=false,sailing=null,boatRead=false
 let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
@@ -82,6 +83,7 @@ function updateUI(){
   $('start').querySelector('span').textContent=state.last?'继续散步':'走进校园'
 }
 function setMode(value){
+  if(mode==='walk'&&value!=='walk')showers?.clear()
   if(mode==='photo'&&shotKey==='pool'||mode==='boat')pool?.release()
   if(mode==='rest')quiet?.hide()
   if(mode==='library')reader?.release()
@@ -308,14 +310,27 @@ function place(p){
     if(has3D&&!reading)button(actions,'游泳馆取景',()=>photo('pool'),'line','camera')
     paragraph('点水面推船，碰碰三颗纸星。也能选“顺流漂”，看纸船慢慢过岸。手记保留星星最多的一次。','muted')
   }
+  let rainAction
   const collect=key=>{
     state.wishes[p.id]=key
+    if(rainAction)rainAction.hidden=key!=='umbrella'
     visit(p.id,true)
     if(walk)updateNear(walk.near)
     updateStamp()
   }
   if(p.id==='zhixing')flightPage(paper,state,collect,reduced)
   else memoryChoice(paper,p,state,collect)
+  if(p.id==='hall'&&has3D&&!reading){
+    rainAction=button(paper,state.sky==='shower'?'雨停了 · 收伞':'撑着蓝伞去散步',()=>{
+      state.sky=state.sky==='shower'?'rain':'shower'
+      storage.save()
+      world.light.set(state.sky)
+      close()
+      message(state.sky==='shower'?'下起小雨了，伞边也挂上了一串水珠。':'伞收好了，回头看看路上的倒影。')
+    },'line','walker')
+    rainAction.hidden=state.wishes.hall!=='umbrella'
+    rainAction.id='takeUmbrella'
+  }
   if(p.id==='clock'){
     nightMark(paper,state.wishes.stars)
     button(row(),'到钟楼下画星图',drawStars,'solid','moon')
@@ -429,7 +444,7 @@ function qualityMenu(){
 }
 function weather(){
   panel('高中岛　/　天色','换一片天空','weather')
-  for(const name of SKIES_ALLOWED)option(SKIES[name].label,name===state.sky?'当前天色':'切换后回到校园',name==='blue'?'moon':name==='gold'?'sunrise':'sun',()=>{
+  for(const name of SKIES_ALLOWED)option(SKIES[name].label,name===state.sky?'当前天色':name==='shower'?'撑开蓝伞，踩着水花上坡':name==='rain'?'雨停了，地砖上留着倒影':'切换后回到校园',name==='blue'?'moon':name==='gold'?'sunrise':'sun',()=>{
     state.sky=name;storage.save()
     if(mode==='welcome')begin()
     else{world.light.set(name);close()}
@@ -534,6 +549,10 @@ function draw(){
   world.librarySign(mode==='photo'&&shotKey==='bookSide')
   world.detail(camera,mode==='photo'||mode==='welcome'||mode==='stars'?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight)
   world.update(mode==='photo'||mode==='stars'||reduced?0:clock)
+  if(mode==='walk'&&['rain','shower'].includes(state.sky)){
+    showers??=makeRain(world.scene,world.palette)
+    showers.apply(renderer,camera,walk,state.sky,clock,reduced,display.choice==='save'||display.level>1)
+  }else showers?.clear()
   const plate=mode==='stars'?SHOTS.nocturne:mode==='photo'?SHOTS[shotKey]:null
   if(plate?.lens&&budget.softFocus){
     lens??=makePortraitLens()
@@ -580,6 +599,7 @@ function lostContext(event){
   // Detach the old context's render targets and buffer listeners before
   // Three creates replacement handles. The scene keeps its CPU-side data.
   lens?.dispose();lens=null
+  showers?.dispose()
   readingHall?.dispose()
   pool?.dispose()
   world.dispose()
@@ -672,7 +692,7 @@ function init(launchWalk=false){
         })
         return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
       },
-      get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
+      get rain(){return {...showers?.info(),canopy:!!walk.hero.model.getObjectByName('放学的伞')?.visible}},get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}
     }
   }catch(e){

@@ -71,7 +71,8 @@ export function reply(id,state,index=0){
   const w=state.wishes||{}
   if(index%2===0){
     if(id==='hello'&&w.motto)return '你带上了「'+w.motto+'」。我把我的那个字写在书包里面了。'
-    if(id==='hello'&&state.sky==='rain')return '赶紧过来，伞下还站得下一个人。'
+    if(id==='hello'&&state.sky==='shower')return '一起来踩水吧。从这里踩到红墙，谁的鞋先湿？'
+    if(id==='hello'&&state.sky==='rain')return '伞先收起来吧。地上那座倒过来的校门，你看见没有？'
     if(id==='hello'&&state.sky==='blue')return '灯都亮了。一起去钟楼下画星图吗？'
     if(id==='fly'&&w.zhixing)return '刚才那架飞得真稳。再来一次，这回换我去捡！'
     if(id==='read'&&w.library)return w.hall==='book'?'你看到我写在页边的那行字了吗？':'翻到第一百零三页。还有，记得看至善楼课桌上的纸条。'

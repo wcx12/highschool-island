@@ -72,6 +72,7 @@ export const SKIES={
   bodhi:{label:'树下 · 晴',zenith:'#abd7ff',horizon:'#fffdfb',sky:'#e3eaff',ground:'#ffe4db',ambient:1.93,beam:'#fff0d1',brightness:3.13,glow:'#ffedd4',sun:[.88,.78,.81],mist:'#e0e9f7',density:.0037,cloud:.42,stars:0},
   gold:{label:'晚自习前',zenith:'#6b93ca',horizon:'#ffdbb4',sky:'#ccd9fc',ground:'#f5bd9c',ambient:1.55,beam:'#ffd09c',brightness:2.68,glow:'#ffd69e',sun:[-.85,.46,.74],mist:'#ffdecc',density:.00335,cloud:.39,stars:0},
   blue:{label:'钟楼亮了',zenith:'#172447',horizon:'#b18b9e',sky:'#9aaff2',ground:'#a48c92',ambient:1.03,beam:'#f3b494',brightness:.19,glow:'#dba8a1',sun:[-.8,.065,-.5],mist:'#495e89',density:.0041,cloud:.2,stars:.8},
+  shower:{label:'黄花园小雨',zenith:'#5f7783',horizon:'#a5bac1',sky:'#d5e3ef',ground:'#c0c9d4',ambient:2.34,beam:'#f8f6f4',brightness:.24,glow:'#d2dce8',sun:[.49,.81,.24],mist:'#a5bac1',density:.0083,cloud:.97,stars:0},
   rain:{label:'雨过山城',zenith:'#88a3b7',horizon:'#d5e4e3',sky:'#e1ecfa',ground:'#c4c9d0',ambient:2.2,beam:'#fff6ec',brightness:.32,glow:'#d3e1f0',sun:[.45,.88,.25],mist:'#cad6de',density:.0052,cloud:.95,stars:0}
 }
 export function makeLight(scene,renderer,palette,tier='high'){
