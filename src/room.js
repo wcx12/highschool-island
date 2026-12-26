@@ -1,3 +1,4 @@
+import {universityLink} from './university.js'
 import {mountMailbox} from './mailbox.js'
 import {roomDrawing} from './room-art.js'
 import {pocket,INBOX} from './postcard.js'
@@ -24,7 +25,7 @@ export function makeRoom(host,{back,route}){
     }
     const bar=item(host,'nav','room-nav');bar.setAttribute('aria-label','联动演示')
     button(bar,'room-link','回高中岛','back',back)
-    item(bar,'span','room-tag','联动演示')
+    item(bar,'span','room-tag','备用演示')
     const toggle=button(bar,'room-link',journal?'第一间房':'手记',journal?'moon':'book',()=>route(!journal))
     toggle.id='room-toggle'
     if(journal){
@@ -34,7 +35,8 @@ export function makeRoom(host,{back,route}){
       title.tabIndex=-1
       const section=item(main,'div','room-mail')
       mountMailbox(section,'zh',box)
-      item(main,'p','room-boundary','这是高中岛里的联动演示。大学岛主站尚未接入。')
+      item(main,'p','room-boundary','这里是高中岛的备用演示。同一网站和浏览器中，两边的手记可读到同一张已确认的来信。离线或换设备时，请重新选取文件。')
+      universityLink(main)
       button(main,'line','回房间','moon',()=>route(false))
       title.focus({preventScroll:true})
       host.scrollTop=0

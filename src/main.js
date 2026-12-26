@@ -315,7 +315,7 @@ function place(p){
   button(row(),reading?'回到手记':'继续散步',reading?readBook:close,'line','back')
 }
 function graduationOption(){
-  const b=option('毕业日 · 明信片',state.ended?'重读、补写或去大学第一间房':'写给未来的自己，也可以跳过','letter',graduation)
+  const b=option('毕业日 · 明信片',state.ended?'重读、补写或去大学岛收信':'写给未来的自己，也可以跳过','letter',graduation)
   b.classList.add('hy-occasion')
 }
 function toRoom(reader=false){

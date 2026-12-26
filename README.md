@@ -31,10 +31,12 @@
 从手记或江边小站进入“毕业日”。可以跳过、仅下载，或把一张卡留在浏览器。可选附上你挑选的梧桐叶。卡片采用 UTF-8 JSON，一张卡最多 240 个 Unicode 码点。文件和本地副本均为明文，请避免写入个人隐私。
 
 1. 下载 `huanghuayuan.card.json`。文件名固定，不含书写内容。
-2. 进入[第一间房演示](https://wcx12.github.io/highschool-island/#desk)点信封，或直接打开[大学手记](https://wcx12.github.io/highschool-island/#desk-read)。
+2. 选择“去大学岛收信”，打开[大学岛正式手记](https://wcx12.github.io/university-island/zh/#huanghuayuan)。链接固定，不带明信片或个人进度。
 3. 选择文件，确认预览后“收进手记”。重复导入同一张卡不会增加副本，更换卡片需要确认。
 
-两个入口都属于高中岛的独立演示。大学岛主站尚未接入。书写内容不会进入网址，游戏不发送卡片到服务器。相同网站不同路径可能共享浏览器存储，使用公共设备时建议只下载，在读完后移除本机来信并自行处理下载文件。
+在没有网络的情况下，可以用高中岛下载版的“备用”入口。网页版保留[第一间房演示](https://wcx12.github.io/highschool-island/#desk)和[来信阅读演示](https://wcx12.github.io/highschool-island/#desk-read)。已确认的来信保存在浏览器里，两岛同源时可以读到同一份来信。在其他设备或浏览器上需要再次选择文件。
+
+书写内容不会进入网址，游戏不发送卡片到服务器。相同网站不同路径可能共享浏览器存储，使用公共设备时建议只下载，在读完后移除本机来信并自行处理下载文件。
 
 ## 画面取材
 
@@ -53,6 +55,6 @@ npm run build
 npm start
 ```
 
-打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
+打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/transfer.mjs` 可使用虚构示例卡，从本地构建跳到大学岛公开手记，测试下载、取消、收信、重载和去重。该项需要网络，使用独立浏览器环境。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。

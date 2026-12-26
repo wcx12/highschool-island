@@ -1,4 +1,5 @@
 import {OUTBOX,pocket,compose,lengthOf,LIMIT,serializeCard,CARD_NAME} from './postcard.js'
+import {universityLink} from './university.js'
 import {letterView,postcardPrint} from './postcard-art.js'
 
 function download(card){
@@ -136,14 +137,15 @@ export function makeGraduation({paper,panel,option,button,row,paragraph,journal,
         catch{feedback.textContent='浏览器未能下载。请检查下载设置。'}
       },'solid','down')
       if(mode==='saved')button(act,'移除原件',remove,'line','close')
-      paragraph('进入第一间房后，在桌边选刚才下载的 JSON 文件，预览再收进手记。请自行保管文件。','muted')
+      paragraph('去大学岛后，选取下载的 JSON 文件。预览后点“收进手记”。跳转时不会带上卡片，请保管好文件。','muted')
     }else{
       paragraph('背包很轻。到对岸以后，找一张靠窗的桌子，把这本手记放在灯下。')
       paragraph('没有写入新卡，原有进度保留。想写时，回手记找“毕业日”。','muted')
     }
     if(storage.status!=='ok')paragraph('当前浏览器无法长期保存游戏进度。','muted')
-    option('大学岛 · 第一间房','联动演示，独立于大学岛主站','letter',()=>desk(false))
-    option('大学手记 · 阅读版','直接打开来信页','book',()=>desk(true))
+    universityLink(paper)
+    option('备用 · 大学岛 · 第一间房','高中岛内的演示，可离线体验','letter',()=>desk(false))
+    option('备用 · 大学手记 · 阅读版','高中岛内的演示，直接看信','book',()=>desk(true))
     const back=row()
     button(back,'回到高中手记',journal,'line','back')
     if(walkBack)walkBack(back)

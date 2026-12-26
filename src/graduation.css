@@ -12,3 +12,8 @@
   #sheet[data-kind=writer] textarea{min-height:96px;height:98px}
   #sheet[data-kind=writer] .solid,#sheet[data-kind=writer] .line,#sheet[data-kind=ending] .solid,#sheet[data-kind=ending] .line{font-size:14px;padding:9px 14px}
 }
+.hy-university{display:flex;align-items:center;gap:13px;background:#1b4d44;color:#fff7e4;padding:14px 18px;min-height:64px;border-radius:14px;margin:16px 0 9px;line-height:1.45;text-decoration:none;text-align:left;box-shadow:0 4px 14px #21394c12}
+.hy-university span{flex:1;font-size:17px;font-weight:600}
+.hy-university small{display:block;font-size:13px;font-weight:400;color:#e7eddf;margin-top:3px}
+.hy-university:hover{background:#285f52}
+.hy-university:active{transform:translateY(1px)}

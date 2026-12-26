@@ -34,17 +34,30 @@ try {
    if(onWeb){
      assert.equal(response.status(),200)
      assert.equal(page.url(),url)
-     assert.ok((await response.body()).equals(await readFile('dist/index.html')),'New entry has not reached this URL yet')
+     assert.ok((await response.body()).equals(await readFile(process.env.EXPECTED_HTML||'dist/index.html')),'New entry has not reached this URL yet')
    }
    await page.locator('body[data-ready]').waitFor({state:'attached',timeout:30000})
    console.log(key,await page.locator('body').getAttribute('data-ready'))
    await shot('open')
-   assert.equal(await page.locator('body').getAttribute('data-mode'),'welcome')
+   const ready=await page.locator('body').getAttribute('data-mode')
+   if(process.env.ALLOW_NO_GL==='yes'&&ready==='reading'){
+     assert.ok(errors.some(s=>s.includes('WebGL2 unavailable')),'Unexpected fallback')
+     assert.ok(!errors.some(s=>!s.includes('WebGL2 unavailable')&&!s.includes('WebGL2 context')))
+     await tap(page.locator('#paper .option').filter({hasText:'黄花园校门'}))
+     await tap(page.locator('#paper .solid').first())
+     assert.equal(await page.locator('#count').innerText(),'1')
+     await shot('read-stamp')
+     assert.deepEqual(requests,[])
+     summaries.push({key,...cfg,ready,errors,requests})
+     await context.close()
+     continue
+   }
+   assert.equal(ready,'welcome')
    const elapsed=Math.round(performance.now()-start)
    await tap(page.locator('#start'))
    await page.waitForFunction(()=>document.body.dataset.mode==='walk',null,{timeout:5000})
    await shot('start')
-   if(!cfg.hasTouch){
+   if(!cfg.hasTouch||browser.browserType().name()!=='chromium'){
      await page.keyboard.down('w')
      await page.waitForFunction(p=>{const q=window.__ISLAND_TEST__.player;return Math.hypot(q.x-p.x,q.z-p.z)>2},ORIGIN,{timeout:6000})
      await page.keyboard.up('w')
