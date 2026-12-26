@@ -4,6 +4,7 @@
 @import './room.css';
 @import './quiet.css';
 @import './reading.css';
+@import './classroom.css';
 @import './sailing.css';
 @import './practice.css';
 @import './prints.css';
@@ -69,7 +70,7 @@ h1{font:700 clamp(34px,4.25vw,70px)/1.14 var(--serif);letter-spacing:.065em;text
 #prompt small{font-weight:400;opacity:.77}
 #toast{bottom:calc(var(--bottom) + 84px);padding:10px 18px;text-align:center;letter-spacing:.025em}
 .recenter{position:absolute;right:var(--right);bottom:var(--bottom)}
-body:not([data-mode=walk]):not([data-mode=library]) #stick{display:none}
+body:not([data-mode=walk]):not([data-mode=library]):not([data-mode=classroom]) #stick{display:none}
 #stick{display:none;position:absolute;bottom:calc(var(--bottom) + 5px);left:calc(var(--left) + 4px);width:107px;height:107px;background:#14342f5e;border:1.4px solid #fff8dfa3;border-radius:50%;backdrop-filter:blur(5px);touch-action:none;place-items:center;box-shadow:0 6px 22px #102f3830}
 #stick:before,#stick:after{content:"";position:absolute;inset:13% 49.35%;background:#f9ffea75}
 #stick:after{transform:rotate(90deg)}

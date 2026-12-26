@@ -1,0 +1,71 @@
+body:not([data-mode=classroom]) .class-only,body[data-mode=classroom] .topbar{display:none}
+body[data-mode=classroom] #campus{cursor:grab}
+body[data-mode=classroom] #campus:active{cursor:grabbing}
+body[data-mode=classroom] #vignette{background:linear-gradient(#10242a40,transparent 25%,transparent 75%,#0e262950)}
+#classroom{position:absolute;inset:0}
+.classTitle,.classTop,.classButtons{display:flex;align-items:center;gap:10px;position:absolute}
+.classTitle{left:var(--left);top:var(--top);flex-direction:column;align-items:start;gap:1px;text-shadow:0 2px 8px #192c24,0 1px 3px #263732}
+.classTitle strong{font:700 25px var(--hand)}
+.classTitle small{font-size:13px;letter-spacing:.18em}
+.classTop{top:var(--top);right:var(--right)}
+.classButtons{bottom:var(--bottom);left:50%;transform:translateX(-50%)}
+#passNote{color:var(--ink);background:var(--cream);font-weight:700}
+#printClass{width:46px;padding:0}
+body[data-mode=classroom] #toast{top:calc(var(--top) + 64px);bottom:auto}
+@media(pointer:coarse),(max-width:780px){
+  .classButtons{left:auto;right:var(--right);transform:none;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - var(--right) - var(--left) - 120px);gap:7px}
+  .classButtons kbd{display:none}
+}
+@media(max-width:500px){
+  .classTitle strong{font-size:20px}
+  .classTitle small{font-size:12px;letter-spacing:.12em}
+  .classTop{gap:6px}
+  .classButtons{display:grid;grid-template-columns:auto auto;max-width:none}
+  #changeSeat{grid-column:1/-1;justify-self:end}
+  .classButtons button{font-size:13px;padding:0 12px;gap:5px}
+}
+@media(max-width:370px){
+  .classTitle strong{font-size:18px}
+  .classButtons button{padding:0 9px}
+}
+@media(max-height:428px){
+  .classButtons{gap:5px}
+  .classTitle strong{font-size:19px}
+  .classButtons button{font-size:13px}
+  body[data-mode=classroom] #toast{font-size:13px;padding:7px 14px}
+}
+
+#sheet[data-kind=duty]{width:min(808px,calc(100% - 24px));max-height:94dvh}
+#sheet[data-kind=duty] #heading{margin:6px 0 14px}
+.dutyPage{display:grid;grid-template-columns:1fr;grid-auto-flow:row;gap:11px}
+.dutyPage canvas{width:100%;height:auto;display:block;border-radius:3px;touch-action:none;cursor:grab;outline:5px ridge #87948a;outline-offset:-1px;margin:4px auto 9px}
+.dutyPage canvas[data-ready=yes]{cursor:default;touch-action:pan-y}
+.dutyPage canvas:active{cursor:grabbing}
+.chalkInfo,.chalkOptions,.chalkTray{display:flex;align-items:center;gap:10px}
+.chalkInfo progress{width:100%;height:11px;accent-color:var(--ink);border-radius:9px}
+.chalkInfo strong{min-width:4em;text-align:right;font-size:15px}
+.chalkOptions button{flex:1;border-radius:10px}
+.chalkOptions [aria-pressed=true]{background:#255046;border-color:#30544c;color:var(--cream)}
+#sheet .dutyPage p{margin:0;font-size:15px}
+#sheet .dutyPage p[role=status]{font:18px/1.7 var(--hand);color:#713821}
+#sheet .dutyPage p[role=status]:empty{display:none}
+.chalkTray{justify-content:space-between;flex-wrap:wrap}
+@media(max-width:500px){
+  #sheet[data-kind=duty] .sheet-inner{padding:12px 17px 20px}
+  .chalkOptions,.chalkTray{gap:5px}
+  .chalkOptions button,.chalkTray button{padding:8px;gap:4px;font-size:13px}
+  .chalkOptions button{padding:6px;font-size:14px}
+  #sheet .dutyPage p{font-size:14px}
+}
+@media(max-height:475px) and (min-width:510px){
+  #sheet[data-kind=duty] .sheet-inner{padding:5px 18px 11px}
+  #sheet[data-kind=duty] #heading{margin:-35px 50px 10px;text-align:center;font-size:21px}
+  .dutyPage{display:grid;grid-template-columns:minmax(0,1fr) 234px;gap:7px 14px}
+  .dutyPage canvas{grid-column:1;grid-row:1/3;align-self:center;max-width:min(100%,calc((94dvh - 186px)*3.333))}
+  .chalkTray,.chalkOptions{justify-content:center;gap:6px;flex-wrap:wrap}
+  .chalkTray{grid-column:1/-1;grid-row:4}
+  .chalkOptions{grid-column:2;grid-row:3}
+  #sheet .dutyPage p[role=status]{grid-column:1;grid-row:3;font-size:14px;line-height:1.31;align-self:center}
+  .chalkTray button,.chalkOptions button{font-size:13px;padding:6px;min-height:42px}
+  #sheet .dutyPage p{font-size:13px;line-height:1.5}
+}

@@ -15,6 +15,9 @@ import {flightPage} from './flight-page.js'
 import {makeStars,nightMark} from './stargaze.js'
 import {bookChoice} from './loan.js'
 import {makeReader} from './reader.js'
+import {makeClassroom} from './classroom.js'
+import {pupil} from './pupil.js'
+import {dutyPage} from './duty-page.js'
 import {makePractice} from './practice.js'
 import {basketNotes} from './hoops.js'
 import {makeCourt} from './practice-court.js'
@@ -38,6 +41,7 @@ const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
 const storage=createSave(),state=storage.state
 let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader,pool,showers
 let lost=false,wasBusy=false,starBook=null,starsRead=false,sailing=null,boatRead=false
+let classroom=null,studentView=null
 let festival=null,court=null,practice=null,courtRead=false
 let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
@@ -45,6 +49,11 @@ let tier='high',movingFrame=null,toastTimer,has3D=false
 const media=matchMedia('(prefers-reduced-motion: reduce)')
 let reduced=media.matches,room=null,deferred=false
 iconize()
+// A short fling on a canvas can consume the following native button click
+// on touch browsers. Keep this local to game surfaces, never the scrollable sheet.
+for(const surface of [canvas,$('stick')]){
+  surface.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+}
 function message(text){
   $('toast').textContent=text;$('toast').hidden=false
   clearTimeout(toastTimer)
@@ -64,7 +73,7 @@ function close(){
 function panel(chapter,title,kind){
   releasePrint()
   walk?.release()
-  reader?.release()
+  reader?.release();studentView?.release()
   paper.replaceChildren()
   $('chapter').textContent=chapter
   $('heading').textContent=title
@@ -102,6 +111,7 @@ function setMode(value){
   if(mode==='hoops')practice?.leave()
   if(mode==='rest')quiet?.hide()
   if(mode==='library')reader?.release()
+  if(mode==='classroom')studentView?.release()
   body.dataset.mode=mode=value
   body.removeAttribute('data-clean')
   $('toast').hidden=true
@@ -234,6 +244,65 @@ function enterPool(){
   if(!boatRead)size()
   else requestDraw()
 }
+function enterClass(){
+  if(!has3D||lost){readBook();place(placeById.hall);return}
+  if(mode==='walk')remember()
+  close();setMode('classroom')
+  classroom??=makeClassroom(world)
+  studentView??=pupil(camera,classroom.scene,canvas,{
+    enabled:()=>mode==='classroom'&&!lost&&!dialog.open,
+    pick:openNote,quit:leaveClass,activity:region=>region==='window'?classSeat(1):duty()
+  })
+  classroom.weather(state.sky)
+  classroom.updateBoard(state.wishes.duty)
+  world.light.set(state.sky)
+  world.light.focus(59,13,-167,33,true)
+  classSeat(0)
+  message('拖动环顾，点课桌或黑板试试。')
+}
+function classSeat(i){
+  if(mode!=='classroom')return
+  if(i===undefined)studentView.cycle()
+  else studentView.start(i)
+  $('toast').hidden=true
+  requestDraw(true)
+}
+function leaveClass(){
+  begin(placeById.hall)
+  remember()
+}
+function openNote(){
+  if(mode!=='classroom')return
+  panel('最后一节课　/　课桌','给同桌的纸条','notes')
+  paragraph('作业本下面压着三张纸条。拐角有点皱，像是被人捏着犹豫了好一会儿。')
+  const record=key=>{
+    state.wishes.hall=key;visit('hall',true)
+    response()
+  }
+  memoryChoice(paper,placeById.hall,state,record)
+  const actions=row()
+  function response(){
+    actions.replaceChildren()
+    const choice=state.wishes.hall
+    if(choice==='ball')button(actions,'下课，一起投三球',()=>enterCourt('hall'),'solid','basket')
+    if(choice==='book')button(actions,'去还书',()=>{begin(placeById.library);enterLibrary()},'solid','book')
+    if(choice==='umbrella')button(actions,'撑伞下楼',()=>{
+      state.sky='shower';storage.save()
+      leaveClass()
+    },'solid','walker')
+    button(actions,'放回桌上',close,'line','back')
+  }
+  response()
+}
+function duty(){
+  panel('最后一节课　/　值日','擦黑板','duty')
+  dutyPage({paper,button,chosen:state.wishes.duty,onWrite:key=>{
+    state.wishes.duty=key
+    visit('hall',true)
+    classroom?.updateBoard(key)
+    if(mode==='classroom')requestDraw(true)
+  },close:()=>reading?place(placeById.hall):close()})
+}
 function enterLibrary(){
   if(!has3D||!walk)return
   remember()
@@ -335,6 +404,7 @@ function place(p){
   panel('黄花园　/　'+p.stamp,p.name,'place')
   paragraph(p.intro)
   paragraph(p.detail)
+  if(p.id==='hall'&&has3D&&!reading)button(row(),'走进教室 · 最后一节课',enterClass,'solid','walker')
   if(p.id==='library'&&has3D&&!reading)button(row(),'走进阅览室',enterLibrary,'solid','walker')
   if(p.id==='track'){
     if(state.laps)paragraph('跑过 '+state.laps+' 圈'+(state.fastest?'，最快一次用时 '+formatSeconds(state.fastest):'')+'。','muted')
@@ -365,6 +435,8 @@ function place(p){
   if(p.id==='zhixing')flightPage(paper,state,collect,reduced)
   else memoryChoice(paper,p,state,collect)
   if(p.id==='hall'){
+    if(state.wishes.duty)paragraph(fragment(state,'duty')[2],'fragment')
+    button(row(),'轮到我值日 · 擦黑板',duty,'line','hand')
     ballAction=button(paper,'下课了 · 一起投三球',()=>enterCourt('hall'),'line','basket')
     ballAction.id='meetAtCourt'
     ballAction.hidden=state.wishes.hall!=='ball'
@@ -510,9 +582,9 @@ function help(){
   button(row(),'知道了',close,'solid','check')
 }
 function printView(){
-  if(!has3D||lost||!['walk','photo','welcome'].includes(mode))return
+  if(!has3D||lost||!['walk','photo','welcome','classroom'].includes(mode))return
   const key=mode==='photo'?shotKey:mode==='welcome'?'gate':'walk'
-  const meta=caption(key,walk.near?.name)
+  const meta=caption(key,mode==='classroom'?'最后一节课':walk.near?.name)
   panel('高中岛　/　留影',meta.title,'print')
   try{
     const shot=takePicture({renderer,camera,tier,key,draw})
@@ -565,6 +637,7 @@ function size(){
     world.light.set(shot.sky)
     world.light.focus(...shot.focus,true)
   }
+  else if(mode==='classroom')studentView.update(0)
   else if(mode==='library')reader.update(0)
   else if(mode==='walk'){
     camera.clearViewOffset();walk.update(0,clock)
@@ -591,6 +664,11 @@ function size(){
 function draw(){
   if(!has3D||lost||mode==='reading'||mode==='room')return
   if(mode==='stars'&&starsRead||mode==='hoops'&&courtRead)return
+  if(mode==='classroom'){
+    lens?.release()
+    classroom.draw(renderer,camera,reduced||display.choice==='save'?0:clock)
+    return
+  }
   if(mode==='hoops')practice.view(camera)
   if(mode==='boat'){
     if(boatRead)return
@@ -640,8 +718,10 @@ function requestDraw(now=false){
 function frame(t){
   movingFrame=null
   if(document.hidden||dialog.open||!canDraw()||mode==='reading'||mode==='room'||mode==='photo'||mode==='stars')return
-  const busy=mode==='walk'&&walk.busy||mode==='library'&&reader.busy||mode==='boat'&&sailing.busy||mode==='hoops'&&practice.busy
-  const limit=busy?(budget?.cap??60):mode==='walk'?(reduced?10:20):24
+  const busy=mode==='walk'&&walk.busy||mode==='library'&&reader.busy||mode==='classroom'&&studentView.busy||mode==='boat'&&sailing.busy||mode==='hoops'&&practice.busy
+  const indoor=mode==='library'||mode==='classroom'
+  const restLimit=indoor?(reduced||display.choice==='save'?10:18):mode==='walk'?(reduced?10:20):24
+  const limit=busy?(budget?.cap??60):restLimit
   if(t>=nextFrame-.7||busy&&!wasBusy){
     const elapsed=t-lastFrame,dt=clamp(elapsed*.001,0,busy&&!wasBusy?.018:.08)
     if(busy&&wasBusy&&has3D&&!lost&&mode!=='boat'&&!(mode==='hoops'&&courtRead)&&display.measure(elapsed))buffer()
@@ -651,6 +731,7 @@ function frame(t){
     clock+=dt
     if(mode==='hoops')practice.update(dt)
     if(mode==='boat')sailing.update(dt)
+    if(mode==='classroom')studentView.update(dt)
     if(mode==='library')reader.update(dt)
     if(mode==='walk'){
       walk.update(dt,clock)
@@ -663,17 +744,17 @@ function frame(t){
     if(practice.busy)requestDraw()
   }else if(mode==='boat'){
     if(sailing.busy||!boatRead&&!reduced&&!sailing.done)requestDraw()
-  }else if(mode==='walk'||mode==='library'||!reduced)requestDraw()
+  }else if(mode==='walk'||mode==='library'||mode==='classroom'||!reduced)requestDraw()
 }
 function lostContext(event){
   event.preventDefault()
   remember()
-  lost=true;walk.release();reader?.release()
+  lost=true;walk.release();reader?.release();studentView?.release()
   // Detach the old context's render targets and buffer listeners before
   // Three creates replacement handles. The scene keeps its CPU-side data.
   lens?.dispose();lens=null
   showers?.dispose()
-  readingHall?.dispose()
+  readingHall?.dispose();classroom?.dispose()
   pool?.dispose()
   world.dispose()
   world.light.resetShadow(budget.shadow,true)
@@ -738,6 +819,7 @@ function init(launchWalk=false){
     const hash=location.hash.slice(1)
     if(launchWalk)begin()
     else if(hash.startsWith('photo-')&&Object.hasOwn(SHOTS,hash.slice(6)))photo(hash.slice(6))
+    else if(hash==='classroom')enterClass()
     else if(hash==='hoops')enterCourt()
     else if(hash==='boat')enterPool()
     else if(hash==='read')readBook()
@@ -766,7 +848,7 @@ function init(launchWalk=false){
         })
         return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
       },
-      get rain(){return {...showers?.info(),canopy:!!walk.hero.model.getObjectByName('放学的伞')?.visible}},get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
+      get rain(){return {...showers?.info(),canopy:!!walk.hero.model.getObjectByName('放学的伞')?.visible}},get lesson(){return studentView?{...studentView.position,windowVisible:classroom.windowVisible}:null},get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}
     }
   }catch(e){
@@ -774,6 +856,7 @@ function init(launchWalk=false){
     has3D=false
     $('gallery').hidden=true
     if(location.hash==='#boat')enterPool()
+    else if(location.hash==='#classroom')enterClass()
     else if(location.hash==='#hoops')enterCourt()
     else readBook()
   }
@@ -786,6 +869,11 @@ for(const [key,shot] of Object.entries(SHOTS)){
 $('restore-read').onclick=readBook
 $('stand').onclick=stand
 $('borrow').onclick=chooseBook
+$('printClass').onclick=printView
+$('passNote').onclick=openNote
+$('changeSeat').onclick=()=>classSeat()
+$('inspectBoard').onclick=duty
+$('exitClass').onclick=leaveClass
 $('shelf').onclick=()=>{reader.cycle();requestDraw(true)}
 $('leaveLibrary').onclick=leaveLibrary
 $('quietChoice').onclick=()=>{quiet.nextChoice();requestDraw(true)}
@@ -829,6 +917,13 @@ window.addEventListener('keydown',e=>{
     if(starBook.keydown(e))e.preventDefault()
     return
   }
+  if(mode==='classroom'){
+    if(e.code==='KeyF'){
+      if(!e.repeat)duty()
+      e.preventDefault()
+    }else if(studentView.keydown(e))e.preventDefault()
+    return
+  }
   if(mode==='library'){
     if(reader.keydown(e))e.preventDefault()
     return
@@ -863,6 +958,10 @@ window.addEventListener('hashchange',()=>{
   const key=location.hash.slice(7)
   if(location.hash==='#desk'||location.hash==='#desk-read')visitRoom(location.hash==='#desk-read')
   else if(location.hash==='#read')readBook()
+  else if(location.hash==='#classroom'){
+    if(deferred)init()
+    else enterClass()
+  }
   else if(location.hash==='#hoops')enterCourt()
   else if(location.hash==='#boat')enterPool()
   else if(location.hash.startsWith('#photo-')&&Object.hasOwn(SHOTS,key)){
@@ -875,7 +974,7 @@ window.addEventListener('hashchange',()=>{
 })
 window.addEventListener('pagehide',remember)
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){remember();walk?.release();reader?.release();practice?.pause()}
+  if(document.hidden){remember();walk?.release();reader?.release();studentView?.release();practice?.pause()}
   else {lastFrame=performance.now();requestDraw(true)}
 })
 function openCampus(){

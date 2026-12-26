@@ -1,4 +1,5 @@
 // The player's own writing is kept separately from these fixed, fictional memories.
+import {dutyNotes} from './duty.js'
 import {basketNotes} from './hoops.js'
 import {waterNotes} from './boat.js'
 import {flightNotes} from './glide.js'
@@ -9,6 +10,7 @@ export const fragments={
   stars:chartMemories,
   pool:waterNotes,
   hoops:basketNotes,
+  duty:dutyNotes,
   zhixing:flightNotes,
   library:[
     ['flood','水位线','借了《水位线》。第一页写着，水涨的时候，山也跟着变矮了一点。'],

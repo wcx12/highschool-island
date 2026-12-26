@@ -38,6 +38,8 @@
 
 想和同桌一起[投三球](https://wcx12.github.io/highschool-island/#hoops)，可以在至善楼纸条选“打球”，也可以从跑道开始。点篮圈出手，或者拖动瞄准，松手投球。电脑用方向键和空格，按 F 可以帮投。三球投完后去手记看成绩，重新挑战会保留最好的一回。阅读版也可以在纸上球场投球。校方曾[记述篮球活动](https://bashu.com.cn/BsNew/9075)，画面中的临时球架、位置和课间故事均为游戏创作。
 
+在[最后一节课](https://wcx12.github.io/highschool-island/#classroom)从后排走到窗边，或者在地图到“至善楼”，点“走进教室”。窗外能看到同一棵菩提树。点桌面拆纸条，可以直接去投篮、还书或撑伞下楼。点黑板或“值日”，用手擦去粉笔字，留下“明天见”等三种留言中的一句。阅读版从至善楼也能值日。教室是想象空间，座位、黑板内容、窗景方位与人物故事均为创作。电脑按 C 换位置，E 拆纸条，F 值日，Esc 回楼下。
+
 ## 毕业日与大学来信
 
 从手记或江边小站进入“毕业日”。可以跳过、仅下载，或把一张卡留在浏览器。可选附上你挑选的梧桐叶。卡片采用 UTF-8 JSON，一张卡最多 240 个 Unicode 码点。文件和本地副本均为明文，请避免写入个人隐私。
@@ -67,6 +69,6 @@ npm run build
 npm start
 ```
 
-打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角，用 `node scripts/sightline.mjs` 测试从校门直达链接打开、切换和离开取景。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/prints.mjs` 可测冲印、下载、室内外画面恢复和自由取景。设环境变量 `ALL_PRINTS=yes` 可遍历所有固定取景。运行 `node scripts/rain.mjs` 可测试开伞、天气、画质和手记之间的切换。运行 `node scripts/sailing.mjs` 可测纸船、纸星与阅读版。`node scripts/hoops.mjs` 覆盖触摸和键盘投篮、再来一局、纸上球场和重载。运行 `node scripts/transfer.mjs` 可使用虚构示例卡，从本地构建跳到大学岛公开手记，测试下载、取消、收信、重载和去重。该项需要网络，使用独立浏览器环境。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
+打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角，用 `node scripts/sightline.mjs` 测试从校门直达链接打开、切换和离开取景。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/lesson.mjs` 可以从教室走到窗边，擦黑板、留言、重载、下楼和借书。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/prints.mjs` 可测冲印、下载、室内外画面恢复和自由取景。设环境变量 `ALL_PRINTS=yes` 可遍历所有固定取景。运行 `node scripts/rain.mjs` 可测试开伞、天气、画质和手记之间的切换。运行 `node scripts/sailing.mjs` 可测纸船、纸星与阅读版。`node scripts/hoops.mjs` 覆盖触摸和键盘投篮、再来一局、纸上球场和重载。运行 `node scripts/transfer.mjs` 可使用虚构示例卡，从本地构建跳到大学岛公开手记，测试下载、取消、收信、重载和去重。该项需要网络，使用独立浏览器环境。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。
