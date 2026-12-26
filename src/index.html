@@ -76,6 +76,14 @@
   </section>
   <div id="toast" role="status" hidden></div>
 </div>
+<aside id="restoring" role="status" hidden>
+  <div>
+    <p class="overline">高中岛　/　黄花园</p>
+    <h2>正在恢复画面</h2>
+    <p>散步已暂停。可以留在这里，或者先翻翻手记。</p>
+    <button id="restore-read" class="pill"><i data-i="book"></i>打开阅读版</button>
+  </div>
+</aside>
 <main id="room" aria-label="大学岛联动演示"></main>
 <dialog id="sheet" aria-labelledby="heading">
  <div class="sheet-inner">
@@ -84,7 +92,16 @@
   <section id="paper"></section>
  </div>
 </dialog>
-<div id="boot" role="status"><div><b>高中岛</b><small>正在画出黄花园…</small></div></div>
+<div id="boot" role="status"><div>
+  <svg viewBox="0 0 260 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="154" cy="46" r="38" fill="#d6854d" fill-opacity=".23" stroke="none"/>
+    <path d="M8 108h244m-226 5h84m19 0h73M26 22Q130 42 234 22v23Q130 61 26 45zM26 40q104 16 208 0M26 27q104 18 208 0"/>
+    <path d="M70 48l-1 6h13l-1-5m-10 5v49h9V54m-12 54v-5h15v5m95-59-1 5h13l-1-6m-10 6v49h9V54m-12 54v-5h15v5M40 46v62m178-62v62M17 70h34v38m158 0V70h34M9 74h40m162 0h40"/>
+    <path d="M105 40l4 1m10 0h4m14 0h4m9 0 4-1" stroke-width="4"/>
+    <path d="M94 104q0-9 6-9-1-10 10-9-2-11 8-12 2-5 7-5 10 1 10 12 6 0 8 5l2 5 7-1 3 6q9 0 10 8m-46-7 5-7m-9-5 5 10-4 12m17-16 4 5-1 11" opacity=".5"/>
+  </svg>
+  <b>高中岛</b><small>正在画出黄花园…</small>
+</div></div>
 <noscript>请启用 JavaScript 走进高中岛。</noscript>
 <!--CODE-->
 <!--LICENSE-->

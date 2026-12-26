@@ -36,6 +36,7 @@ try {
      assert.equal(page.url(),url)
      assert.ok((await response.body()).equals(await readFile('dist/index.html')),'New entry has not reached this URL yet')
    }
+   await page.locator('body[data-ready]').waitFor({state:'attached',timeout:30000})
    console.log(key,await page.locator('body').getAttribute('data-ready'))
    await shot('open')
    assert.equal(await page.locator('body').getAttribute('data-mode'),'welcome')

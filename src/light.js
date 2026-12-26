@@ -127,5 +127,12 @@ export function makeLight(scene,renderer,palette,tier='high'){
     focus(target.x,target.y,target.z,radius,true)
   }
   set('sun')
-  return {set,focus,sun,uniforms,update(t){uniforms.time.value=t}}
+  function resetShadow(size,force=false){
+    if(!force&&shadow.mapSize.x===size)return
+    shadow.map?.dispose()
+    shadow.map=null
+    shadow.mapSize.set(size,size)
+    renderer.shadowMap.needsUpdate=true
+  }
+  return {set,focus,sun,uniforms,resetShadow,update(t){uniforms.time.value=t}}
 }

@@ -30,6 +30,7 @@ try{
     }
   })
   const response=await page.goto(server.url)
+  await page.locator('body[data-ready]').waitFor({state:'attached'})
   assert.equal(response.status(),200)
   assert.ok((await response.body()).equals(await readFile('dist/index.html')))
   assert.equal(await page.locator('body').getAttribute('data-mode'),'reading')
@@ -37,6 +38,7 @@ try{
   await page.locator('#paper .solid').first().tap()
   assert.equal(await page.locator('#count').textContent(),'1')
   await page.reload()
+  await page.locator('body[data-ready]').waitFor({state:'attached'})
   assert.equal(await page.locator('#count').textContent(),'1')
   assert.deepEqual(errors,[])
   assert.deepEqual(requests,[server.url,server.url])

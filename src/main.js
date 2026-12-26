@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {classify,makeDisplay,readDisplay,writeDisplay,displayOptions} from './quality.js'
 import {buildWorld} from './world.js'
 import {makePortraitLens} from './portrait-lens.js'
 import {SHOTS,setPlate} from './plan.js'
@@ -21,7 +22,8 @@ import {formatSeconds,lapNotes} from './lap.js'
 const $=id=>document.getElementById(id)
 const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
 const storage=createSave(),state=storage.state
-let renderer,camera,world,walk,lens,quiet
+let renderer,camera,world,walk,lens,quiet,display,budget
+let lost=false,wasBusy=false
 let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
 let tier='high',movingFrame=null,toastTimer,has3D=false
@@ -36,7 +38,7 @@ function message(text){
 function close(){
   if(dialog.open)dialog.close()
   if(!reading&&has3D&&mode!=='room')canvas.focus({preventScroll:true})
-  lastFrame=performance.now();requestDraw()
+  lastFrame=performance.now();nextFrame=lastFrame;wasBusy=false;requestDraw()
 }
 function panel(chapter,title,kind){
   walk?.release()
@@ -108,7 +110,6 @@ function intro(){
   setMode('welcome')
   world.light.set('gate')
   size()
-  requestDraw(true)
 }
 function photo(key){
   if(!has3D||!Object.hasOwn(SHOTS,key))return
@@ -119,7 +120,6 @@ function photo(key){
   $('lens').textContent='黄花园  /  取景 '+String(Object.keys(SHOTS).indexOf(key)+1).padStart(2,'0')
   for(const b of $('strip').children)b.setAttribute('aria-current',String(b.dataset.key===key))
   size();body.dataset.ready=key
-  requestDraw(true)
 }
 function leavePhoto(){
   if(underPhoto==='walk')begin()
@@ -276,7 +276,7 @@ function journal(){
     state.stamps.includes(p.id)?'check':'point',()=>place(p))
   if(storage.status!=='ok')paragraph('当前使用临时记录，关闭页面后不会写入。','muted')
   const actions=row()
-  if(has3D)button(actions,'回到三维校园',()=>begin(),'solid','walker')
+  if(has3D&&!lost)button(actions,'回到三维校园',()=>begin(),'solid','walker')
   else if(deferred)button(actions,'走进三维校园',()=>init(true),'solid','walker')
   button(actions,'关于高中岛',about,'line','info')
 }
@@ -309,10 +309,23 @@ function about(){
 function settings(){
   panel('高中岛　/　偏好','散步选项','settings')
   option('时光与天气',SKIES[state.sky].label,'sun',weather)
+  option('画面与耗电',displayOptions[display.choice][0],'camera',qualityMenu)
   option('减少动态效果',reduced?'已开启':'已关闭','eye',()=>{reduced=!reduced;settings()})
   option('操作方法','步行、镜头和手记','walker',help)
   option('打开阅读版','与三维校园共用记录','book',readBook)
   option('关于取景','资料与复原边界','info',about)
+}
+function qualityMenu(){
+  panel('高中岛　/　偏好','画面与耗电','quality')
+  paragraph('切换后立即生效。停下脚步时会自动降低刷新频率。','muted')
+  for(const [id,[label,sub]] of Object.entries(displayOptions)){
+    const b=option(label,sub,'eye',()=>{
+      display.select(id);writeDisplay(id);size();close()
+      message('画面已切换为'+label)
+    },display.choice===id?'check':'arrow')
+    b.dataset.quality=id;b.setAttribute('aria-pressed',String(display.choice===id))
+  }
+  button(row(),'返回选项',settings,'line','back')
 }
 function weather(){
   panel('高中岛　/　天色','换一片天空','weather')
@@ -335,12 +348,24 @@ function album(){
   for(const k of Object.keys(SHOTS))option(SHOTS[k].label,SHOTS[k].title,'camera',()=>photo(k))
 }
 
-function size(){
-  if(!has3D)return
+function buffer(reset=false){
   const w=innerWidth,h=innerHeight
-  const ratio=Math.min(devicePixelRatio,tier==='high'?1.8:1.44,Math.sqrt((tier==='high'?3310000:1420000)/(w*h)))
-  renderer.setPixelRatio(ratio)
-  renderer.setSize(w,h,false)
+  budget=display.params(w,h,devicePixelRatio)
+  if(renderer.getPixelRatio()!==budget.ratio)renderer.setPixelRatio(budget.ratio)
+  if(canvas.width!==Math.floor(w*budget.ratio)||canvas.height!==Math.floor(h*budget.ratio))renderer.setSize(w,h,false)
+  world.light.resetShadow(budget.shadow,reset)
+}
+function size(){
+  if(!has3D||lost)return
+  const w=innerWidth,h=innerHeight
+  buffer()
+  if(mode==='photo'){
+    const strip=$('strip'),shown=strip.querySelector('[aria-current=true]')
+    if(shown&&strip.scrollWidth>strip.clientWidth){
+      const active=shown.getBoundingClientRect(),box=strip.getBoundingClientRect()
+      strip.scrollLeft+=active.left-box.left+(active.width-box.width)/2
+    }
+  }
   if(mode==='walk'){
     camera.clearViewOffset();walk.update(0,clock)
   }else if(mode==='photo'||mode==='welcome'){
@@ -362,10 +387,11 @@ function size(){
   requestDraw(true)
 }
 function draw(){
-  if(!has3D||mode==='reading'||mode==='room')return
+  if(!has3D||lost||mode==='reading'||mode==='room')return
   if(mode==='rest')quiet.update(reduced?0:clock)
+  world.detail(camera,mode==='photo'||mode==='welcome'?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight)
   world.update(mode==='photo'||reduced?0:clock)
-  if(mode==='photo'&&SHOTS[shotKey].lens&&tier!=='low'){
+  if(mode==='photo'&&SHOTS[shotKey].lens&&budget.softFocus){
     lens??=makePortraitLens()
     lens.draw(renderer,world.scene,camera,SHOTS[shotKey])
   }else{
@@ -374,17 +400,21 @@ function draw(){
   }
 }
 function requestDraw(now=false){
-  if(!has3D||mode==='room'||mode==='reading')return
+  if(!has3D||lost||mode==='room'||mode==='reading')return
   if(now)draw()
   if(!movingFrame&&!document.hidden&&mode!=='photo'&&mode!=='reading')movingFrame=requestAnimationFrame(frame)
 }
 function frame(t){
   movingFrame=null
-  if(document.hidden||dialog.open||!has3D||mode==='reading'||mode==='room'||mode==='photo')return
-  const limit=mode==='walk'?60:24
-  if(t>=nextFrame-.7){
-    const dt=clamp((t-lastFrame)*.001,0,.08)
-    lastFrame=t;nextFrame=t+1000/limit
+  if(document.hidden||dialog.open||!has3D||lost||mode==='reading'||mode==='room'||mode==='photo')return
+  const busy=mode==='walk'&&walk.busy
+  const limit=busy?budget.cap:mode==='walk'?(reduced?10:20):24
+  if(t>=nextFrame-.7||busy&&!wasBusy){
+    const elapsed=t-lastFrame,dt=clamp(elapsed*.001,0,busy&&!wasBusy?.018:.08)
+    if(busy&&wasBusy&&display.measure(elapsed))buffer()
+    const interval=1000/limit
+    nextFrame=(busy===wasBusy&&Math.abs(nextFrame-t)<interval*.78?nextFrame:t)+interval
+    wasBusy=busy;lastFrame=t
     clock+=dt
     if(mode==='walk'){
       walk.update(dt,clock)
@@ -395,6 +425,30 @@ function frame(t){
   }
   if(mode==='walk'||!reduced)requestDraw()
 }
+function lostContext(event){
+  event.preventDefault()
+  remember()
+  lost=true;walk.release()
+  // Detach the old context's render targets and buffer listeners before
+  // Three creates replacement handles. The scene keeps its CPU-side data.
+  lens?.dispose();lens=null
+  world.dispose()
+  world.light.resetShadow(budget.shadow,true)
+  $('restoring').hidden=false
+  $('hud').inert=true
+  if(!dialog.open&&mode!=='room')$('restore-read').focus({preventScroll:true})
+}
+function restoredContext(){
+  lost=false
+  $('restoring').hidden=true
+  $('hud').inert=false
+  lastFrame=nextFrame=performance.now();wasBusy=false
+  display.clear()
+  buffer(true)
+  if(mode==='room'||mode==='reading')return
+  size()
+  if(!dialog.open)canvas.focus({preventScroll:true})
+}
 function init(launchWalk=false){
   if(!launchWalk&&['#desk','#desk-read','#read'].includes(location.hash)){
     deferred=true
@@ -404,14 +458,18 @@ function init(launchWalk=false){
   }
   deferred=false
   try{
-    tier=innerWidth<780||matchMedia('(pointer:coarse)').matches?'mid':'high'
-    const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
+    const device={touch:innerWidth<780||matchMedia('(pointer:coarse)').matches,
+      memory:navigator.deviceMemory,cores:navigator.hardwareConcurrency}
+    const choice=readDisplay(),antialias=classify(device)!=='low'
+    const gl=canvas.getContext('webgl2',{antialias,alpha:false,powerPreference:choice==='save'?'low-power':'default',preserveDrawingBuffer:false})
     if(!gl)throw new Error('WebGL2 unavailable')
-    renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false})
+    tier=classify({...device,maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE)})
+    display=makeDisplay(tier,choice)
+    renderer=new T.WebGLRenderer({canvas,context:gl,antialias,alpha:false})
     camera=new T.PerspectiveCamera(55,1,.055,740)
     world=buildWorld(renderer,tier)
     walk=makeWalk(camera,world,canvas,{
-      blocked:()=>dialog.open,
+      blocked:()=>dialog.open||lost,
       reduced:()=>reduced,
       near:updateNear,message,lap:lapDisplay,result:lapResult,quit:pauseLap,
       mode:name=>{$('view').querySelector('span').textContent={eyes:'第一人称',above:'俯视',follow:'跟随'}[name]},
@@ -431,16 +489,38 @@ function init(launchWalk=false){
       },
       arrived:p=>{visit(p.id);message('到了 · '+p.name)}
     })
-    has3D=true
+    has3D=true;buffer()
+    canvas.addEventListener('webglcontextlost',lostContext)
+    canvas.addEventListener('webglcontextrestored',restoredContext)
     const hash=location.hash.slice(1)
     if(launchWalk)begin()
     else if(hash.startsWith('photo-')&&Object.hasOwn(SHOTS,hash.slice(6)))photo(hash.slice(6))
     else if(hash==='read')readBook()
     else if(hash==='walk')begin()
     else intro()
-    size()
     if(window.__ISLAND_TEST__)window.__ISLAND_TEST__={
       draw,get stats(){return {...renderer.info.render,...renderer.info.memory}},
+      inspect(){
+        let bytes=0,pixels=0
+        const groups={},maps=new Set(),buffers=new Set()
+        const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+        world.scene.traverse(o=>{
+          if(!o.isMesh)return
+          const g=o.geometry
+          if(!buffers.has(g)){
+            buffers.add(g)
+            bytes+=Object.values(g.attributes).reduce((s,a)=>s+a.array.byteLength,0)+(g.index?.array.byteLength||0)
+          }
+          const m=o.material.map
+          if(m&&!maps.has(m)){maps.add(m);pixels+=m.image?.width*m.image?.height||0}
+        })
+        world.scene.traverseVisible(o=>{
+          if(!o.isMesh||o.frustumCulled&&!frustum.intersectsObject(o))return
+          const g=o.geometry,key=o.name||o.parent.name||'actors'
+          groups[key]=(groups[key]||0)+Math.min(g.drawRange.count,g.index?.count??g.attributes.position.count)/3
+        })
+        return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
+      },
       get player(){return walk.position},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}
     }
@@ -456,6 +536,7 @@ for(const [key,shot] of Object.entries(SHOTS)){
   const b=button($('strip'),shot.label,()=>photo(key),'')
   b.dataset.key=key
 }
+$('restore-read').onclick=readBook
 $('stand').onclick=stand
 $('quietChoice').onclick=()=>{quiet.nextChoice();requestDraw(true)}
 $('quietAngle').onclick=()=>{quiet.cycle();requestDraw(true)}
@@ -484,7 +565,7 @@ dialog.addEventListener('click',e=>{
   if(e.target===dialog&&!reading)close()
 })
 window.addEventListener('keydown',e=>{
-  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
+  if(!body.dataset.ready||lost||dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
   if(mode==='rest'){
     if(e.repeat)return
     if(e.code==='Escape'||e.code==='KeyE')stand()
@@ -510,6 +591,7 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('resize',size)
 window.addEventListener('hashchange',()=>{
+  if(!body.dataset.ready)return
   const key=location.hash.slice(7)
   if(location.hash==='#desk'||location.hash==='#desk-read')visitRoom(location.hash==='#desk-read')
   else if(location.hash==='#read')readBook()
@@ -526,4 +608,14 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){remember();walk?.release()}
   else {lastFrame=performance.now();requestDraw(true)}
 })
-init()
+function openCampus(){
+  $('hud').inert=false
+  init()
+}
+// Let the loading illustration reach the screen before generating the meshes.
+// The three text and room entries can start immediately without allocating WebGL.
+if(['#read','#desk','#desk-read'].includes(location.hash))openCampus()
+else{
+  $('hud').inert=true
+  requestAnimationFrame(()=>requestAnimationFrame(openCampus))
+}

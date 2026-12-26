@@ -9,7 +9,7 @@ void main() {
 const fragment=`
 uniform sampler2D sceneColor,sceneDepth;
 uniform vec2 pixel,focus;
-uniform float nearClip,farClip;
+uniform float nearClip,farClip,frameScale;
 uniform vec2 flare;
 varying vec2 tex;
 float depth(vec2 p){
@@ -26,7 +26,7 @@ void main(){
   float center=depth(tex);
   float radius=coc(center);
   vec3 color=texture2D(sceneColor,tex).rgb;
-  vec2 size=pixel/pixel.y;
+  vec2 size=pixel/pixel.y*frameScale;
   if(radius>.27){
     vec3 sum=color;
     float weight=1.;
@@ -54,7 +54,7 @@ void main(){
   color+=vec3(1.12,1.094,.97)*(.892*exp(-d*9.4)+.58*exp(-d*23.));
   color+=vec3(.64,.64,.38)*.145*exp(-abs(q.y)*235.)*exp(-abs(q.x)*3.8);
   // Light from the upper sky is stronger behind the foliage than under the eaves.
-  float sky=smoothstep(.56,.966,tex.y)*smoothstep(10.,15.,center);
+  float sky=smoothstep(.56,.966,(tex.y-.5)/frameScale+.5)*smoothstep(10.,15.,center);
   color+=sky*vec3(.16,.229,.087);
   color=vec3(.002,.002,.004)+color*vec3(1.018,1.047,1.067);
   color+=.013*(noise(gl_FragCoord.yx)-.5);
@@ -65,7 +65,7 @@ void main(){
 export function makePortraitLens(){
   const dim=new T.Vector2(),source=new T.Vector3()
   const uniforms={
-    sceneColor:{value:null},sceneDepth:{value:null},nearClip:{value:.055},farClip:{value:740},
+    sceneColor:{value:null},sceneDepth:{value:null},nearClip:{value:.055},farClip:{value:740},frameScale:{value:1},
     pixel:{value:new T.Vector2()},focus:{value:new T.Vector2(10.2,72)},flare:{value:new T.Vector2(.4,.96)}
   }
   const material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
@@ -86,6 +86,7 @@ export function makePortraitLens(){
       uniforms.sceneDepth.value=target.depthTexture
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
+    uniforms.frameScale.value=Math.min(1,dim.x/dim.y*plate.camera.height/plate.camera.width)
     uniforms.nearClip.value=camera.near
     uniforms.farClip.value=camera.far
     if(plate.glow){

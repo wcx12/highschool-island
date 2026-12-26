@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {viewDetail} from './detail.js'
 import {Batch} from './mesh.js'
 import {foot,angle} from './district.js'
 import {Palette} from './paint.js'
@@ -37,15 +38,22 @@ export function buildWorld(renderer,tier='high'){
   const river=riverScene(arrival,light)
   terraceGarden(root)
   root.finish()
+  const detail=viewDetail(root.group)
   function update(t){
     wind.value=t
     river(t)
     light.update(t)
   }
   function dispose(){
-    scene.traverse(o=>{if(o.geometry)o.geometry.dispose()})
+    const resources=new Set()
+    scene.traverse(o=>{
+      if(o.geometry)resources.add(o.geometry)
+      if(o.material)resources.add(o.material)
+    })
+    for(const resource of resources)resource.dispose()
     palette.dispose()
     light.sun.shadow.dispose()
+    light.sun.shadow.map=null
   }
-  return {scene,light,palette,update,dispose}
+  return {scene,light,palette,update,dispose,detail}
 }

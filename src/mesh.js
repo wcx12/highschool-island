@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {bin,compileIndex} from './detail.js'
 import {PI,TAU,mul,unit,add,sub,cross} from './math.js'
 
 // Small independent meshes are grouped by material and district. No graph node per tile.
@@ -18,9 +19,9 @@ export const rectUV=(w,h,u=0,v=0)=>[u,v,u+w,v,u+w,v+h,u,v+h]
 
 class Sheet {
   constructor(){
-    this.p=[];this.n=[];this.c=[];this.uv=[];this.i=[]
+    this.p=[];this.n=[];this.c=[];this.uv=[];this.parts=[];this.quads=0
   }
-  quad(a,b,c,d,col,tex,N,factors) {
+  quad(a,b,c,d,col,tex,N,factors,part=Infinity) {
     if(!Number.isFinite(a[0]+a[1]+a[2]+b[0]+b[1]+b[2]+c[0]+c[1]+c[2]+d[0]+d[1]+d[2]))throw new Error('Invalid vertex '+JSON.stringify({a,b,c,d,col}))
     const base=this.p.length/3
     this.p.push(...a,...b,...c,...d)
@@ -34,15 +35,23 @@ class Sheet {
     }
     else this.c.push(...ink,...ink,...ink,...ink)
     this.uv.push(...(tex||fullUV))
-    this.i.push(base,base+1,base+2,base,base+2,base+3)
+    const indices=this.parts[bin(part)]??=[]
+    indices.push(base,base+1,base+2)
+    if(c!==d)indices.push(base,base+2,base+3)
+    this.quads++
   }
-  upload(){
+  upload(mat){
     const geom=new T.BufferGeometry()
     geom.setAttribute('position',new T.Float32BufferAttribute(this.p,3))
-    geom.setAttribute('normal',new T.Float32BufferAttribute(this.n,3))
-    geom.setAttribute('color',new T.Float32BufferAttribute(this.c,3))
-    geom.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
-    geom.setIndex(this.i)
+    const n=new Int16Array(this.n.length),c=new Uint16Array(this.c.length)
+    for(let i=0;i<n.length;i++){
+      n[i]=Math.round(Math.max(-1,Math.min(1,this.n[i]))*32767)
+      c[i]=T.DataUtils.toHalfFloat(this.c[i])
+    }
+    geom.setAttribute('normal',new T.BufferAttribute(n,3,true))
+    geom.setAttribute('color',new T.Float16BufferAttribute(c,3))
+    if(mat?.map||mat?.isShaderMaterial)geom.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
+    compileIndex(geom,this.parts)
     geom.computeBoundingSphere()
     return geom
   }
@@ -70,7 +79,16 @@ export class Batch {
     return this.sheets.get(id)
   }
   quad(a,b,c,d,col,mat='plain',uv,N,factors){
-    this.sheet(mat).quad(a,b,c,d,col,uv,N,factors)
+    const sheet=this.sheet(mat)
+    // Each spray uses many overlapping, randomly oriented leaf clusters.
+    // Leave a stable core on every tree even when it is across the valley.
+    let size=Infinity
+    if(mat==='spray-mass'||mat==='spray-leaf'){
+      const pick=(sheet.quads*79)%113
+      if(pick>36)size=.061+(pick-37)*.0064
+    }
+    if(mat==='spray-flower')size=.104
+    sheet.quad(a,b,c,d,col,uv,N,factors,size)
   }
   // Components are specified about their center, with +Z facing the viewer.
   box(x,y,z,w,h,d,col,mat='plain',opts=null) {
@@ -79,13 +97,16 @@ export class Batch {
     const sheet=this.sheet(mat)
     const real=this.palette.isMetric(mat)
     const mask=opts?.mask??63
+    const span=Math.max(w,h,d)
+    const edge=w+h+d-span-Math.min(w,h,d)
+    const size=edge*Math.min(2,1+.11*span)
     for(let i=0;i<6;i++){
       if(!(mask&(1<<i)))continue
       const [a,b,c,d]=faceList[i]
       let uv
       if(real)uv=rectUV(i%2===1&&i<4?Math.abs(f-k):w,i<4?h:f-k,opts?.u||0,opts?.v||0)
       const ink=i===5?shade(col,.72):col
-      sheet.quad(p[a],p[b],p[c],p[d],ink,uv,normals[i],opts?.shade && i<4 ? opts.shade:null)
+      sheet.quad(p[a],p[b],p[c],p[d],ink,uv,normals[i],opts?.shade && i<4 ? opts.shade:null,size)
     }
   }
   panel(x,y,z,w,h,col,mat='plain',angle=0,uv,factors) {
@@ -105,7 +126,7 @@ export class Batch {
     const loop=o=>[sub(sub(o,r),u),sub(add(o,r),u),add(add(o,r),u),add(sub(o,r),u)]
     const p=loop(b).concat(loop(a))
     const sheet=this.sheet(mat)
-    for(const [i,j,k,l] of faceList)sheet.quad(p[i],p[j],p[k],p[l],col)
+    for(const [i,j,k,l] of faceList)sheet.quad(p[i],p[j],p[k],p[l],col,null,null,null,Math.max(w,h)*1.52)
   }
   tube(a,b,rA,rB,col,mat='plain',n=8,opts={}){
     const v=sub(b,a),dir=unit(v)
@@ -118,16 +139,17 @@ export class Batch {
       return [add(a,mul(N,scale*rA)),add(b,mul(N,scale*rB)),N]
     }
     let [c,d,n0]=at(0)
+    const size=3.07*Math.max(rA,rB)
     const dy=(opts.height||Math.hypot(...v)), dv=opts.v||0
     const length=opts.repeat||1
     for(let i=1;i<=n;i++){
       const [e,f,n1]=at(i)
       const base=opts.rings?opts.rings[(i-1)%opts.rings.length]:col
       const uv=rectUV(length/n,dy,(i-1)*length/n,dv)
-      sheet.quad(c,e,f,d,base,uv,opts.smooth?[n0,n1,n1,n0]:null,opts.shade)
+      sheet.quad(c,e,f,d,base,uv,opts.smooth?[n0,n1,n1,n0]:null,opts.shade,size)
       if(opts.cap){
-        sheet.quad(d,f,b,b,col,fullUV,dir)
-        sheet.quad(e,c,a,a,col,fullUV,mul(dir,-1))
+        sheet.quad(d,f,b,b,col,fullUV,dir,null,size)
+        sheet.quad(e,c,a,a,col,fullUV,mul(dir,-1),null,size)
       }
       c=e;d=f;n0=n1
     }
@@ -151,7 +173,7 @@ export class Batch {
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
       const k=(i+1)%nx,a=rows[j][i],b=rows[j][k],c=rows[j+1][k],d=rows[j+1][i]
       const ao=.62+.38*j/ny,hi=ao+.38/ny
-      sheet.quad(a.p,b.p,c.p,d.p,col,rectUV(1/nx,1/ny,i/nx,j/ny),[a.n,b.n,c.n,d.n],[ao,ao,hi,hi])
+      sheet.quad(a.p,b.p,c.p,d.p,col,rectUV(1/nx,1/ny,i/nx,j/ny),[a.n,b.n,c.n,d.n],[ao,ao,hi,hi],Math.max(rx,ry,rz)*2.35)
     }
   }
   contact(x,y,z,w,d,strength=1,rect=false) {
@@ -159,9 +181,9 @@ export class Batch {
   }
   finish(){
     for(const [id,sheet] of this.sheets){
-      if(!sheet.i.length)continue
+      if(!sheet.quads)continue
       const mat=this.palette.get(id)
-      const mesh=new T.Mesh(sheet.upload(),mat)
+      const mesh=new T.Mesh(sheet.upload(mat),mat)
       mesh.name=this.name+' / '+id
       mesh.castShadow=mat.userData.casts!==false
       mesh.receiveShadow=mat.userData.receives!==false

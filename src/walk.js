@@ -306,6 +306,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   window.addEventListener('keyup',e=>keys.delete(e.code))
   window.addEventListener('blur',release)
   return {start,pause,update,release,goTo,stopAuto,center,setMode,keydown,hero,makeStudent,startLap,endLap,
+    get busy(){return !!(lap||path.length||keys.size||pointers.size||stickId!==null||waveUntil>lastTime||manualUntil>lastTime)},
     get lap(){return lap?{...lap}:null},
     get position(){return {...p}},get near(){return near},get mode(){return mode},
     get route(){return [...path]},get yaw(){return yaw},
