@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {buildWorld} from './world.js'
+import {makePortraitLens} from './portrait-lens.js'
 import {SHOTS,setPlate} from './plan.js'
 import {SKIES} from './light.js'
 import {places,placeById,ORIGIN} from './places.js'
@@ -8,6 +9,7 @@ import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
 import {makeGraduation} from './graduation.js'
 import {makeRoom} from './room.js'
+import {makeBreak,benchExit} from './quiet.js'
 import {paperMap} from './paper-map.js'
 import {fragment} from './memory.js'
 import {memoryChoice,sealStrip} from './stamps.js'
@@ -19,7 +21,7 @@ import {formatSeconds,lapNotes} from './lap.js'
 const $=id=>document.getElementById(id)
 const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
 const storage=createSave(),state=storage.state
-let renderer,camera,world,walk
+let renderer,camera,world,walk,lens,quiet
 let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
 let tier='high',movingFrame=null,toastTimer,has3D=false
@@ -69,6 +71,7 @@ function updateUI(){
   $('start').querySelector('span').textContent=state.last?'继续散步':'走进校园'
 }
 function setMode(value){
+  if(mode==='rest')quiet?.hide()
   body.dataset.mode=mode=value
   body.removeAttribute('data-clean')
   $('toast').hidden=true
@@ -141,6 +144,22 @@ function go(p){
   if(walk.near?.id===p.id)place(p)
   else walk.goTo(p)
 }
+function breakTime(){
+  if(!has3D||!walk)return
+  remember()
+  close();setMode('rest')
+  world.light.set(state.sky)
+  quiet??=makeBreak(camera,world,walk,key=>{
+    state.wishes.pavilion=key;visit('pavilion',true)
+  })
+  quiet.start(state.wishes.pavilion)
+  requestDraw(true)
+  $('stand').focus({preventScroll:true})
+}
+function stand(){
+  begin(benchExit)
+  remember()
+}
 function startLap(){
   if(!has3D){readBook();return}
   begin(trackPin)
@@ -207,6 +226,7 @@ function place(p){
     if(walk)updateNear(walk.near)
     updateStamp()
   })
+  if(p.id==='pavilion'&&has3D&&!reading)button(row(),'进亭里坐下',breakTime,'solid','sun')
   const actions=row()
   const stamp=button(actions,'',()=>{
     if(state.stamps.includes(p.id))journal()
@@ -343,8 +363,15 @@ function size(){
 }
 function draw(){
   if(!has3D||mode==='reading'||mode==='room')return
+  if(mode==='rest')quiet.update(reduced?0:clock)
   world.update(mode==='photo'||reduced?0:clock)
-  renderer.render(world.scene,camera)
+  if(mode==='photo'&&SHOTS[shotKey].lens&&tier!=='low'){
+    lens??=makePortraitLens()
+    lens.draw(renderer,world.scene,camera,SHOTS[shotKey])
+  }else{
+    lens?.release()
+    renderer.render(world.scene,camera)
+  }
 }
 function requestDraw(now=false){
   if(!has3D||mode==='room'||mode==='reading')return
@@ -429,6 +456,9 @@ for(const [key,shot] of Object.entries(SHOTS)){
   const b=button($('strip'),shot.label,()=>photo(key),'')
   b.dataset.key=key
 }
+$('stand').onclick=stand
+$('quietChoice').onclick=()=>{quiet.nextChoice();requestDraw(true)}
+$('quietAngle').onclick=()=>{quiet.cycle();requestDraw(true)}
 $('start').onclick=()=>begin()
 $('brand').onclick=intro
 $('map').onclick=map
@@ -455,6 +485,13 @@ dialog.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
   if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
+  if(mode==='rest'){
+    if(e.repeat)return
+    if(e.code==='Escape'||e.code==='KeyE')stand()
+    else if(e.code==='KeyC'){quiet.cycle();requestDraw(true)}
+    else if(e.code==='KeyF'){quiet.nextChoice();requestDraw(true)}
+    return
+  }
   if(mode==='photo'){
     if(e.code==='KeyH')body.toggleAttribute('data-clean')
     if(e.code==='Escape')leavePhoto()

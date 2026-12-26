@@ -4,7 +4,7 @@ import {rng,PI} from './math.js'
 
 // A souvenir drawing, with deliberately folded distances and no geographic coordinates.
 const positions={track:[65,76],clock:[185,63],hall:[316,43],bodhi:[294,130],gallery:[143,148],
-  avenue:[328,210],motto:[425,277],gate:[213,276],quay:[62,270]}
+  pavilion:[431,132],avenue:[328,210],motto:[425,277],gate:[213,276],quay:[62,270]}
 function sketch(){
   const r=rng(511)
   const rect=(x,y,w,h,c,rad=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+c+'"/>'
@@ -21,7 +21,7 @@ function sketch(){
   svg+='<g stroke-width="1.6" stroke="#9bb284" opacity=".61">'
   for(let j=0;j<5;j++)svg+='<path d="M-5 '+(132+j*6)+'Q89 '+(125+j*5)+' 136 '+(180+j*6)+'T332 '+(173+j*6)+'T527 '+(200+j*7)+'"/>'
   svg+='</g>'
-  const route='M46 264L113 247Q151 224 175 255L211 276Q293 275 342 261T419 275Q400 219 328 211Q374 149 295 131L224 122Q181 105 186 65L72 76L61 125Q93 142 143 148Q191 145 224 122M295 130L316 43'
+  const route='M46 264L113 247Q151 224 175 255L211 276Q293 275 342 261T419 275Q400 219 328 211Q393 183 431 132Q368 103 295 131L224 122Q181 105 186 65L72 76L61 125Q93 142 143 148Q191 145 224 122M295 130L316 43'
   svg+='<path d="'+route+'" stroke="#ccb884" stroke-width="19" stroke-linecap="round"/><path d="'+route+'" stroke="#fff4ce" stroke-width="14" stroke-linecap="round"/>'
   const tree=(x,y,size,k=0)=>{
     let v=circle(x+2,y+4,size,'#386b4938')

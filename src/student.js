@@ -73,9 +73,10 @@ function buildPerson(parent,palette,style=0,detail=true){
     head.orb(s*.053,.068,-.15,.0125,.018,.0072,'#2a211e','plain',9,6)
     if(detail){
       head.orb(s*.052+.002,.076,-.1562,.0038,.004,.002,cloth,'plain',6,4)
-      head.beam([s*.031,.107,-.15],[s*.073,.109,-.14],.007,.009,darkHair)
+      head.beam([s*.034,.107,-.15],[s*.066,.111,-.145],.006,.006,darkHair)
+      head.beam([s*.066,.111,-.145],[s*.080,.106,-.137],.005,.005,darkHair)
     }
-    head.beam([0,.009,-.149],[s*.022,.014,-.146],.0038,.005,'#a85341')
+    head.beam([0,.009,-.149],[s*.023,.015,-.146],.0038,.005,'#a85341')
   }
   const pick=rng(146+style)
   for(let i=0;i<12;i++){
@@ -97,8 +98,9 @@ function buildPerson(parent,palette,style=0,detail=true){
     const upper=make(torso,'upper arm'+s,[s*.207,.371,0])
     const lower=make(upper,'forearm'+s,[0,-.262,0])
     upper.orb(0,-.019,0,.081,.088,.086,jacket,'plain',10,6)
-    upper.tube([0,0,0],[0,-.241,0],.076,.061,cloth,'plain',10,{smooth:true})
-    upper.tube([0,-.094,0],[0,-.118,0],.075,.071,glint,'plain',10,{smooth:true})
+    upper.tube([0,-.014,0],[0,-.077,0],.081,.076,jacket,'plain',12,{smooth:true})
+    upper.tube([0,-.077,0],[0,-.241,0],.076,.061,cloth,'plain',12,{smooth:true})
+    upper.tube([0,-.094,0],[0,-.118,0],.0765,.0746,glint,'plain',12,{smooth:true})
     upper.tube([0,-.18,0],[0,-.264,0],.067,.064,jacket,'plain',10,{smooth:true})
     upper.orb(0,-.261,0,.066,.06,.064,jacket,'plain',9,5)
     lower.tube([0,0,0],[0,-.226,0],.063,.047,jacket,'plain',10,{smooth:true})
@@ -151,6 +153,9 @@ export function createStudentFactory(scene,palette) {
     scene.add(model)
     let phase=0,pace=0
     function pose({x,y,z,yaw,time,delta,distance=0,run=false,wave=0}){
+      if(lunch)lunch.visible=false
+      if(sticks)sticks.visible=false
+      blob.position.z=0
       model.position.set(x,y,z);model.rotation.y=yaw
       const speed=delta>0?distance/delta:0
       pace=lerp(pace,clamp(speed/.9),1-Math.exp(-delta*17))
@@ -190,6 +195,54 @@ export function createStudentFactory(scene,palette) {
         }else lower.rotation.z=0
       }
     }
-    return {model,pose}
+    let lunch=null,sticks=null
+    function sit({x,y,z,yaw,time=0,turn=0,tilt=0,eating=false,read=false}){
+      model.visible=true
+      model.position.set(x,y,z);model.rotation.y=yaw
+      pelvis.position.set(0,.545,0)
+      torso.rotation.set(-.041-.016*Math.sin(time*1.5),turn*.3,0)
+      head.rotation.set(tilt+.053*Math.sin(time*1.34),turn*.75+.036*Math.cos(time*.88),0)
+      tag.rotation.set(-.1,0,.034)
+      const taking=eating?Math.pow((1+Math.cos(time*2.26))*.5,3):0
+      for(const {s,thigh,calf,shoe,upper,lower} of limbs) {
+        const swing=.071*Math.sin(time*1.51)*s
+        thigh.rotation.set(1.429,0,.064*s)
+        calf.rotation.set(-1.51+swing,0,0)
+        shoe.rotation.set(.081-swing,0,0)
+        upper.rotation.set((eating||read)?.36:-.253,0,.096*s)
+        lower.rotation.set((eating||read)?1.18+.697*taking*(s===1):.79,0,-s*((eating||read)?.28:.17))
+      }
+      blob.position.z=-.334
+      if(eating&&!lunch){
+        lunch=makeLunch(pelvis,palette)
+        sticks=makeChopsticks(limbs[1].lower,palette)
+      }
+      if(lunch){lunch.visible=eating;sticks.visible=eating}
+    }
+    return {model,pose,sit}
   }
+}
+function makeChopsticks(arm,palette){
+  const b=new Batch('竹筷',arm,palette,[0,-.256,-.016])
+  for(let i=0;i<2;i++)b.tube([.095,.005,.084+i*.016],[-.121,-.019,-.061+i*.005],.0048,.0027,'#ab6d36','plain',6)
+  b.finish()
+  b.group.traverse(o=>{o.castShadow=false})
+  return b.group
+}
+function makeLunch(pelvis,palette){
+  const b=new Batch('午饭',pelvis,palette,[0,.106,-.267])
+  const paper='#fbebcf'
+  b.box(0,0,0,.299,.049,.203,paper)
+  b.box(0,.014,0,.309,.016,.216,'#fff8db')
+  b.box(0,.024,0,.275,.01,.184,'#d1ab78')
+  const rand=rng(1096)
+  for(let j=0;j<21;j++){
+    const x=rand(-.106,.119),z=rand(-.064,.062)
+    const tone=x<.002?'#fff6d2':j%4===1?'#a0b336':j%3===0?'#db822a':'#ab5029'
+    b.orb(x,rand(.027,.04),z,rand(.022,.031),.019,.026,tone,'plain',6,3,.12)
+  }
+  b.box(0,-.012,.096,.252,.008,.024,'#cb8f56')
+  b.finish()
+  b.group.traverse(o=>{o.castShadow=false})
+  return b.group
 }

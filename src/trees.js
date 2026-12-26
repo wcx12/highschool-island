@@ -2,7 +2,7 @@ import * as T from 'three'
 import {PI,TAU,add,mul,mix3,unit,rng,seedOf,clamp,lerp,cross} from './math.js'
 import {shade,blend} from './mesh.js'
 import {TREE} from './plan.js'
-import study from './study.json'
+import study from './study.json' with {type:'json'}
 
 export function foliageMaterials(palette){
   const wind={value:0}

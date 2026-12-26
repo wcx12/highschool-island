@@ -1,4 +1,4 @@
-import study from './plaza.json'
+import study from './plaza.json' with {type:'json'}
 import {MURAL} from './plan.js'
 import {TAU,rng} from './math.js'
 import {tree,shrub} from './trees.js'

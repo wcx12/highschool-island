@@ -2,6 +2,7 @@ import {clamp,dist} from './math.js'
 import {goalPosts} from './oval.js'
 import {toYard} from './district.js'
 import {promenadeWalls} from './promenade.js'
+import {pavilionHit,gardenWalls} from './garden-plan.js'
 import {slopeWalls,slopeStems} from './slope-plan.js'
 // The two game districts each have their own frame, sharing the same collision checks.
 export const lawns=[
@@ -24,7 +25,7 @@ export const barriers=[
   [-103,-16,-211,-207.23],[-16,-10,-211,-205.86],[-10,5,-211,-202.71],[5,21,-211,-195.75]
 ]
 const arrivalWalls=[
-  ...slopeWalls,
+  ...slopeWalls,...gardenWalls,
   [-41.55,-38.42,30.69,31.49,1.07],[-31.8,-28.69,30.66,31.56,1.07],[-43.3,-40.76,39.91,42.4,1.44],[-25.58,-23.18,39.92,42.42,1.44],
   [-13.9,-8.08,-2.74,2.1],[8.08,13.9,-2.74,2.1],[-36,-11,-.7,.5],[11,36,-.7,.5],
   [-2.96,17.18,-37.5,-28.69],[-15.51,-2.62,-43.74,-32.04],[16.1,22.52,-40.69,-32.14],
@@ -48,7 +49,7 @@ function hits(x,z,r,ht,circles){
 export function obstructed(x,z,r=playerRadius,ht=-1,{u,v}=toYard(x,z)){
   if(contains(x,z,barriers,r,ht)||hits(x,z,r,ht,rounds))return true
   if(v< -167||v>44)return false
-  return contains(u,v,arrivalWalls,r,ht)||hits(u,v,r,ht,arrivalPosts)
+  return contains(u,v,arrivalWalls,r,ht)||hits(u,v,r,ht,arrivalPosts)||pavilionHit(u,v,r,ht)
 }
 export function free(x,z,r=playerRadius){
   if(!Number.isFinite(x)||!Number.isFinite(z))return false

@@ -305,7 +305,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   dash.addEventListener('contextmenu',e=>e.preventDefault())
   window.addEventListener('keyup',e=>keys.delete(e.code))
   window.addEventListener('blur',release)
-  return {start,pause,update,release,goTo,stopAuto,center,setMode,keydown,hero,startLap,endLap,
+  return {start,pause,update,release,goTo,stopAuto,center,setMode,keydown,hero,makeStudent,startLap,endLap,
     get lap(){return lap?{...lap}:null},
     get position(){return {...p}},get near(){return near},get mode(){return mode},
     get route(){return [...path]},get yaw(){return yaw},

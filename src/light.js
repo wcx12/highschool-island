@@ -60,6 +60,7 @@ void main(){
   #include <colorspace_fragment>
 }`
 export const SKIES={
+  garden:{label:'亭前 · 绿荫',zenith:'#b8d9f2',horizon:'#f8f6ed',sky:'#f1f4ff',ground:'#ffeade',ambient:2.91,beam:'#fffae7',brightness:3.43,glow:'#fffcd9',sun:[.79,.953,.85],mist:'#e7f6fa',density:.00815,cloud:.27,stars:0},
   reverse:{label:'北区路 · 回望',zenith:'#76afda',horizon:'#eee9e4',sky:'#e2eeff',ground:'#e5d1b9',ambient:1.83,beam:'#ffedce',brightness:2.92,glow:'#ffe6bc',sun:[-.29,.91,-.76],mist:'#c9dfed',density:.00394,cloud:.061,stars:0},
   autumn:{label:'长廊 · 秋',zenith:'#e4ebff',horizon:'#fffefd',sky:'#f7fbff',ground:'#e1ded5',ambient:3.06,beam:'#fff9e9',brightness:2.26,glow:'#fff8ea',sun:[.63,1.29,.42],mist:'#e0e4fa',density:.00966,cloud:.28,stars:0},
   sun:{label:'蓝天下课',zenith:'#498fef',horizon:'#d3edff',sky:'#d9e8ff',ground:'#edd4b9',ambient:1.65,beam:'#fff0d5',brightness:2.12,glow:'#ffe4ba',sun:[.6,.89,.82],mist:'#cddeed',density:.00317,cloud:.19,stars:0},

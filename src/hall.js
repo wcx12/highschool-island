@@ -1,4 +1,4 @@
-import study from './study.json'
+import study from './study.json' with {type:'json'}
 import {PI,TAU,rng,lerp} from './math.js'
 import {shade,rectUV} from './mesh.js'
 import {HALL} from './plan.js'

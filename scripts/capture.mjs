@@ -1,14 +1,9 @@
 import {launch} from './browser.mjs'
-import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-const models=JSON.parse(await readFile(new URL('../src/study.json',import.meta.url),'utf8'))
-const plates={gate:models.gate.cameras.front,reverse:models.gate.cameras.reverse,...models.zhishan.cameras}
-for(const [key,path] of Object.entries({curve:'curve',straight:'field',overlook:'overlook'})){
-  plates[key]=JSON.parse(await readFile(new URL('../src/'+path+'.json',import.meta.url),'utf8'))
-}
-plates.motto=JSON.parse(await readFile(new URL('../src/plaza.json',import.meta.url),'utf8')).camera
-plates.avenue=JSON.parse(await readFile(new URL('../src/avenue.json',import.meta.url),'utf8')).camera
+import {SHOTS} from '../src/plan.js'
+const plates=Object.fromEntries(Object.entries(SHOTS).map(([k,q])=>[k,q.camera]))
 const keys=process.argv.length>2?process.argv.slice(2):Object.keys(plates)
 const run=process.env.RUN||'tmp'
 if(!/^[a-zA-Z0-9_-]+$/.test(run))throw new Error('Invalid folder')

@@ -1,5 +1,6 @@
 import {RAD,clamp} from './math.js'
 import {promenadeHeight} from './promenade.js'
+import {gardenSurface} from './garden-plan.js'
 
 // Coordinates are internal to the island. There is no transform to map/GPS coordinates.
 // The field is the upper reference frame. The arrival district curves around the end of the hall.
@@ -33,7 +34,7 @@ export function groundAt(x,z){
   const {u,v}=toYard(x,z)
   if(v>29.24&&v<42.74&&u>-43.38&&u< -22.82)return .154*clamp((v-29.24)/.25)
   if(v>22.27&&v<29.95&&u>=-37.35&&u<=39.35)return .052
-  return grade(v)+promenadeHeight(x,z)
+  return grade(v)+promenadeHeight(x,z)+gardenSurface(u,v)
 }
 export function yardVector(u,h,v){
   const {x,z}=toCampus(u,v)

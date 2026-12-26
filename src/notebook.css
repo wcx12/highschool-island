@@ -11,7 +11,7 @@
 .map-stop[aria-current=location] span{background:#953e26;color:#fff6df;border-color:#ffedbe;box-shadow:0 0 0 3px #953f2738}
 .map-stop:hover span{background:#184d45;color:#fff}
 #paper .map-note{margin:4px 0 6px;text-align:right;font-size:12px}
-.seal-strip{background-color:#f0ead8;border:1px solid #d9d2bf;border-radius:12px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding:12px 7px;gap:0;margin:6px auto 11px}
+.seal-strip{background-color:#f0ead8;border:1px solid #d9d2bf;border-radius:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));padding:12px 7px;gap:0;margin:6px auto 11px}
 .seal{min-height:45px;min-width:0;display:grid;place-items:center}
 .seal span{width:42px;height:42px;aspect-ratio:1;display:grid;place-content:center;border:1px dashed #5f766d7a;font:700 15px/1.04 var(--hand);color:#667166;opacity:.82;border-radius:50%}
 .seal.inked span{font-size:17px;color:#a74030;opacity:1;transform:rotate(var(--twist));border:1.8px solid #ad4c3c;outline:1px solid #b26250;outline-offset:-4px}

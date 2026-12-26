@@ -14,6 +14,7 @@ const additions=[
  ['origin',ORIGIN],['in',entranceStop(0,-10,Math.PI)],['turn',entranceStop(-17,-29,.051)],
  ['rise',entranceStop(-17,-49,-.121)],['slip',entranceStop(-15,-87,Math.PI)],
  ['bend',entranceStop(-23,-107,.26)],['upper',entranceStop(-28,-137,-.16)],
+ ['pavilionFloor',entranceStop(-48,-125,Math.PI)],['pavilionApproach',entranceStop(-48,-116,0)],
  ['arch',entranceStop(-34,-163,Math.PI+.14)],['oak',{x:80,z:-161,yaw:-Math.PI*.61}],
  ['edge',{x:-5,z:-149,yaw:Math.PI}],['bendWest',{x:-89,z:-178,yaw:Math.PI*.57}],
  ['turnWest',{x:8,z:-181,yaw:Math.PI*.51}],['viewEast',{x:95,z:-173,yaw:1.25}],

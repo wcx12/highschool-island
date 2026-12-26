@@ -1,0 +1,13 @@
+body:not([data-mode=rest]) .quiet-only,body[data-mode=rest] .topbar{display:none}
+#quiet{position:absolute;inset:0}
+#stand{position:absolute;top:var(--top);right:var(--right)}
+#quiet>h2{position:absolute;top:var(--top);left:var(--left);font:700 26px/1.7 var(--hand);color:#fff4cf;text-shadow:0 2px 8px #102818a6}
+.quiet-bottom{position:absolute;left:var(--left);right:var(--right);bottom:var(--bottom);text-align:center}
+.quiet-bottom div{display:flex;gap:12px;justify-content:center}
+#quietWords{font:500 20px/1.5 var(--hand);margin:0 auto 15px;color:#fff5dc;text-shadow:0 1px 5px #14221d,0 1px 9px #14221d}
+#quietChoice{background:#fcf4d9;color:#24453a;font-weight:700}
+@media(max-width:410px),(max-height:480px){
+ #quiet>h2{font-size:21px}
+ #quietWords{font-size:17px;margin-bottom:8px}
+ .quiet-bottom div{gap:8px}
+}
