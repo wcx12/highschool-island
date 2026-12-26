@@ -1,0 +1,22 @@
+{
+  "name": "huanghuayuan-highschool-island",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "高中岛 · 重庆黄花园的课后散步",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "capture": "node scripts/capture.mjs",
+    "test:pages": "node scripts/pages-test.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.66.1"
+  }
+}

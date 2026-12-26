@@ -1,0 +1,45 @@
+import {RAD,clamp} from './math.js'
+import {promenadeHeight} from './promenade.js'
+
+// Coordinates are internal to the island. There is no transform to map/GPS coordinates.
+// The field is the upper reference frame. The arrival district curves around the end of the hall.
+// Rotate about the same clock tower used for the long sightline in the front photograph.
+export const angle=124*RAD
+const c=Math.cos(angle),s=Math.sin(angle)
+export const foot=[26-(c*21.3-s*199),0,-191-(-s*21.3-c*199)]
+export function toCampus(u,v){
+  return {x:foot[0]+c*u+s*v,z:foot[2]-s*u+c*v}
+}
+export function toYard(x,z){
+  const X=x-foot[0],Z=z-foot[2]
+  return {u:c*X-s*Z,v:s*X+c*Z}
+}
+export function entranceStop(u,v,yaw=0){
+  const pos=toCampus(u,v)
+  return {...pos,yaw:yaw+angle}
+}
+export const high=6.1
+export const levels=[[-500,high],[-98,high],[-83,4.35],[-78,4.35],[-56,1.63],[-51,1.63],[-41,0],[153,0]]
+export function grade(v){
+  if(v<=-98)return high
+  if(v>=-41)return 0
+  for(let i=1;i<levels.length;i++){
+    const [a,ha]=levels[i-1],[b,hb]=levels[i]
+    if(v<=b)return ha+(hb-ha)*clamp((v-a)/(b-a))
+  }
+  return 0
+}
+export function groundAt(x,z){
+  const {u,v}=toYard(x,z)
+  return grade(v)+promenadeHeight(u,v)
+}
+export function yardVector(u,h,v){
+  const {x,z}=toCampus(u,v)
+  return [x,h,z]
+}
+export const yardFocus=(u,h,v,r)=>[...yardVector(u,h,v),r]
+export const yardBase=Object.freeze({angle,foot})
+export function blockToWorld(b){
+  const a=toCampus(b[0],b[2]),d=toCampus(b[1],b[3])
+  return {x:(a.x+d.x)/2,z:(a.z+d.z)/2,w:b[1]-b[0],d:b[3]-b[2],yaw:angle}
+}

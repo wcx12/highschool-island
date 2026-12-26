@@ -1,0 +1,46 @@
+import {placeById} from './places.js'
+import {free} from './navigation.js'
+export const SAVE_KEY='island.huanghuayuan.progress.v1'
+export const SKIES_ALLOWED=['sun','gold','blue','rain']
+export function initialState(){
+  return {version:1,visited:[],stamps:[],last:null,sky:'sun',wishes:{},ended:false,laps:0,fastest:null}
+}
+function cleanList(raw){
+  return Array.isArray(raw)?[...new Set(raw.filter(n=>typeof n==='string'&&Object.hasOwn(placeById,n)))]:[]
+}
+export function normalize(data) {
+  const valid=initialState()
+  if(!data||typeof data!=='object'||Array.isArray(data))return valid
+  valid.stamps=cleanList(data.stamps)
+  valid.visited=cleanList(data.visited)
+  if(SKIES_ALLOWED.includes(data.sky))valid.sky=data.sky
+  const pos=data.last
+  if(pos&&free(pos.x,pos.z)&&Number.isFinite(pos.yaw))valid.last={x:pos.x,z:pos.z,yaw:pos.yaw}
+  valid.ended=data.ended===true
+  if(Number.isSafeInteger(data.laps)&&data.laps>0)valid.laps=data.laps
+  if(valid.laps&&Number.isFinite(data.fastest)&&data.fastest>0&&data.fastest<=150)valid.fastest=data.fastest
+  return valid
+}
+export function createSave(getStore=()=>localStorage) {
+  let state=initialState(),storage
+  let status='ok'
+  try{
+    storage=getStore()
+    const json=storage.getItem(SAVE_KEY)
+    if(json){
+      const old=JSON.parse(json)
+      if(old&&old.version===1)state=normalize(old)
+      else status='protected'
+    }
+  }catch{status='temporary'}
+  let lastRaw=''
+  function save(){
+    if(status!=='ok')return false
+    try{
+      const json=JSON.stringify(state)
+      if(json!==lastRaw){storage.setItem(SAVE_KEY,json);lastRaw=json}
+      return true
+    }catch{status='temporary';return false}
+  }
+  return {state,save,get status(){return status}}
+}

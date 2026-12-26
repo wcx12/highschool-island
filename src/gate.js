@@ -1,0 +1,159 @@
+import study from './study.json'
+import {PI,TAU,rng,lerp} from './math.js'
+import {shade,blend,rectUV} from './mesh.js'
+import {GATE} from './plan.js'
+
+const p=study.gate.dim
+const a=p.lintel,b=a+p.tier,c=b+p.step,d=c+p.title,e=d+p.rim
+const limestone='#e7ddc8', reveal='#4d352d', greyRose='#b99891'
+const flare=(x,back=false)=>back?x*p.taper:x
+function depth(x,rear=false){
+  return (rear?p.rearSag:p.sag)*(x/12)**2-(rear?p.depth:0)
+}
+function column(b,x,z){
+  const radius=.51,stone='#d5c4bf'
+  b.contact(x,0,z,2.74,2.52)
+  const ring=(y,h,r,col,to=r)=>b.post(x,z,y,h,r,col,'grain',40,to,{cap:true,smooth:true})
+  ring(0,.075,.65,'#927467')
+  ring(.075,.29,.629,'#ac8673')
+  ring(.365,.062,.636,'#926855')
+  const key=b.palette.illustration('post-key',1024,200,(g,w,h)=>{
+    g.fillStyle='#d7b69e';g.fillRect(0,0,w,h)
+    const k=w/8
+    for(let n=0;n<8;n++){
+      let x=k*n
+      g.fillStyle='#9c7060';g.fillRect(x,0,k,8);g.fillRect(x,h-8,k,8)
+      g.strokeStyle='#a77a67';g.lineWidth=14;g.lineJoin='miter'
+      g.beginPath();g.moveTo(x,h-28);g.lineTo(x+22,h-28);g.lineTo(x+22,40);g.lineTo(x+96,40)
+      g.lineTo(x+96,h-67);g.lineTo(x+61,h-67);g.lineTo(x+61,82);g.stroke()
+      g.fillStyle='#efcfb0';g.fillRect(x+35,8,k-45,8)
+    }
+  })
+  b.post(x,z,.427,.534,.617,'#ffffff',key,48,.617,{smooth:true,height:1})
+  ring(.961,.083,.648,'#926651')
+  ring(1.044,.23,.633,'#b38b73',.609)
+  ring(1.274,.096,.586,'#ae8777',.54)
+  const flutes=b.palette.low?22:32
+  // The grooves have relief, with a fine recess repeated around the shaft.
+  b.post(x,z,p.base,a-.61-p.base,radius,stone,'grain',flutes*4,radius*.974,{
+    radial:i=>[.944,.986,1,.995][i%4],
+    rings:[shade(stone,.70),shade(stone,.91),shade(stone,1.1),shade(stone,.88)],
+    repeat:1,shade:[.86,.86,1,1]
+  })
+  ring(a-.62,.07,.51,'#977868',.538)
+  ring(a-.55,.106,.61,'#bd9b8c',.575)
+  ring(a-.444,.244,.566,'#d0ab9b',.58)
+  ring(a-.2,.13,.61,'#b28d7a',.674)
+  ring(a-.07,.09,.697,'#84614f')
+}
+
+export function buildGate(root){
+  const g=root.fork('校门',GATE)
+  const rand=rng(933)
+  function strip(back,l,r,y0,y1,z,ink,mat='plain',steps=1,ao=null) {
+    const sign=back?-1:1
+    for(let i=0;i<steps;i++){
+      const u=lerp(l,r,i/steps),v=lerp(l,r,(i+1)/steps)
+      const left=back?v:u,right=back?u:v
+      const za=depth(left,back)+z*sign,zb=depth(right,back)+z*sign
+      const x0=flare(left,back),x1=flare(right,back)
+      g.quad([x0,y0,za],[x1,y0,zb],[x1,y1,zb],[x0,y1,za],ink,mat,
+        rectUV(v-u,y1-y0),null,ao)
+    }
+  }
+  function horizontal(l,r,y,lo,hi,col,back=false,top=true,steps=28){
+    for(let i=0;i<steps;i++){
+      const j=lerp(l,r,i/steps),k=lerp(l,r,(i+1)/steps)
+      const x1=top?j:k,x2=top?k:j
+      const z1=depth(x1,back),z2=depth(x2,back)
+      const u=flare(x1,back),v=flare(x2,back)
+      g.quad([u,y,z1+hi],[v,y,z2+hi],[v,y,z2+lo],[u,y,z1+lo],col)
+    }
+  }
+  function tiles(back,l,r,y0,y1,nx,ny,z,col,stagger=false){
+    const seam=.019,h=(y1-y0)/ny,w=(r-l)/nx
+    strip(back,l,r,y0,y1,z-.024,shade(col,.38),'plain',nx*2)
+    for(let j=0;j<ny;j++){
+      const off=stagger&&j%2?.5:0
+      for(let i=off?-1:0;i<nx;i++){
+        const left=Math.max(l,l+(i+off)*w)+seam*.5,right=Math.min(r,l+(i+1+off)*w)-seam*.5
+        const bottom=y0+h*j+seam*.5,top=y0+h*(j+1)-seam*.5
+        const tone=shade(blend(col,'#b78d6a',rand(0,.048)),rand(.94,1.045))
+        const ao=bottom<.8?[.74,.74,.97,.97]:null
+        strip(back,left,right,bottom,top,z,tone,'grain',1,ao)
+        strip(back,left,right,top-.014,top,z+.002,shade(tone,1.085),'plain')
+      }
+    }
+  }
+  for(const side of [-1,1]){
+    const l=side<0?-12:p.opening,r=side<0?-p.opening:12
+    for(const back of [false,true])tiles(back,l,r,0,a,6,11,0,limestone,true)
+    const x=side*12,k=side*p.opening
+    function cheek(x,y0,y1,right,mat,col){
+      const za=depth(x,right),zb=depth(x,!right)
+      const A=flare(x,right),B=flare(x,!right)
+      g.quad([A,y0,za],[B,y0,zb],[B,y1,zb],[A,y1,za],col,mat,rectUV(Math.abs(zb-za),y1-y0))
+    }
+    cheek(x,0,d,side<0,'stone',shade(limestone,.77))
+    cheek(k,0,a,side>0,'stone',shade(limestone,.76))
+    // A narrow bronze-coloured architectural joint, independent of any hardware.
+    g.box(k*(1+p.taper)*.5-side*.016,a/2,(depth(k)+depth(k,true))*.5,.038,a,.32,'#544538','metal')
+    g.contact((l+r)/2,0,(depth(l)+depth(r))/2-p.depth*.5,6.5,8.5,.95,true)
+  }
+  for(const back of [false,true]){
+    const s=back?-1:1
+    const half=back?p.rearInset:p.nameHalf
+    strip(back,-12,12,a,d,-.135,'#503730','plain',48)
+    strip(back,-12,12,a,a+.09,.004,reveal,'plain',48)
+    tiles(back,-12,12,a+.09,b-.06,40,1,.015,limestone)
+    strip(back,-12,12,b-.058,b+.076,-.045,shade(reveal,.61),'plain',48)
+    tiles(back,-12,12,b+.076,c-.044,40,1,.08,'#dbccb2')
+    strip(back,-12,12,c-.04,c+.086,-.059,shade(reveal,.65),'plain',48)
+    for(const [x1,x2] of [[-12,-half],[half,12]]){
+      tiles(back,x1,x2,c+.086,d,Math.round((x2-x1)/.68),2,.12,limestone)
+      horizontal(x1,x2,d,back?-.12:-.25,back?.25:.12,limestone,back)
+    }
+    tiles(back,-half,half,c-.027,d-.13,12,1,-.065,greyRose)
+    strip(back,-half,half,d-.13,d,.018,'#5d4035','plain',26)
+    tiles(back,-p.crownHalf,p.crownHalf,d,e,24,1,-p.bevel,'#b8998b')
+    for(const u of [-1,1]){
+      g.box(flare(u*half,back),(c+d)*.5,depth(u*half,back),.063,d-c,.32,'#967364')
+    }
+    // Layered separate, local glyphs follow the same arc as the masonry.
+    const word=[...'巴蜀中学']
+    word.forEach((ch,i)=>{
+      const x=(i-1.5)*(back?2.16:2.16)*s+.13*s
+      const yaw=(back?PI:0)-Math.atan(2*x*(back?p.rearSag:p.sag)/144)
+      const z=depth(x,back)
+      const y=(c+d)/2-.04
+      const label=(ink,edge,offset,oy,ox,w=1.32,h=1.065)=>g.panel(flare(x,back)+ox*s,y+oy,z+s*offset,w,h,'#ffffff',g.palette.label(ch,{ink,edge,style:'kai',spacing:.01,weight:500}),yaw)
+      label('#4b2b18','#59351b',.003,-.088,.057,1.365,1.09)
+      label('#a0551d','#975726',.041,-.043,.023,1.35)
+      label('#ffd15d','',.085,0,0)
+    })
+  }
+  for(let i=0;i<48;i++){
+    const x=-12+i*.5,y=x+.5
+    g.quad([x,d-.005,depth(x)],[y,d-.005,depth(y)],[flare(y,true),d-.005,depth(y,true)],[flare(x,true),d-.005,depth(x,true)],'#cdb7a0')
+  }
+  // Soffit, deep square reveal and the narrow stepped top.
+  for(const [l,r,y] of [[-p.crownHalf,p.crownHalf,e],[-p.opening,p.opening,a]]){
+    for(let i=0;i<40;i++){
+      const x1=lerp(l,r,i/40),x2=lerp(l,r,(i+1)/40)
+      const u=y===a?x2:x1,v=y===a?x1:x2
+      g.quad([u,y,depth(u)],[v,y,depth(v)],[flare(v,true),y,depth(v,true)],[flare(u,true),y,depth(u,true)],y===a?'#735a51':'#bea492','grain',rectUV(x2-x1,p.depth))
+    }
+  }
+  for(const side of [-1,1]){
+    const x=side*p.crownHalf
+    // The top band terminates in a thin return on each side.
+    g.beam([x,d+(e-d)*.5,depth(x)-.11],[flare(x,true),d+(e-d)*.5,depth(x,true)+.11],.063,e-d,'#ac9385','grain')
+  }
+  g.box(0,a-.046,-2.11,13.72,.09,1.75,'#4b3736','base')
+  for(let i=-3;i<=3;i++)g.post(i*1.95,-2.5,a-.115,.026,.086,'#9d9072','lantern',12)
+  for(const x of [-p.post,p.post])for(const back of [false,true]){
+    const actualX=back?Math.sign(x)*p.rearPost:x
+    column(g,actualX,depth(back?actualX/p.taper:x,back)+(back?1:-1)*p.setback)
+  }
+  return g
+}

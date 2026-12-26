@@ -1,0 +1,280 @@
+import * as T from 'three'
+import {PI,TAU,add,mul,mix3,unit,rng,seedOf,clamp,lerp,cross} from './math.js'
+import {shade,blend} from './mesh.js'
+import {TREE} from './plan.js'
+import study from './study.json'
+
+export function foliageMaterials(palette){
+  const wind={value:0}
+  for(let variety of ['leaf','mass','palm','flower']){
+    const id='spray-'+variety
+    palette.illustration(id,512,512,(g,w,h)=>{
+      const random=rng({leaf:43,mass:100,palm:691,flower:255}[variety])
+      g.translate(w/2,h*.5)
+      const grey=(level)=>{
+        const a=Math.round(level)
+        return 'rgb('+[a,a,a].join(',')+')'
+      }
+      function leaf(x,y,a,len,width,tone){
+        g.save();g.translate(x,y);g.rotate(a)
+        const color=g.createLinearGradient(-width,0,width,0)
+        color.addColorStop(0,grey(tone*.84));color.addColorStop(.49,grey(tone))
+        color.addColorStop(.51,grey(tone*.86));color.addColorStop(1,grey(tone*.83))
+        g.fillStyle=color;g.beginPath()
+        g.moveTo(0,0)
+        g.bezierCurveTo(-width*1.3,-len*.08,-width*.82,-len*.54,0,-len)
+        g.bezierCurveTo(width*.72,-len*.65,width*1.56,-len*.19,0,0)
+        g.fill()
+        g.strokeStyle=grey(tone)
+        g.lineWidth=Math.max(.6,width*.05);g.beginPath();g.moveTo(0,0);g.lineTo(0,-len*.86);g.stroke()
+        g.restore()
+      }
+      if(variety==='palm'){
+        g.strokeStyle='#aba891';g.lineWidth=6;g.beginPath();g.moveTo(0,256);g.lineTo(2,-242);g.stroke()
+        for(let i=0;i<31;i++){
+          const t=i/31
+          for(let s of [-1,1]){
+            const len=(30+177*Math.sin(PI*Math.pow(t,.65)))*random(.84,1.04)
+            leaf(0,213-t*431,s*random(.9,1.22),len,random(6,11),random(197,265))
+          }
+        }
+        leaf(2,-199,0,57,10,240)
+        return
+      }
+      const dense=variety==='mass'
+      if(dense){
+        g.fillStyle='#b6b6b6'
+        g.beginPath()
+        for(let i=0;i<51;i++){
+          const a=TAU*i/51,r=random(84,155)
+          g.lineTo(Math.cos(a)*r,Math.sin(a)*r)
+        }
+        g.fill()
+      }
+      const n=dense?148:variety==='flower'?28:61
+      for(let i=0;i<n;i++){
+        const a=TAU*(i*.618+.14),r=Math.sqrt(random())*(dense?193:182)
+        const x=Math.sin(a)*r,y=-Math.cos(a)*r
+        if(!dense&&variety!=='flower'&&i%3===1){
+          g.strokeStyle='#afae9e';g.lineWidth=random(1,3)
+          g.beginPath();g.moveTo(x*.24,69);g.quadraticCurveTo(x*.79,y*.63,x,y);g.stroke()
+        }
+        const len=random(36,77)
+        leaf(x,y,a+random(-1.1,1.1),len,len*random(.22,.49),random(178,273))
+      }
+    },{double:true,cut:.37,casts:true})
+    const src=palette.get(id)
+    const mat=new T.MeshLambertMaterial({vertexColors:true,map:src.map,side:T.DoubleSide,alphaTest:.34,emissive:0x080e07})
+    mat.shadowSide=T.DoubleSide
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.leafTime=wind
+      shader.vertexShader='uniform float leafTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        vec3 wp=(modelMatrix*vec4(position,1.)).xyz;
+        float sway=(.018+.004*min(abs(wp.y),15.))*sin(wp.z*.51+wp.x*.8+leafTime*1.35);
+        transformed.x+=sway*uv.y;
+        transformed.z+=.014*cos(wp.x*3.1+leafTime*2.)*uv.y;`)
+    }
+    palette.define(id,mat)
+    src.dispose()
+  }
+  return wind
+}
+
+const species={
+  bodhi:['#214a51','#28634e','#488349','#8ba653'],
+  fresh:['#224632','#456c30','#77a040','#a1ae43'],
+  banyan:['#193e37','#2b5834','#47763a','#718838'],
+  plane:['#665f25','#a27325','#cf9534','#eebc50'],
+  early:['#394727','#697835','#94a43e','#d7b549'],
+  pine:['#1a3832','#244939','#32654b','#518460'],
+  cypress:['#263e31','#365c37','#53733b','#748e48']
+}
+export function card(b,o,right,up,color,mat,N) {
+  const e=add(o,right)
+  const w=[o[0]-right[0],o[1]-right[1],o[2]-right[2]]
+  b.quad([w[0]-up[0],w[1]-up[1],w[2]-up[2]],
+         [e[0]-up[0],e[1]-up[1],e[2]-up[2]],add(e,up),add(w,up),color,mat,null,N,[.72,.72,1.12,1.12])
+}
+function spray(b,pos,radius,color,random,kind='leaf',vertical=1) {
+  const phi=random(0,TAU)
+  const rot=random(-1.05,1.04)
+  const right=mul([Math.cos(phi),0,Math.sin(phi)],radius)
+  const up=mul([-Math.sin(phi)*Math.sin(rot),Math.cos(rot),Math.cos(phi)*Math.sin(rot)],radius*vertical)
+  card(b,pos,right,up,color,'spray-'+kind,unit(cross(right,up)))
+}
+function colorPick(colors,t){
+  const i=clamp(t,.001,.999)*3,j=Math.floor(i)
+  return blend(colors[j],colors[j+1],i-j)
+}
+function leaves(b,x,y,z,rx,ry,rz,pick,colors,n=180,base=.1,kind='mass',density=1){
+  const count=b.palette.low?Math.round(n*.54):n
+  let size=Math.cbrt(Math.max(.005,rx*ry*rz/count))*2.11*density
+  if(b.palette.low)size*=1.24
+  for(let i=0;i<count;i++){
+    const u=pick(-1,1),t=pick(0,TAU),radius=Math.cbrt(pick()),q=Math.sqrt(1-u*u)*radius
+    const nx=Math.cos(t)*q,ny=u*radius,nz=Math.sin(t)*q
+    const shadeFactor=base+.36+.22*ny+.13*nx+.18*nz+pick(-.22,.22)
+    const tint=shade(colorPick(colors,shadeFactor),.68+radius*.55)
+    const o=[x+rx*nx,y+ry*ny,z+rz*nz]
+    spray(b,o,size*pick(.68,1.27),tint,pick,radius>.82&&i%2?'leaf':kind,pick(.78,1.24))
+  }
+}
+export function shrub(b,x,y,z,rx,ry,rz,tone='#44642f',seed=seedOf(x,z),n=26){
+  const pick=rng(seed)
+  b.orb(x,y,z,rx*.84,ry*.78,rz*.83,shade(tone,.67),'plain',8,4,.14)
+  leaves(b,x,y,z,rx,ry,rz,pick,[shade(tone,.55),tone,shade(tone,1.38),blend(tone,'#a7b34d',.45)],n)
+}
+function stem(b,path,widths,ink,segments=9){
+  for(let i=1;i<path.length;i++){
+    b.tube(path[i-1],path[i],widths[i-1],widths[i],ink,'bark',segments,{smooth:true,repeat:Math.max(.22,widths[i-1]*TAU),shade:[.76,.76,1,1]})
+  }
+}
+function ribbedRoot(b,profile,widths,color,white=false) {
+  const curve=new T.CatmullRomCurve3(profile.map(p=>new T.Vector3(...p)))
+  const segments=12,steps=b.palette.low?12:19
+  const ring=(s,i)=>{
+    const t=s/steps
+    const o=curve.getPoint(t),d=curve.getTangent(t)
+    const right=new T.Vector3(1,0,0).cross(d).normalize()
+    const front=d.clone().cross(right)
+    const a=TAU*i/segments
+    const w=t*(widths.length-1),idx=Math.min(Math.floor(w),widths.length-2)
+    const radius=lerp(widths[idx],widths[idx+1],w-idx)
+    const n=right.multiplyScalar(Math.cos(a)).addScaledVector(front,Math.sin(a))
+    const fluting=.087*Math.sin(a*4.01+t*8)+.036*Math.sin(a*2.1-t*11)
+    const P=o.addScaledVector(n,radius*(1+fluting))
+    return [P.toArray(),n.toArray()]
+  }
+  let prev=Array.from({length:segments},(_,i)=>ring(0,i))
+  for(let s=1;s<=steps;s++){
+    const next=Array.from({length:segments},(_,i)=>ring(s,i))
+    for(let i=0;i<segments;i++){
+      const k=(i+1)%segments,L=prev[i],R=prev[k],A=next[i],B=next[k]
+      const ink=shade(white&&s<=Math.round(steps*.423)+(i%4===0?1:0)?'#dfe5de':color,.88+.15*Math.sin(i*4+s*.29))
+      b.quad(L[0],R[0],B[0],A[0],ink,'bark',[i/segments,s*.27,(i+1)/segments,s*.27,(i+1)/segments,(s+1)*.27,i/segments,(s+1)*.27],[L[1],R[1],B[1],A[1]])
+    }
+    prev=next
+  }
+}
+export function tree(b,x,y,z,height=9,width=4,variety='fresh',seed=seedOf(x,z),level=1){
+  const pick=rng(seed),trunk=height*.021
+  const colors=species[variety]||species.fresh
+  const wood=variety==='plane'?'#9b8566':'#766044'
+  const lean=pick(-.51,.51)*trunk
+  const trunkPos=[[x,y,z],[x+lean,y+height*.24,z+lean],[x+lean*2,y+height*.53,z-lean],[x-lean,y+height*.78,z+lean]]
+  stem(b,trunkPos,[trunk*1.33,trunk,trunk*.62,trunk*.15],wood,level>1?10:7)
+  const radius=width*.51
+  b.contact(x,y,z,radius*1.58,radius*1.68)
+  const n=level<1?3:level>1?8:5
+  for(let i=0;i<n;i++){
+    const a=TAU*(i+pick(-.21,.22))/n
+    const len=radius*pick(.36,.72),h=height*pick(.55,.83)
+    const xx=x+Math.cos(a)*len,zz=z+Math.sin(a)*len
+    const tip=[xx,y+h,zz]
+    const joint=[lerp(x,xx,.55),y+h*.75,lerp(z,zz,.59)]
+    stem(b,[mix3(trunkPos[1],trunkPos[2],pick(.02,.73)),joint,tip],[trunk*.47,trunk*.27,trunk*.033],wood,5)
+    const size=radius*pick(.37,.65)
+    leaves(b,xx,y+h,zz,size,height*pick(.127,.215),size,pick,colors,level<1?15:level>1?67:31,(h/height-.78)*.49)
+  }
+  leaves(b,x,y+height*.82,z,radius*.68,height*.177,radius*.63,pick,colors,level<1?19:level>1?135:55,.16)
+}
+export function palm(b,x,y,z,size=1){
+  b.contact(x,y,z,3.29*size,3.1*size)
+  b.post(x,z,y,.155*size,.589*size,'#743129','ceramic',20,.636*size)
+  b.post(x,z,y+.14*size,.429*size,.635*size,'#a33f32','ceramic',24,.776*size,{smooth:true,cap:true})
+  b.post(x,z,y+.53*size,.11*size,.788*size,'#953425','ceramic',24,.79*size)
+  b.post(x,z,y+.63*size,.023*size,.73*size,'#483528','grain',22)
+  const pick=rng(seedOf(x,z))
+  for(let j=0;j<5;j++){
+    const a=j*TAU/4,dd=j===4?0:.334*size
+    const cy=y+size*(j===4?1.83:pick(1.12,1.57))
+    const cx=x+Math.cos(a)*dd,cz=z+Math.sin(a)*dd
+    b.post(cx,cz,y+.55*size,cy-y-.5*size,.21*size,'#5e492e','bark',8,.13*size)
+    for(let i=0;i<22;i++){
+      const angle=(i+.1*j)*TAU/22,r=pick(.77,1.27)*size,tilt=pick(-.78,.56)
+      const base=[cx,cy,cz]
+      const end=[cx+Math.cos(angle)*r,cy+tilt*size,cz+Math.sin(angle)*r]
+      const right=[Math.sin(angle)*.39*size,0,-Math.cos(angle)*.39*size]
+      const ink=blend('#1e4530','#78933c',pick(.09,.86))
+      const points=[base,mix3(base,end,.49),end]
+      points[1][1]+=.32*size
+      for(let k=0;k<2;k++){
+        const a=points[k],c=points[k+1],neg=mul(right,-1)
+        b.quad(add(a,neg),add(a,right),add(c,right),add(c,neg),ink,'spray-palm',[0,k/2,1,k/2,1,(k+1)/2,0,(k+1)/2])
+      }
+    }
+  }
+}
+export function heroTree(root){
+  const b=root.fork('菩提树',TREE),p=study.zhishan.dim,r=rng(122),H=p.plantH
+  const W=p.bedW,D=p.bedD
+  b.box(0,.25,0,W,.5,D,'#948774','base')
+  b.box(0,.497,0,W+.106,.098,D+.094,'#b2a487','grain')
+  b.box(0,.579,0,W-.49,.157,D-.49,'#46362a','grain')
+  b.contact(0,0,0,W*1.49,D*1.49,1.12,true)
+  for(let i=0;i<48;i++){
+    const a=TAU*i/48
+    const dx=Math.cos(a)*2.31,dz=Math.sin(a)*2.31
+    shrub(b,dx,.887,dz,.621,.31,.62,i%3===0?'#425a20':'#3c5523',i+100,15)
+    const tx=dx*.76,tz=dz*.76
+    spray(b,[tx,1.41,tz],.35,blend('#be1837','#ff586d',r(0,.64)),r,'flower')
+  }
+  for(let i=0;i<90;i++){
+    const a=i*TAU/90
+    spray(b,[Math.cos(a)*3.03,.81,Math.sin(a)*3.03],.275,i%5?'#4c612c':'#97702d',r,'flower')
+  }
+  for(const [x,z] of [[1,1],[-1,1],[-1,-1],[1,-1]]){
+    b.tube([x*3.21,.565,z*3.22],[x*.59,6.6,z*.48],.07,.053,'#494640','bark',8)
+    b.tube([x*2.781,1.419,z*2.821],[x*.72,6.63,z*.596],.048,.042,'#99795b','bark',7)
+  }
+  // Flared, intertwined stems. The whitewashed zone ends in an irregular edge.
+  const branches=[]
+  for(let i=0;i<14;i++){
+    const a=TAU*i/14+r(-.1,.1),vx=Math.cos(a),vz=Math.sin(a)
+    const rr=r(.194,.37),white=r(2.53,2.98)
+    const pos=(f,y,twist=0)=>[vx*f-twist*vz,y,vz*f+twist*vx]
+    const twist=r(-.48,.4)
+    const pt=[pos(r(.96,1.48),.66),pos(.749,1.42),pos(.648,white,twist*.2),pos(.588,r(3.38,4.55),twist),pos(r(.746,1.32),r(5.01,7.46),twist*.4),pos(r(1.1,2.36),r(8.6,10.5),twist)]
+    const wood=blend('#5a4d44','#8b794e',r())
+    ribbedRoot(b,pt,[rr*1.26,rr*1.09,rr,rr*.86,rr*.69,rr*.41],wood,true)
+    for(let j=0;j<4;j++){
+      const start=mix3(pt[2],pt[1],r(0,.37))
+      const f=rr*.9
+      start[0]+=vx*f;start[2]+=vz*f
+      b.tube(start,[start[0]+vx*.09,r(1.22,2),start[2]+vz*.09],.035,.023,'#6c6a55','bark',5)
+    }
+    const high=H*r(.49,.797),rad=r(1.89,4.24)
+    const at=pos(rad*.87,(high+10)*.5,twist*2.35)
+    const end=pos(rad,high,twist*3.31)
+    stem(b,[pt[5],at,end],[rr*.44,rr*.28,.043],wood,7)
+    branches.push([pt[4],pt[5],at,end])
+  }
+  stem(b,[[0,.7,0],[0,7,0],[.111,13,.25],[-.38,18,.7],[.11,H-2.56,.38]],[.65,.57,.345,.211,.025],'#5a4834',11)
+  // Several tapered tiers make the silhouette taller than it is wide.
+  for(let i=0;i<107;i++){
+    const division=i%14,t=(i+.41)/107
+    const a=TAU*i*.618+r(-.1,.1)
+    const f=6.16*Math.pow(Math.sin(PI*(t*.819+.111)),.57)*r(.34,1.14)
+    const rad=f*(t>.77?1.02-(t-.77)*2.3:1)
+    const h=H*(.252+t*.62)
+    const breadth=1.11-.32*Math.min(1,t*1.92)
+    const x=Math.cos(a)*rad*(.95-.14*t),z=Math.sin(a)*rad*breadth+.58*t
+    const joint=branches[division][t<.27?1:t<.62?2:3]
+    const start=t<.23?joint:[0,h-r(2.06,5.1),.24]
+    const middle=[x*.78,h-r(.54,1.68),z*.67]
+    const finish=[x,h,z]
+    stem(b,[start,middle,finish],[.084,.043,.013],'#504635',5)
+    for(let m=0;m<3;m++){
+      const tip=add(finish,[r(-1.23,1.26),r(-.17,1.62),r(-1.22,1.34)])
+      b.tube(middle,tip,.037,.009,'#655339','plain',4)
+    }
+    const q=r(1.25,2.05)*(.977-.165*t)
+    leaves(b,x,h,z,q,r(1.14,2.05),q*(.97-.192*t),r,species.bodhi,66,-.09+.33*t+.102*x/5,'leaf',.667)
+  }
+  for(let i=0;i<9;i++){
+    const a=TAU*i/9
+    leaves(b,Math.cos(a)*r(.51,1.8)-.52,H-r(2.58,3.94),Math.sin(a)*r(.31,1.68)+.58,1.05,1.59,1.01,r,species.bodhi,62,.27,'leaf',.59)
+  }
+  return b
+}

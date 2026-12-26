@@ -1,0 +1,41 @@
+import study from './study.json'
+import curve from './curve.json'
+import straight from './field.json'
+import {RAD} from './math.js'
+import {angle,high,yardFocus,yardVector} from './district.js'
+import plaza from './plaza.json'
+import {promenade,laneCamera} from './promenade.js'
+import overlook from './overlook.json'
+// X increases to the right of the gate photograph, -Z is the inward game axis.
+// Relative distances outside the photographed courtyards are artistic connections.
+export const GATE=[0,0,0]
+export const HALL=[59,high,-190]
+export const TREE=[HALL[0]+study.zhishan.dim.plantX,HALL[1],HALL[2]+study.zhishan.dim.plantZ]
+export const MURAL=[plaza.dim.x,0,plaza.dim.z]
+export const SHOTS={
+  gate:{title:'山门入画',label:'现代校门',camera:study.gate.cameras.front,base:GATE,arrival:true,focus:yardFocus(0,4,-14,45),sky:'gate'},
+  reverse:{title:'回望北区路',label:'校内回望',camera:study.gate.cameras.reverse,base:GATE,arrival:true,focus:yardFocus(0,4,-9,42),sky:'sun'},
+  bodhi:{title:'一树一楼',label:'菩提树与至善楼',camera:study.zhishan.cameras.bodhi,base:HALL,focus:[46,10,-198,55],sky:'bodhi'},
+  other:{title:'钟楼下的斜阳',label:'至善楼侧面',camera:study.zhishan.cameras.other,base:HALL,focus:[50,11,-204,60],sky:'sun'},
+  anniversary:{title:'菩提树下',label:'至善楼正面',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[55,8,-193,48],sky:'sun'},
+  curve:{title:'最后的弯道',label:'跑道望钟楼',camera:curve,base:HALL,focus:[0,10,-186,55],sky:'sun'},
+  straight:{title:'从白线出发',label:'运动场直道',camera:straight,base:[0,HALL[1],0],focus:[-46,9,-176,54],sky:'sun'},
+  overlook:{title:'从高处看树',label:'楼前俯瞰',camera:overlook,base:HALL,focus:[54,13,-181,58],sky:'sun'},
+  motto:{title:'鹿鸣广场',label:'校训墙',camera:plaza.camera,base:MURAL,arrival:true,focus:yardFocus(5,5,-36,34),sky:'bodhi'},
+  avenue:{title:'树影和石墙',label:'巴蜀长廊',camera:{...laneCamera,x:-laneCamera.x,z:-laneCamera.z,yaw:laneCamera.yaw+180},base:[promenade.u,high+promenade.lift,promenade.v],arrival:true,focus:yardFocus(-36,10,-132,46),sky:'autumn'}
+}
+export function setPlate(cam,shot,w,h){
+  const {camera:c,base}=shot
+  const v=[c.x+base[0],c.y+base[1],c.z+base[2]]
+  cam.position.set(...(shot.arrival?yardVector(...v):v))
+  cam.rotation.set(c.pitch*RAD,c.yaw*RAD+(shot.arrival?angle:0),c.roll*RAD,'YXZ')
+  cam.clearViewOffset()
+  const sx=w/c.width,sy=h/c.height
+  // A wider screen reveals extra sky/streets. The photographed rectangle stays intact.
+  const scale=Math.min(sx,sy)
+  cam.aspect=w/h
+  cam.fov=2*Math.atan(h/(2*scale*c.f))/RAD
+  cam.setViewOffset(w,h,-c.cx*scale,-c.cy*scale,w,h)
+  cam.updateProjectionMatrix()
+  cam.updateMatrixWorld(true)
+}

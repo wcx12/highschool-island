@@ -1,0 +1,46 @@
+import * as T from 'three'
+import {Batch} from './mesh.js'
+import {foot,angle} from './district.js'
+import {Palette} from './paint.js'
+import {makeLight} from './light.js'
+import {ground,gatewayGarden,terraceGarden} from './ground.js'
+import {buildGate} from './gate.js'
+import {mottoWall} from './plaza.js'
+import {buildHall} from './hall.js'
+import {athletics} from './athletics.js'
+import {cityMaterials,cityWest} from './city.js'
+import {fieldBank} from './bank.js'
+import {avenue} from './avenue.js'
+import {buildSlope} from './slope.js'
+import {foliageMaterials,heroTree} from './trees.js'
+
+export function buildWorld(renderer,tier='high'){
+  const scene=new T.Scene()
+  const palette=new Palette(tier==='low')
+  const wind=foliageMaterials(palette)
+  const light=makeLight(scene,renderer,palette,tier)
+  const root=new Batch('黄花园',scene,palette)
+  ground(root)
+  cityMaterials(palette)
+  athletics(root)
+  fieldBank(root)
+  cityWest(root)
+  const arrival=root.fork('鹿鸣广场',foot,angle)
+  buildGate(arrival);mottoWall(arrival)
+  buildHall(root);heroTree(root)
+  gatewayGarden(arrival)
+  avenue(arrival)
+  buildSlope(arrival)
+  terraceGarden(root)
+  root.finish()
+  function update(t){
+    wind.value=t
+    light.update(t)
+  }
+  function dispose(){
+    scene.traverse(o=>{if(o.geometry)o.geometry.dispose()})
+    palette.dispose()
+    light.sun.shadow.dispose()
+  }
+  return {scene,light,palette,update,dispose}
+}

@@ -1,0 +1,39 @@
+import {trackPin} from './oval.js'
+import {entranceStop} from './district.js'
+// A deliberately compressed walk between photographed scenes. Positions describe this game only.
+export const places=[
+  {id:'gate',name:'黄花园校门',short:'校门',...entranceStop(0,3),range:7.3,photo:'gate',stamp:'入园',action:'把校名收入相册',
+    intro:'门楣有一道很浅的弧。站在两根石柱中间，还能瞧见树后的钟楼。',
+    detail:'走出几步再回头，四个金字仍朝着你。石柱到了这边才分出前后两排，校外的天从门洞里透进来。'},
+  {id:'motto',name:'鹿鸣广场',short:'鹿鸣',...entranceStop(5,-24.2),range:6.22,photo:'motto',stamp:'公正诚朴',action:'停在校训墙前',
+    intro:'树把影子压在红褐色的墙上，四个银亮的字像是浮在水面。',
+    detail:'选一个想带走的字。下次翻开手记，它还会留在这一页。'},
+  {id:'avenue',name:'梧桐大道',short:'梧桐',...entranceStop(-14.8,-69),range:6,stamp:'叶脉',action:'拾一片梧桐叶',
+    intro:'一边是树和长栏杆，一边是石墙。越往上走，操场上的声音越清楚。',
+    detail:'叶子最薄的地方透着光。把它夹在纸页里，留到毕业再打开。'},
+  {id:'gallery',name:'巴蜀长廊',short:'长廊',...entranceStop(-37.6,-151.63,Math.PI+.27),range:5.39,stamp:'秋光',action:'看一眼树影',photo:'avenue',
+    intro:'手掌贴着深色扶手走，乳白色的嵌板一块块从手下过去。',
+    detail:'坡道绕过石墙。最后一点阳光落在树梢上，满路的叶子亮起来。'},
+  {id:'track',name:'田径场',short:'跑道',...trackPin,range:10.6,photo:'curve',stamp:'一圈',action:'去跑道上',
+    intro:'白线绕着球场拐了个弯。弯道尽头，钟楼从树荫里探出来。',
+    detail:'跑得快时，远处的楼几乎不动，身旁的树一棵棵地往后退。'},
+  {id:'clock',name:'钟楼',short:'钟楼',x:18,z:-178,yaw:-.52,range:6.7,photo:'other',stamp:'五点',action:'对一对钟',
+    intro:'在操场那边看过的钟，转到楼前也看得见。两面表盘共用一个傍晚。',
+    detail:'钟面旁有深色的檐口。亮灯的时候，走廊里先出现一条细细的橙线。'},
+  {id:'bodhi',name:'菩提树',short:'菩提',x:57.54,z:-157.8,yaw:0,range:6.8,photo:'bodhi',stamp:'年轮',action:'坐到树下',
+    intro:'树池里的红花围成一圈，根在白灰底下各自分开。风从跑道吹来。',
+    detail:'整栋楼的窗格落进枝叶间。坐一小会儿，等一块光斑从左手移到右手。'},
+  {id:'hall',name:'至善楼',short:'至善',x:59,z:-184,yaw:0,range:6.4,photo:'anniversary',stamp:'下课',action:'翻开课桌上的纸',
+    intro:'穿过三道拱券，抬头是层层走廊。值日的人在擦最后一块黑板。',
+    detail:'走廊里有一张折过角的练习纸，背面只写着两行放学前的叮嘱。'}
+]
+export const placeById=Object.freeze(Object.fromEntries(places.map(p=>[p.id,p])))
+export function nearestPlace({x,z},onlyInRange=false){
+  let best=null,d=Infinity
+  for(const p of places){
+    const r=Math.hypot(x-p.x,z-p.z)
+    if(r<d&&(!onlyInRange||r<=p.range)){best=p;d=r}
+  }
+  return best
+}
+export const ORIGIN=entranceStop(0,17)

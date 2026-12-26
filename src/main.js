@@ -1,0 +1,426 @@
+import * as T from 'three'
+import {buildWorld} from './world.js'
+import {SHOTS,setPlate} from './plan.js'
+import {SKIES} from './light.js'
+import {places,placeById,ORIGIN} from './places.js'
+import {makeWalk} from './walk.js'
+import {createSave,SKIES_ALLOWED} from './state.js'
+import {icon,iconize} from './icons.js'
+import {clamp} from './math.js'
+import {angle} from './district.js'
+import {lapLength,trackPin} from './oval.js'
+import {formatSeconds,lapNotes} from './lap.js'
+
+const $=id=>document.getElementById(id)
+const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
+const storage=createSave(),state=storage.state
+let renderer,camera,world,walk
+let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
+let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
+let tier='high',movingFrame=null,toastTimer,has3D=false
+const media=matchMedia('(prefers-reduced-motion: reduce)')
+let reduced=media.matches
+iconize()
+function message(text){
+  $('toast').textContent=text;$('toast').hidden=false
+  clearTimeout(toastTimer)
+  toastTimer=setTimeout(()=>{$('toast').hidden=true},3100)
+}
+function close(){
+  if(dialog.open)dialog.close()
+  if(!reading)canvas.focus({preventScroll:true})
+  lastFrame=performance.now();requestDraw()
+}
+function panel(chapter,title,kind){
+  walk?.release()
+  paper.replaceChildren()
+  $('chapter').textContent=chapter
+  $('heading').textContent=title
+  dialog.dataset.kind=kind
+  if(!dialog.open)dialog.showModal()
+  dialog.scrollTop=0
+  $('heading').focus({preventScroll:true})
+}
+function paragraph(text,cls=''){
+  const p=document.createElement('p')
+  p.textContent=text;p.className=cls;paper.append(p);return p
+}
+function row(){
+  const el=document.createElement('div');el.className='row';paper.append(el);return el
+}
+function button(parent,label,fn,cls='line',symbol=''){
+  const b=document.createElement('button');b.type='button';b.className=cls
+  if(symbol)b.innerHTML=icon(symbol,18)
+  b.append(label);b.addEventListener('click',fn);parent.append(b);return b
+}
+function option(title,sub,name,fn,right='arrow'){
+  const b=document.createElement('button');b.type='button';b.className='option'
+  b.innerHTML=icon(name,22)+'<span class="info"><b></b><small></small></span>'+icon(right,17)
+  b.querySelector('b').textContent=title;b.querySelector('small').textContent=sub
+  b.addEventListener('click',fn);paper.append(b);return b
+}
+function updateUI(){
+  $('count').textContent=state.stamps.length
+  $('start').querySelector('span').textContent=state.last?'继续散步':'走进校园'
+}
+function setMode(value){
+  body.dataset.mode=mode=value
+  body.removeAttribute('data-clean')
+  $('toast').hidden=true
+  if(mode!=='walk')walk?.pause()
+  if(mode!=='photo')body.dataset.ready=mode
+  reading=mode==='reading'
+  updateUI()
+}
+function visit(id,stamp=false){
+  if(!state.visited.includes(id))state.visited.push(id)
+  if(stamp&&!state.stamps.includes(id))state.stamps.push(id)
+  storage.save()
+  updateUI()
+}
+function remember(){
+  if(!walk||mode!=='walk')return
+  state.last=walk.position;storage.save()
+}
+function begin(position=null){
+  if(!has3D){readBook();return}
+  close();setMode('walk')
+  world.light.set(state.sky)
+  walk.start(position||state.last||ORIGIN)
+  $('direction').hidden=true
+  $('hint').style.opacity='1'
+  lastUi=clock
+  updateNear(walk.near)
+  requestDraw(true)
+}
+function intro(){
+  if(!has3D){readBook();return}
+  if(mode==='walk')remember()
+  close()
+  setMode('welcome')
+  world.light.set('gate')
+  size()
+  requestDraw(true)
+}
+function photo(key){
+  if(!has3D||!Object.hasOwn(SHOTS,key))return
+  if(mode==='walk')remember()
+  if(mode!=='photo')underPhoto=mode
+  close();setMode('photo');shotKey=key
+  $('shotTitle').textContent=SHOTS[key].label
+  $('lens').textContent='黄花园  /  取景 '+String(Object.keys(SHOTS).indexOf(key)+1).padStart(2,'0')
+  for(const b of $('strip').children)b.setAttribute('aria-current',String(b.dataset.key===key))
+  size();body.dataset.ready=key
+  requestDraw(true)
+}
+function leavePhoto(){
+  if(underPhoto==='walk')begin()
+  else if(underPhoto==='reading')readBook()
+  else intro()
+}
+function updateNear(near){
+  const b=$('prompt')
+  b.hidden=!near
+  b.replaceChildren()
+  if(near){
+    b.innerHTML=icon(state.stamps.includes(near.id)?'book':'stamp')+'<span></span><small></small><kbd>E</kbd>'
+    b.querySelector('span').textContent=near.action
+    b.querySelector('small').textContent=near.name
+    $('hint').style.opacity='0'
+  }
+}
+function go(p){
+  if(!has3D||reading){place(p);return}
+  if(mode!=='walk')begin()
+  close()
+  if(walk.near?.id===p.id)place(p)
+  else walk.goTo(p)
+}
+function startLap(){
+  if(!has3D){readBook();return}
+  begin(trackPin)
+  $('hint').style.opacity='0'
+  walk.startLap()
+  requestDraw(true)
+}
+function lapDisplay(lap){
+  const wrap=$('lap')
+  if(!lap){
+    body.removeAttribute('data-lap')
+    wrap.hidden=true
+    return
+  }
+  if(wrap.hidden){
+    body.setAttribute('data-lap','')
+    wrap.hidden=false
+  }
+  function label(id,s){if($(id).textContent!==s)$(id).textContent=s}
+  label('runNote',lapNotes[lap.region])
+  label('time',formatSeconds(lap.seconds))
+  label('runWind',lap.recover?'缓一缓':lap.sprinting?'加速中':'体力')
+  $('distance').style.transform='scaleX('+lap.at/lapLength+')'
+  $('air').style.transform='scaleX('+lap.air+')'
+  $('dash').setAttribute('aria-pressed',lap.sprinting?'true':'false')
+}
+function pauseLap(){
+  if(!walk.lap)return
+  panel('田径场　/　一圈','停下来吹吹风','lap-pause')
+  paragraph('用时 '+formatSeconds(walk.lap.seconds)+'，已经跑过 '+Math.floor(walk.lap.at/lapLength*100)+'%。暂停时不计时。')
+  button(row(),'接着跑',close,'solid','walker')
+  button(row(),'留在这里散步',()=>{walk.endLap();remember();close()},'line','back')
+}
+function lapResult(lap){
+  const isBest=!state.fastest||lap.seconds<state.fastest
+  state.laps++
+  if(isBest)state.fastest=lap.seconds
+  remember();visit('track',true);updateNear(walk.near)
+  panel('田径场　/　一圈','又回到了这条白线','lap-result')
+  paragraph('第 '+state.laps+' 圈 · '+formatSeconds(lap.seconds)+(isBest&&state.laps>1?'　新的个人纪录':''))
+  paragraph('走两步，等心跳慢下来。刚刚掠过身旁的三角梅，现在又安静地挂在远处。')
+  paragraph('「一圈」已收入手记。游戏用时只供自己回看。','muted')
+  const a=row()
+  button(a,'继续散步',close,'solid','check')
+  button(a,'再跑一圈',startLap,'line','walker')
+  option('下一站 · 钟楼','看看两面的钟','route',()=>go(placeById.clock))
+}
+function place(p){
+  if(!p)return
+  visit(p.id)
+  panel('黄花园　/　'+p.stamp,p.name,'place')
+  paragraph(p.intro)
+  paragraph(p.detail)
+  if(p.id==='track'){
+    if(state.laps)paragraph('跑过 '+state.laps+' 圈'+(state.fastest?'，最快一次用时 '+formatSeconds(state.fastest):'')+'。','muted')
+    if(has3D&&!reading){
+      button(row(),'站上起跑线 · 跑一圈',startLap,'solid','walker')
+      paragraph('会自动顺着跑道前进。按住加速键或空格冲刺，松开恢复体力。左右可以换道，下方向减速。随时可以暂停或停下来散步。','muted')
+    }
+  }
+  const actions=row()
+  if(!state.stamps.includes(p.id))button(actions,'盖上「'+p.stamp+'」',()=>{
+    visit(p.id,true)
+    updateNear(walk?.near)
+    place(p)
+  },'solid','stamp')
+  else button(actions,'已收入手记',()=>journal(),'solid','check')
+  if(p.photo&&has3D)button(actions,'取景',()=>photo(p.photo),'line','camera')
+  const next=places[(places.indexOf(p)+1)%places.length]
+  option('下一站 · '+next.name,reading?'阅读下一页':'跟随路线上路','route',()=>go(next))
+  button(row(),reading?'回到手记':'继续散步',reading?readBook:close,'line','back')
+}
+function journal(){
+  panel('高中岛　/　放学手记','沿途的印章','journal')
+  paragraph((state.stamps.length?'已经留下 '+state.stamps.length+' 枚印章。':'走近一个地点，随时可以盖章。')+' 想去哪一页，就从哪里开始。','muted')
+  for(const p of places)option(p.name,state.stamps.includes(p.id)?'已收集 · '+p.stamp:p.action,
+    state.stamps.includes(p.id)?'check':'point',()=>place(p))
+  if(storage.status!=='ok')paragraph('当前使用临时记录，关闭页面后不会写入。','muted')
+  const actions=row()
+  if(has3D)button(actions,'回到三维校园',()=>begin(),'solid','walker')
+  button(actions,'关于高中岛',about,'line','info')
+}
+function readBook(){
+  if(mode==='walk')remember()
+  setMode('reading')
+  journal()
+}
+function map(){
+  panel('高中岛　/　散步地图','想去哪里？','map')
+  paragraph('点一个地点，沿路走过去。动一下方向键即可停下，沿途可以拖动看风景。','muted')
+  for(const p of places)option(p.name,walk?.near===p?'就在这里':p.action,'point',()=>go(p),walk?.near===p?'book':'route')
+}
+function about(){
+  panel('高中岛　/　取景说明','北区路五十一号','about')
+  paragraph('取景自重庆市巴蜀中学校黄花园校区。校门、至善楼与菩提树以学校公开照片为主要参考，按多个角度估计可见的比例。')
+  paragraph('尺度、高差、未见立面与连接各处的道路经过艺术处理。这里的同学、情节和对话都是虚构的。','muted')
+  paragraph('游戏可离线运行。进度只保存在本浏览器，和其他站点、设备之间不会自动同步。','muted')
+  paragraph('高中岛　·　'+document.querySelector('meta[name="island-release"]').content,'muted')
+  button(row(),'返回',reading?journal:close,'solid','back')
+}
+function settings(){
+  panel('高中岛　/　偏好','散步选项','settings')
+  option('时光与天气',SKIES[state.sky].label,'sun',weather)
+  option('减少动态效果',reduced?'已开启':'已关闭','eye',()=>{reduced=!reduced;settings()})
+  option('操作方法','步行、镜头和手记','walker',help)
+  option('打开阅读版','与三维校园共用记录','book',readBook)
+  option('关于取景','资料与复原边界','info',about)
+}
+function weather(){
+  panel('高中岛　/　天色','换一片天空','weather')
+  for(const name of SKIES_ALLOWED)option(SKIES[name].label,name===state.sky?'当前天色':'切换后回到校园',name==='blue'?'moon':name==='gold'?'sunrise':'sun',()=>{
+    state.sky=name;storage.save()
+    if(mode==='welcome')begin()
+    else{world.light.set(name);close()}
+  },name===state.sky?'check':'arrow')
+}
+function help(){
+  panel('高中岛　/　操作','怎么散步','help')
+  paragraph('用 WASD 或方向键行走，按住 Shift 跑步，按 R 切换。也可以点路面前往，手机左下角摇杆推到底会加速。')
+  paragraph('拖动画面或用 I J K L 环顾，滚轮或双指缩放。C 回正，P 第一人称，G 俯视，H 挥手。')
+  paragraph('M 选地点，E 或 F 互动，J 和 L 可左右看。Esc 关面板或停下。取景时按 H 隐藏界面，再按一次恢复。')
+  button(row(),'知道了',close,'solid','check')
+}
+function album(){
+  panel('高中岛　/　取景簿','沿着照片看校园','photos')
+  paragraph('这里的景色在三维校园里实时绘制。进入后可以切到净画面，轻点画面即可恢复。','muted')
+  for(const k of Object.keys(SHOTS))option(SHOTS[k].label,SHOTS[k].title,'camera',()=>photo(k))
+}
+
+function size(){
+  if(!has3D)return
+  const w=innerWidth,h=innerHeight
+  const ratio=Math.min(devicePixelRatio,tier==='high'?1.8:1.44,Math.sqrt((tier==='high'?3310000:1420000)/(w*h)))
+  renderer.setPixelRatio(ratio)
+  renderer.setSize(w,h,false)
+  if(mode==='walk'){
+    camera.clearViewOffset();walk.update(0,clock)
+  }else if(mode==='photo'||mode==='welcome'){
+    const shot=mode==='photo'?SHOTS[shotKey]:SHOTS.gate
+    camera.near=.055
+    setPlate(camera,shot,w,h)
+    if(mode==='welcome'){
+      if(w/h<.92){
+        camera.fov=2*Math.atan(h/(2*w*1.14))*180/Math.PI
+        camera.setViewOffset(w,h,0,-h*.073,w,h)
+      }else if(w/h>1.92){
+        camera.fov=44.5
+        camera.updateProjectionMatrix()
+      }
+    }
+    world.light.set(shot.sky,shot.arrival?angle:0)
+    world.light.focus(...shot.focus,true)
+  }
+  requestDraw(true)
+}
+function draw(){
+  if(!has3D||mode==='reading')return
+  world.update(mode==='photo'||reduced?0:clock)
+  renderer.render(world.scene,camera)
+}
+function requestDraw(now=false){
+  if(!has3D)return
+  if(now)draw()
+  if(!movingFrame&&!document.hidden&&mode!=='photo'&&mode!=='reading')movingFrame=requestAnimationFrame(frame)
+}
+function frame(t){
+  movingFrame=null
+  if(document.hidden||dialog.open||!has3D||mode==='reading'||mode==='photo')return
+  const limit=mode==='walk'?60:24
+  if(t>=nextFrame-.7){
+    const dt=clamp((t-lastFrame)*.001,0,.08)
+    lastFrame=t;nextFrame=t+1000/limit
+    clock+=dt
+    if(mode==='walk'){
+      walk.update(dt,clock)
+      if(clock-lastSave>4){remember();lastSave=clock}
+      if(clock-lastUi>7)$('hint').style.opacity='0'
+    }
+    draw()
+  }
+  if(mode==='walk'||!reduced)requestDraw()
+}
+function init(){
+  try{
+    tier=innerWidth<780||matchMedia('(pointer:coarse)').matches?'mid':'high'
+    const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
+    if(!gl)throw new Error('WebGL2 unavailable')
+    renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false})
+    camera=new T.PerspectiveCamera(55,1,.055,740)
+    world=buildWorld(renderer,tier)
+    walk=makeWalk(camera,world,canvas,{
+      blocked:()=>dialog.open,
+      reduced:()=>reduced,
+      near:updateNear,message,lap:lapDisplay,result:lapResult,quit:pauseLap,
+      mode:name=>{$('view').querySelector('span').textContent={eyes:'第一人称',above:'俯视',follow:'跟随'}[name]},
+      route:dest=>{
+        $('direction').hidden=!dest
+        if(dest){
+          $('direction').querySelector('span').innerHTML=icon('route',17)+'<b></b><small></small>'
+          $('direction').querySelector('b').textContent=dest.name
+        }
+        $('hint').style.opacity='0'
+      },
+      tick:({route})=>{
+        if(route){
+          $('direction').querySelector('small').textContent='约 '+Math.max(1,Math.ceil(route.remaining/4.95+Math.min(4.2,route.remaining)*.19))+' 秒'
+          $('prompt').hidden=true
+        }else $('prompt').hidden=!walk.near
+      },
+      arrived:p=>{visit(p.id);message('到了 · '+p.name)}
+    })
+    has3D=true
+    const hash=location.hash.slice(1)
+    if(hash.startsWith('photo-')&&Object.hasOwn(SHOTS,hash.slice(6)))photo(hash.slice(6))
+    else if(hash==='read')readBook()
+    else if(hash==='walk')begin()
+    else intro()
+    size()
+    if(window.__ISLAND_TEST__)window.__ISLAND_TEST__={
+      draw,get stats(){return {...renderer.info.render,...renderer.info.memory}},
+      get player(){return walk.position},get route(){return walk.route},get angle(){return walk.yaw},
+      get lap(){return walk.lap}
+    }
+  }catch(e){
+    console.warn('三维场景未能启动，切换到阅读版。',e.message)
+    has3D=false
+    $('gallery').hidden=true
+    readBook()
+  }
+}
+
+for(const [key,shot] of Object.entries(SHOTS)){
+  const b=button($('strip'),shot.label,()=>photo(key),'')
+  b.dataset.key=key
+}
+$('start').onclick=()=>begin()
+$('brand').onclick=intro
+$('map').onclick=map
+$('diary').onclick=journal
+$('view').onclick=()=>walk.cycle()
+$('gallery').onclick=album
+$('return').onclick=leavePhoto
+$('stop').onclick=()=>walk.stopAuto()
+$('pauseLap').onclick=pauseLap
+$('center').onclick=()=>walk.center()
+$('read').onclick=readBook
+$('prompt').onclick=()=>place(walk.near)
+$('more').onclick=()=>reading?journal():settings()
+$('hide').onclick=()=>body.setAttribute('data-clean','')
+canvas.addEventListener('click',()=>{if(mode==='photo'&&body.hasAttribute('data-clean'))body.removeAttribute('data-clean')})
+$('close').onclick=()=>reading?(has3D?intro():journal()):close()
+dialog.addEventListener('cancel',e=>{
+  e.preventDefault()
+  if(reading){if(has3D)intro();else journal()}
+  else close()
+})
+dialog.addEventListener('click',e=>{
+  if(e.target===dialog&&!reading)close()
+})
+window.addEventListener('keydown',e=>{
+  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
+  if(mode==='photo'){
+    if(e.code==='KeyH')body.toggleAttribute('data-clean')
+    if(e.code==='Escape')leavePhoto()
+    return
+  }
+  if(mode==='welcome'&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.code)){
+    if(e.code==='Enter'&&e.target.closest('button'))return
+    e.preventDefault();begin()
+  }
+  if(mode==='walk'){
+    if(walk.keydown(e))e.preventDefault()
+    else if(!e.repeat&&e.code==='KeyM')map()
+    else if(!e.repeat&&['KeyE','KeyF'].includes(e.code))place(walk.near)
+    else if(!e.repeat&&e.code==='KeyB')journal()
+  }
+})
+window.addEventListener('resize',size)
+window.addEventListener('hashchange',()=>{
+  const key=location.hash.slice(7)
+  if(location.hash.startsWith('#photo-')&&Object.hasOwn(SHOTS,key))photo(key)
+})
+window.addEventListener('pagehide',remember)
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){remember();walk?.release()}
+  else {lastFrame=performance.now();requestDraw(true)}
+})
+init()

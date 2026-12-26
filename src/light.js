@@ -1,0 +1,129 @@
+import * as T from 'three'
+import {clamp} from './math.js'
+
+// Distant haze, sky gradient and a sparse, procedurally lit cloud layer.
+const skyVert=`
+varying vec3 ray;
+void main(){
+  ray=position;
+  vec4 clip=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);
+  gl_Position=clip.xyww;
+}`
+const skyFrag=`
+varying vec3 ray;
+uniform vec3 zenith, horizon, sun, glow;
+uniform float cloudiness, time, stars;
+float hash21(vec2 p){
+  vec3 p3=fract(vec3(p.xyx)*.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p){
+  vec2 i=floor(p), f=fract(p);
+  vec2 u=f*f*(3.-2.*f);
+  return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),u.x),
+             mix(hash21(i+vec2(0.,1.)),hash21(i+vec2(1.)),u.x),u.y);
+}
+float vapour(vec2 p){
+  mat2 m=mat2(.8,.6,-.6,.8);
+  float v=.55*noise(p);
+  p=m*p*2.07+9.;v+=.255*noise(p);
+  p=m*p*2.21-1.;v+=.123*noise(p);
+  p=m*p*2.16+4.;v+=.066*noise(p);
+  p=m*p*2.24+5.;v+=.033*noise(p);
+  return v;
+}
+void main(){
+  vec3 d=normalize(ray);
+  float y=max(d.y,0.);
+  float day=1.-stars;
+  vec3 c=mix(horizon,zenith,pow(smoothstep(-.04,.7,y),.48));
+  float rd=max(0.,dot(d,sun));
+  c+=glow*(pow(rd,7.)*.19+pow(rd,90.)*.23+pow(rd,1800.)*.75+smoothstep(.99979,.99991,rd)*2.);
+  if(d.y>0.001){
+    vec2 uv=d.xz/(d.y+.075)*vec2(1.8,2.35);
+    uv+=time*vec2(.006,.002);
+    float f=vapour(uv);
+    float clouds=smoothstep(.71-cloudiness*.3,.88-cloudiness*.28,f)*smoothstep(.015,.19,y);
+    vec3 skyCloud=mix(horizon*.84,vec3(.99,.991,1.),day*.78)+.18*glow*pow(rd,4.);
+    skyCloud*=1.-.16*smoothstep(.7,.93,f);
+    c=mix(c,skyCloud,min(1.,clouds*(.64+.22*day)));
+    if(stars>.12){
+      vec2 sr=d.xz*500./(d.y+.32);
+      float flash=hash21(floor(sr));
+      float pin=1.-smoothstep(.025,.32,length(fract(sr)-.5));
+      c+=stars*step(.9975,flash)*pin*vec3(.76,.77,.85)*smoothstep(.02,.24,y);
+    }
+  }
+  gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`
+export const SKIES={
+  autumn:{label:'长廊 · 秋',zenith:'#ffeabf',horizon:'#fffefc',sky:'#fffcea',ground:'#e1cdb0',ambient:2.54,beam:'#fff6d9',brightness:3.42,glow:'#fff5cb',sun:[-.6,1.29,-.81],mist:'#f7f4e7',density:.0121,cloud:.34,stars:0},
+  sun:{label:'蓝天下课',zenith:'#498fef',horizon:'#d3edff',sky:'#d9e8ff',ground:'#edd4b9',ambient:1.65,beam:'#fff0d5',brightness:2.12,glow:'#ffe4ba',sun:[.6,.89,.82],mist:'#cddeed',density:.0015,cloud:.19,stars:0},
+  gate:{label:'校门 · 日光',zenith:'#538fef',horizon:'#a1ceff',sky:'#c5dbff',ground:'#e0d8d5',ambient:1.57,beam:'#fff7e8',brightness:3.12,glow:'#ffebcd',sun:[-.69,.82,.97],mist:'#a8bfd6',density:.00134,cloud:.08,stars:0},
+  bodhi:{label:'树下 · 晴',zenith:'#abd7ff',horizon:'#fffdfb',sky:'#e3eaff',ground:'#ffe4db',ambient:1.93,beam:'#fff0d1',brightness:3.13,glow:'#ffedd4',sun:[.88,.78,.81],mist:'#e0e9f7',density:.0037,cloud:.42,stars:0},
+  gold:{label:'晚自习前',zenith:'#6b93ca',horizon:'#ffdbb4',sky:'#ccd9fc',ground:'#f5bd9c',ambient:1.55,beam:'#ffd09c',brightness:2.68,glow:'#ffd69e',sun:[-.85,.46,.74],mist:'#ffdecc',density:.0023,cloud:.39,stars:0},
+  blue:{label:'钟楼亮了',zenith:'#172447',horizon:'#b18b9e',sky:'#9aaff2',ground:'#a48c92',ambient:1.03,beam:'#f3b494',brightness:.19,glow:'#dba8a1',sun:[-.8,.065,-.5],mist:'#495e89',density:.0041,cloud:.2,stars:.8},
+  rain:{label:'雨过山城',zenith:'#88a3b7',horizon:'#d5e4e3',sky:'#e1ecfa',ground:'#c4c9d0',ambient:2.2,beam:'#fff6ec',brightness:.32,glow:'#d3e1f0',sun:[.45,.88,.25],mist:'#cad6de',density:.0052,cloud:.95,stars:0}
+}
+export function makeLight(scene,renderer,palette,tier='high'){
+  const uniforms={}
+  for(const name of ['zenith','horizon','glow'])uniforms[name]={value:new T.Color()}
+  uniforms.sun={value:new T.Vector3()}
+  for(const name of ['cloudiness','time','stars'])uniforms[name]={value:0}
+  const sky=new T.Mesh(new T.SphereGeometry(1,36,18),new T.ShaderMaterial({
+    uniforms,vertexShader:skyVert,fragmentShader:skyFrag,side:T.BackSide,depthTest:false,depthWrite:false
+  }))
+  sky.frustumCulled=false;sky.renderOrder=-999
+  scene.add(sky)
+  scene.fog=new T.FogExp2()
+  const hemi=new T.HemisphereLight(),sun=new T.DirectionalLight()
+  const shadow=sun.shadow
+  scene.add(hemi,sun,sun.target)
+  const size=tier==='high'?3072:tier==='mid'?1536:1024
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFSoftShadowMap
+  renderer.shadowMap.autoUpdate=false
+  sun.castShadow=true
+  shadow.mapSize.set(size,size)
+  shadow.bias=-.00016
+  shadow.normalBias=.039
+  const target=new T.Vector3(0,4,-100),dir=new T.Vector3()
+  let radius=120
+  function focus(x,y,z,r=58,force=false){
+    if(!force && Math.abs(x-target.x)<r*.22 && Math.abs(z-target.z)<r*.22 && radius===r)return
+    radius=r
+    target.set(x,y,z)
+    Object.assign(shadow.camera,{left:-r,right:r,bottom:-r,top:r,near:3,far:420})
+    shadow.camera.updateProjectionMatrix()
+    sun.target.position.copy(target)
+    sun.position.copy(target).addScaledVector(dir,194)
+    renderer.shadowMap.needsUpdate=true
+  }
+  let mode='',rotation=0
+  function set(name,turn=0){
+    if(name===mode&&rotation===turn)return
+    mode=name;rotation=turn
+    const s=SKIES[name]||SKIES.sun
+    for(const key of ['zenith','horizon','glow'])uniforms[key].value.set(s[key])
+    dir.fromArray(s.sun).normalize().applyAxisAngle(new T.Vector3(0,1,0),turn)
+    uniforms.sun.value.copy(dir)
+    uniforms.cloudiness.value=s.cloud
+    uniforms.stars.value=s.stars
+    hemi.color.set(s.sky)
+    hemi.groundColor.set(s.ground)
+    hemi.intensity=s.ambient
+    sun.color.set(s.beam)
+    sun.intensity=s.brightness
+    scene.fog.color.set(s.mist)
+    scene.fog.density=s.density
+    scene.background=new T.Color(s.horizon)
+    palette.get('lantern').emissive.set(name==='blue'?'#ffe2a0':'#937044')
+    palette.get('window').emissive.set(name==='blue'?'#8b5b2e':'#161d24')
+    focus(target.x,target.y,target.z,radius,true)
+  }
+  set('sun')
+  return {set,focus,sun,uniforms,update(t){uniforms.time.value=t}}
+}
