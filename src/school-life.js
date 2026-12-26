@@ -79,6 +79,7 @@ export function reply(id,state,index=0){
     if(id==='class'&&w.hall==='umbrella')return '伞没忘。今天两个人也能一起走。'
     if(id==='hour'&&w.stars)return '上次画的那几颗还在。你还记得先连哪一颗吗？'
     if(id==='coach'&&state.laps>0)return '我记着呢，你已经跑了 '+state.laps+' 圈。再比一次？'
+    if(id==='quay'&&w.pool&&!state.ended)return w.pool==='three'?'最后那颗纸星还空着呢。想好了再写，今天先看船。':'大船过去了。游泳馆的那只小纸船，留在你书包里吧。'
     if(id==='quay'&&state.ended)return '船要走了。等到下一座岛，想你的时候就翻翻手记吧。'
     if(id==='shade'&&state.sky==='gold')return '太阳已经快落到钟楼背后了。我们再坐一分钟。'
   }

@@ -2,6 +2,7 @@ import study from './study.json' with {type:'json'}
 import curve from './curve.json' with {type:'json'}
 import straight from './field.json' with {type:'json'}
 import {RAD} from './math.js'
+import swimming from './pool.json' with {type:'json'}
 import inside from './reading.json' with {type:'json'}
 import night from './nocturne.json' with {type:'json'}
 import {studyShots} from './schoolrooms-plan.js'
@@ -35,6 +36,7 @@ export const SHOTS={
   yi:courtShot(yi,'静远楼乙','一排圆树','square'),
   nocturne:{title:'自习课的灯',label:'钟楼夜色',camera:night,base:HALL,focus:[37,25,-191,38],sky:'noir',lens:'night'},
   ...libraryShots,...studyShots,
+  pool:{title:'天花板下的水光',label:'游泳馆',camera:swimming.camera,base:[0,0,0],interior:true},
   readingHall:{title:'留到一百零三页',label:'阅览室',camera:inside.view,base:[0,0,0],interior:true}
 }
 export function setPlate(cam,shot,w,h){

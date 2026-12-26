@@ -1,10 +1,12 @@
 // The player's own writing is kept separately from these fixed, fictional memories.
+import {waterNotes} from './boat.js'
 import {flightNotes} from './glide.js'
 import {chartMemories} from './star-path.js'
 import {landscapeKeys} from './art-colors.js'
 export const fragments={
   jingyuan:landscapeKeys,
   stars:chartMemories,
+  pool:waterNotes,
   zhixing:flightNotes,
   library:[
     ['flood','水位线','借了《水位线》。第一页写着，水涨的时候，山也跟着变矮了一点。'],
