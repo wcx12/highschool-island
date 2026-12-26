@@ -256,9 +256,57 @@ function endWalls(b){
   b.box(0,floors[6]-.53,-7.39,W+3.56,.141,15.46,'#2e282a','grain')
   b.box(0,floors[6]-.762,-7.47,W+3.37,.155,15.29,'#948273','grain')
 }
+// Unseen rear and end elevations follow the bay rhythm. No real room layout is inferred.
+function returnElevation(b){
+  const back=b.fork('至善楼 · 背立面',[0,0,-15.75],PI)
+  const end=b.fork('至善楼 · 树下山墙',[face+.057,0,p.corner-7.55],PI/2)
+  const rand=rng(7436)
+  back.box(0,first*.5,0,W+.96,first,.34,charcoal,'base')
+  for(let k=0;k<6;k++){
+    const h=floors[k],H=floors[k+1]-h
+    const ink=k?ivory:'#a19480',mat=k?'stone':'base'
+    back.box(0,h+H-.39,.12,W+.73,.267,.39,k===5?charcoal:ink,'grain')
+    back.box(0,h+H-.58,.13,W+.8,.146,.33,k===5?shale:shade(ink,.84),'grain')
+    for(let j=0;j<11;j++){
+      const x=col(j+.5),face=k===0?.24:.107
+      const w=p.bay-1.64
+      back.box(x,h+1.75,face,w+.38,2.48,.25,shade(k?sand:bronze,.64),mat)
+      frontage(back,x,h+.82,face+.143,w,1.99,false,rand()>.91)
+      back.box(x,h+.716,face+.126,w+.31,.173,.45,ink,'grain')
+      back.box(x,h+2.98,face+.126,w+.29,.216,.492,ink,'grain')
+      if(j%2===0){
+        back.box(x,h+1.067,face+.388,w+.044,.054,.032,metal,'metal')
+        for(const d of [-1,1])back.box(x+d*w*.48,h+.933,face+.339,.042,.316,.065,metal,'metal')
+      }
+    }
+    for(let side of [-1,1]){
+      const x=side*3.51
+      end.box(x,h+1.844,.046,4.16,2.69,.263,k?shade(sand,.76):charcoal,mat)
+      frontage(end,x,h+.794,.212,3.83,2.19,false,k===4&&side===1)
+      end.box(x,h+.728,.188,4.31,.147,.565,ink,'grain')
+      end.box(x,h+3.123,.107,4.28,.18,.569,k?ivory:bronze,'grain')
+      end.box(x,h+2.964,.136,4.28,.112,.44,k?'#b29e83':shale,'grain')
+      if(k>0&&k<5){
+        end.box(x,h+.972,.434,3.94,.069,.07,metal,'metal')
+        for(let a=0;a<10;a++)end.box(x-1.91+a*.425,h+.864,.43,.029,.229,.034,metal)
+      }
+    }
+    end.box(0,h+H-.17,.049,15.36,.337,.279,k===5?shale:ink,'grain')
+  }
+  for(let i=0;i<12;i++)back.box(col(i),12.08,.18,.57,24.16,.252,i===0||i===11?ivory:sand,'stone',{shade:[.55,.56,1,1]})
+  for(const x of [-6.64,0,6.64]){
+    end.box(x,first*.5,.094,1.18,first,.44,charcoal,'base')
+    end.box(x,first-.33,.18,1.37,.31,.73,'#8f7d6d','grain')
+    end.box(x,first+9.6,.103,.91,19.23,.361,pale,'stone')
+    end.box(x,first+9.78,.285,.12,18.65,.096,bronze,'base')
+  }
+  end.box(0,24.049,.119,15.38,.616,.764,shale,'base')
+  end.box(0,24.422,.121,15.83,.16,.938,'#80736b','grain')
+}
 export function buildHall(root){
   const b=root.fork('至善楼',HALL)
   endWalls(b)
+  returnElevation(b)
   tower(b)
   gallery(b)
   portico(b)

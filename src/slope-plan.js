@@ -16,7 +16,7 @@ export const slopeWalls=[
   [-25.36,-21.68,-41.41,-26,5.2],[-32.6,-24.5,-78,-43.5,5.1],[-32.6,-24.6,-94,-82.64,4.4],
   [-7.68,1.38,-50.92,-42.82,4.92],[-7.68,1.38,-78,-56,4.3],[-7.68,.97,-98,-83,4.1]
 ]
-export const slopeStems=slopeBeds.flatMap(({x,lo,hi})=>{
+export const slopeStems=[[-15.1,-40.93,.24,6.5],...slopeBeds.flatMap(({x,lo,hi})=>{
   const n=Math.round((hi-lo)/5.1)
   return Array.from({length:n},(_,i)=>[x,lo+(i+.5)*(hi-lo)/n,.36,7.7])
-})
+})]

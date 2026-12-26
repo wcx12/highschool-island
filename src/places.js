@@ -10,7 +10,7 @@ export const places=[
     detail:'选一个想带走的字。下次翻开手记，它还会留在这一页。'},
   {id:'avenue',name:'梧桐大道',short:'梧桐',...entranceStop(-14.8,-69),range:6,stamp:'叶脉',action:'拾一片梧桐叶',
     intro:'一边是树和长栏杆，一边是石墙。越往上走，操场上的声音越清楚。',
-    detail:'叶子最薄的地方透着光。把它夹在纸页里，留到毕业再打开。'},
+    detail:'路旁有三片不同颜色的叶子。挑一片夹进书页，留到毕业再打开。'},
   {id:'gallery',name:'巴蜀长廊',short:'长廊',...entranceStop(-37.6,-151.63,Math.PI+.27),range:5.39,stamp:'秋光',action:'看一眼树影',photo:'avenue',
     intro:'手掌贴着深色扶手走，乳白色的嵌板一块块从手下过去。',
     detail:'坡道绕过石墙。最后一点阳光落在树梢上，满路的叶子亮起来。'},
@@ -25,7 +25,10 @@ export const places=[
     detail:'整栋楼的窗格落进枝叶间。坐一小会儿，等一块光斑从左手移到右手。'},
   {id:'hall',name:'至善楼',short:'至善',x:59,z:-184,yaw:0,range:6.4,photo:'anniversary',stamp:'下课',action:'翻开课桌上的纸',
     intro:'穿过三道拱券，抬头是层层走廊。值日的人在擦最后一块黑板。',
-    detail:'走廊里有一张折过角的练习纸，背面只写着两行放学前的叮嘱。'}
+    detail:'有三张折过角的纸条。想先拆哪一张？'},
+  {id:'quay',name:'江边小站',short:'江边',...entranceStop(-36,41.07,Math.PI-.59),range:6.3,stamp:'渡口',action:'望一会儿嘉陵江',
+    intro:'一艘白色小船从桥下经过。汽笛吹过来，钟楼上的灯已经亮了。',
+    detail:'这座小码头是岛上虚构的一站。沿着江岸望向远处，对岸还有别的岛。'}
 ]
 export const placeById=Object.freeze(Object.fromEntries(places.map(p=>[p.id,p])))
 export function nearestPlace({x,z},onlyInRange=false){

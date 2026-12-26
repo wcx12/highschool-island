@@ -12,6 +12,7 @@ import {cityMaterials,cityWest} from './city.js'
 import {fieldBank} from './bank.js'
 import {avenue} from './avenue.js'
 import {buildSlope} from './slope.js'
+import {riverScene} from './river.js'
 import {foliageMaterials,heroTree} from './trees.js'
 
 export function buildWorld(renderer,tier='high'){
@@ -31,10 +32,12 @@ export function buildWorld(renderer,tier='high'){
   gatewayGarden(arrival)
   avenue(arrival)
   buildSlope(arrival)
+  const river=riverScene(arrival,light)
   terraceGarden(root)
   root.finish()
   function update(t){
     wind.value=t
+    river(t)
     light.update(t)
   }
   function dispose(){

@@ -28,8 +28,14 @@ export function makeWalk(camera,world,canvas,hooks) {
   const pitchLimits={eyes:[-1.31,1.39],follow:[-1.22,.48],above:[-1.39,-.58]}
   const reduce=()=>!!hooks.reduced?.()
   function limit(){pitch=clamp(pitch,...pitchLimits[mode])}
+  function preferredPitch(){
+    const site=nearestPlace(p,true)
+    if(mode==='follow'&&site?.id==='quay')return -.216
+    if(mode==='follow'&&['hall','clock','bodhi'].includes(site?.id))return .116
+    return pitchDefault[mode]
+  }
   function center(){
-    pitch=pitchDefault[mode]
+    pitch=preferredPitch()
     yaw=p.yaw;zoom=1;manualUntil=0
   }
   function setMode(next){
@@ -97,7 +103,7 @@ export function makeWalk(camera,world,canvas,hooks) {
     if(item){
       p.yaw=item.yaw
       yaw=p.yaw
-      pitch=pitchDefault[mode]
+      pitch=preferredPitch()
       hooks.arrived?.(item)
     }
   }
@@ -117,7 +123,11 @@ export function makeWalk(camera,world,canvas,hooks) {
   function stepAuto(dt,t){
     if(!path.length)return 0
     let next=path[0],d=dist(p,next)
-    if(d<.06){path.shift();if(!path.length){arrive();return 0}next=path[0];d=dist(p,next)}
+    while(d<.06){
+      path.shift()
+      if(!path.length){arrive();return 0}
+      next=path[0];d=dist(p,next)
+    }
     remaining=d
     for(let i=1;i<path.length;i++)remaining+=dist(path[i-1],path[i])
     const speed=remaining>4.2?4.95:2.54

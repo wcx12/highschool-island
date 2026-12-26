@@ -1,0 +1,53 @@
+#sheet[data-kind=map],#sheet[data-kind=journal]{width:min(620px,calc(100% - 22px))}
+#sheet[data-kind=map] #heading,#sheet[data-kind=journal] #heading{margin-bottom:12px}
+.transport{display:flex;border:1px solid #c3c7b3;border-radius:13px;gap:3px;padding:3px;box-shadow:inset 0 2px 4px #5a4b3612}
+.transport button{min-width:0;min-height:44px;flex:1;border-radius:10px;font-size:15px}
+.transport [aria-pressed=true]{background:#1e5248;color:#fff6dc;box-shadow:0 1px 4px #19322b26}
+.postmark-map{position:relative;margin:16px 0 0;aspect-ratio:52/33;background:#a7c7bd;border-radius:12px;overflow:hidden;border:1px solid #969f8640;isolation:isolate}
+.postmark-map>svg{display:block;width:100%;height:100%}
+.map-stop{position:absolute;translate:-50% -50%;min-height:44px;min-width:44px;z-index:1;outline-offset:-1px}
+.map-stop span{border:1.3px solid #84725587;box-shadow:0 2px 4px #563c2e37;border-radius:16px;font-weight:700;font-size:clamp(12px,2vw,15px);line-height:1.15;letter-spacing:.04em;background:#fffaebf6;color:#1a443f;padding:6px 9px;text-shadow:0 1px #fff2}
+.map-stop.marked span{box-shadow:inset 0 0 0 1px #b05240,0 2px 6px #68492e30;color:#913f2f}
+.map-stop[aria-current=location] span{background:#953e26;color:#fff6df;border-color:#ffedbe;box-shadow:0 0 0 3px #953f2738}
+.map-stop:hover span{background:#184d45;color:#fff}
+#paper .map-note{margin:4px 0 6px;text-align:right;font-size:12px}
+.seal-strip{background-color:#f0ead8;border:1px solid #d9d2bf;border-radius:12px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding:12px 7px;gap:0;margin:6px auto 11px}
+.seal{min-height:45px;min-width:0;display:grid;place-items:center}
+.seal span{width:42px;height:42px;aspect-ratio:1;display:grid;place-content:center;border:1px dashed #5f766d7a;font:700 15px/1.04 var(--hand);color:#667166;opacity:.82;border-radius:50%}
+.seal.inked span{font-size:17px;color:#a74030;opacity:1;transform:rotate(var(--twist));border:1.8px solid #ad4c3c;outline:1px solid #b26250;outline-offset:-4px}
+.seal.inked:nth-child(even) span{border-radius:5px}
+.seal span[data-count="4"]{font-size:14px;white-space:normal;overflow-wrap:anywhere;padding:4px}
+.memory-choice{margin-top:12px}
+.choice-items{display:flex;align-items:stretch;justify-content:center;gap:9px}
+.choice-items button[data-choice]{flex:1;min-width:0;min-height:50px;font-size:15px;border:1px solid var(--line);border-radius:10px;letter-spacing:.04em;background:#fffaf1}
+.choice-items button[data-choice][aria-pressed=true]{background:#f0e1c7;border-color:#98422d;color:#973f2c;box-shadow:inset 0 0 0 2px #fff9,0 2px 3px #6a382412}
+.choice-items[data-kind=motto] button{font:700 32px/1 var(--hand);min-height:72px;color:#803a2c}
+.choice-items[data-kind=avenue] button,.choice-items[data-kind=hall] button{flex-direction:column;gap:4px;padding:8px 0 9px}
+.choice-items[data-kind=avenue] svg{width:76%;max-width:79px;transform:rotate(-9deg);filter:drop-shadow(1px 1px 0 #5f2e1325)}
+.choice-items[data-kind=avenue] button:nth-child(2) svg{transform:rotate(7deg)}
+.choice-items[data-kind=avenue] button:nth-child(3) svg{transform:rotate(16deg)}
+#paper .fragment{padding:12px 14px;background:repeating-linear-gradient(transparent 0,transparent 28px,#bdc9b866 29px,#bdc9b866 30px) #f1e9d7;border-left:3px solid #b5553e;font:500 18px/30px var(--hand);border-radius:2px 9px 9px 2px;letter-spacing:.03em}
+.clock-sheet{display:flex;align-items:center;gap:19px;width:100%;padding:12px 10px;background:#ede6d6;border-radius:12px}
+.paper-clock{max-width:38%;flex:0 1 139px;min-width:66px}
+.clock-sheet>div{min-width:0;flex:1;line-height:1.4}
+.clock-sheet output{font:700 25px/1.2 Georgia,serif;color:var(--stamp);display:block}
+#paper .clock-sheet p{margin:3px 0 8px}
+.increments{display:flex;gap:5px}
+.increments button{min-width:0;flex:1;padding:7px 11px;background:#fffbef;font-size:15px}
+@media(max-width:560px){
+  .postmark-map{margin-left:-8px;margin-right:-8px}
+  .map-stop span{padding:5px 8px;font-size:13px}
+  .seal-strip{display:flex;gap:3px 6px;flex-wrap:wrap;justify-content:center;padding:11px 3px}
+  .seal{flex:0 1 16%}
+  .clock-sheet{gap:10px}
+  .increments button{padding:6px 8px}
+}
+@media(max-width:350px){
+  .transport button{font-size:13px;gap:5px}
+  .map-stop span{font-size:12px;padding:4px 6px}
+  .choice-items{gap:5px}
+  .choice-items button[data-choice]{font-size:14px}
+  .choice-items[data-kind=motto] button{font-size:28px}
+  .seal-strip{gap:4px}
+  .clock-sheet{padding:8px 6px;gap:6px}
+}

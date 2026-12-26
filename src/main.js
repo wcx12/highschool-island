@@ -6,6 +6,9 @@ import {places,placeById,ORIGIN} from './places.js'
 import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
+import {paperMap} from './paper-map.js'
+import {fragment} from './memory.js'
+import {memoryChoice,sealStrip} from './stamps.js'
 import {clamp} from './math.js'
 import {angle} from './district.js'
 import {lapLength,trackPin} from './oval.js'
@@ -196,14 +199,29 @@ function place(p){
       paragraph('会自动顺着跑道前进。按住加速键或空格冲刺，松开恢复体力。左右可以换道，下方向减速。随时可以暂停或停下来散步。','muted')
     }
   }
-  const actions=row()
-  if(!state.stamps.includes(p.id))button(actions,'盖上「'+p.stamp+'」',()=>{
+  memoryChoice(paper,p,state,key=>{
+    state.wishes[p.id]=key
     visit(p.id,true)
-    updateNear(walk?.near)
-    place(p)
-  },'solid','stamp')
-  else button(actions,'已收入手记',()=>journal(),'solid','check')
+    if(walk)updateNear(walk.near)
+    updateStamp()
+  })
+  const actions=row()
+  const stamp=button(actions,'',()=>{
+    if(state.stamps.includes(p.id))journal()
+    else{
+      visit(p.id,true)
+      if(walk)updateNear(walk.near)
+      updateStamp()
+    }
+  },'solid')
+  function updateStamp(){
+    const collected=state.stamps.includes(p.id)
+    stamp.innerHTML=icon(collected?'check':'stamp',18)
+    stamp.append(collected?'已收入手记':'盖上「'+p.stamp+'」')
+  }
+  updateStamp()
   if(p.photo&&has3D)button(actions,'取景',()=>photo(p.photo),'line','camera')
+  if(has3D&&walk.near!==p)button(actions,'到这里',()=>jumpTo(p),'line','point')
   const next=places[(places.indexOf(p)+1)%places.length]
   option('下一站 · '+next.name,reading?'阅读下一页':'跟随路线上路','route',()=>go(next))
   button(row(),reading?'回到手记':'继续散步',reading?readBook:close,'line','back')
@@ -211,7 +229,8 @@ function place(p){
 function journal(){
   panel('高中岛　/　放学手记','沿途的印章','journal')
   paragraph((state.stamps.length?'已经留下 '+state.stamps.length+' 枚印章。':'走近一个地点，随时可以盖章。')+' 想去哪一页，就从哪里开始。','muted')
-  for(const p of places)option(p.name,state.stamps.includes(p.id)?'已收集 · '+p.stamp:p.action,
+  sealStrip(paper,places,state,place)
+  for(const p of places)option(p.name,fragment(state,p.id)?.[2]||(state.stamps.includes(p.id)?'已收集 · '+p.stamp:p.action),
     state.stamps.includes(p.id)?'check':'point',()=>place(p))
   if(storage.status!=='ok')paragraph('当前使用临时记录，关闭页面后不会写入。','muted')
   const actions=row()
@@ -223,10 +242,18 @@ function readBook(){
   setMode('reading')
   journal()
 }
+function jumpTo(p){
+  if(!has3D){place(p);return}
+  visit(p.id)
+  begin(p)
+  remember()
+  message('到了 · '+p.name)
+}
 function map(){
+  if(!walk||reading){journal();return}
   panel('高中岛　/　散步地图','想去哪里？','map')
-  paragraph('点一个地点，沿路走过去。动一下方向键即可停下，沿途可以拖动看风景。','muted')
-  for(const p of places)option(p.name,walk?.near===p?'就在这里':p.action,'point',()=>go(p),walk?.near===p?'book':'route')
+  const pick=paperMap(paper,walk,state,(p,quick)=>quick?jumpTo(p):go(p))
+  for(const p of places)option(p.name,walk.near===p?'就在这里':p.action,'point',()=>pick(p),walk.near===p?'book':'route')
 }
 function about(){
   panel('高中岛　/　取景说明','北区路五十一号','about')
