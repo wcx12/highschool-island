@@ -57,6 +57,7 @@ export function buildWorld(renderer,tier='high'){
     const resources=new Set()
     scene.traverse(o=>{
       if(o.geometry)resources.add(o.geometry)
+      if(o.isSkinnedMesh)resources.add(o.skeleton)
       if(o.material)resources.add(o.material)
     })
     for(const resource of resources)resource.dispose()

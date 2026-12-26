@@ -376,6 +376,9 @@ function settings(){
   panel('高中岛　/　偏好','散步选项','settings')
   option('时光与天气',SKIES[state.sky].label,'sun',weather)
   option('画面与耗电',displayOptions[display.choice][0],'camera',qualityMenu)
+  if(walk)option('路上的同学',walk.friends.enabled?'显示中 · 可点同学打招呼':'已隐藏 · 点此重新显示','walker',()=>{
+    walk.friends.enable(!walk.friends.enabled);settings()
+  })
   option('减少动态效果',reduced?'已开启':'已关闭','eye',()=>{reduced=!reduced;settings()})
   option('操作方法','步行、镜头和手记','walker',help)
   option('打开阅读版','与三维校园共用记录','book',readBook)
@@ -404,7 +407,7 @@ function weather(){
 function help(){
   panel('高中岛　/　操作','怎么散步','help')
   paragraph('用 WASD 或方向键行走，按住 Shift 跑步，按 R 切换。也可以点路面前往，手机左下角摇杆推到底会加速。')
-  paragraph('拖动画面或用 I J K L 环顾，滚轮或双指缩放。C 回正，P 第一人称，G 俯视，H 挥手。')
+  paragraph('拖动画面或用 I J K L 环顾，滚轮或双指缩放。C 回正，P 第一人称，G 俯视，H 挥手。遇到同学时，轻点同学或右下角的挥手图案，听听回应。')
   paragraph('M 选地点，E 或 F 互动，J 和 L 可左右看。Esc 关面板或停下。取景时按 H 隐藏界面，再按一次恢复。')
   button(row(),'知道了',close,'solid','check')
 }
@@ -569,7 +572,7 @@ function init(launchWalk=false){
     world=buildWorld(renderer,tier)
     walk=makeWalk(camera,world,canvas,{
       blocked:()=>dialog.open||lost,
-      reduced:()=>reduced,
+      reduced:()=>reduced,story:()=>state,greeting:()=>{$('toast').hidden=true},
       near:updateNear,message,lap:lapDisplay,result:lapResult,quit:pauseLap,
       mode:name=>{$('view').querySelector('span').textContent={eyes:'第一人称',above:'俯视',follow:'跟随'}[name]},
       route:dest=>{
@@ -620,7 +623,7 @@ function init(launchWalk=false){
         })
         return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
       },
-      get reader(){return reader?.position},get player(){return walk.position},get route(){return walk.route},get angle(){return walk.yaw},
+      get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}
     }
   }catch(e){

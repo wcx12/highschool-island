@@ -2,6 +2,7 @@ import * as T from 'three'
 import {thumbstick} from './joystick.js'
 import {clamp,dist,angleDelta,lerp,smooth,PI} from './math.js'
 import {groundAt} from './ground.js'
+import {makeClassmates} from './classmates.js'
 import {createStudentFactory} from './student.js'
 import {nearby,moveBody,route,obstructed} from './navigation.js'
 import {nearestPlace,ORIGIN} from './places.js'
@@ -16,6 +17,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   const {scene,palette}=world
   const makeStudent=createStudentFactory(scene,palette)
   const hero=makeStudent(0,1,true)
+  const friends=makeClassmates(makeStudent,palette,camera,hooks)
   const p={...ORIGIN}
   let mode='follow',yaw=0,pitch=pitchDefault.follow
   let running=false,active=false,selected=null,stuck=0,remaining=0,waveUntil=-4,lastTime=0
@@ -29,7 +31,9 @@ export function makeWalk(camera,world,canvas,hooks) {
   function limit(){pitch=clamp(pitch,...pitchLimits[mode])}
   function preferredPitch(){
     const site=nearestPlace(p,true)
+    if(mode==='follow'&&dist(p,ORIGIN)<5.43)return innerHeight<480?.179:innerWidth/innerHeight<.79?.116:.141
     if(mode==='follow'&&site?.id==='quay')return -.216
+    if(mode==='follow'&&site?.id==='zhixing')return .124
     if(mode==='follow'&&site?.id==='library')return .18
     if(mode==='follow'&&site?.id==='jingyuan')return .271
     if(mode==='follow'&&['hall','clock','bodhi'].includes(site?.id))return .116
@@ -51,14 +55,15 @@ export function makeWalk(camera,world,canvas,hooks) {
     Object.assign(p,{x:pos.x,z:pos.z,yaw:pos.yaw||0})
     hero.model.visible=mode!=='eyes'
     camera.clearViewOffset()
-    center();cancel()
-    near=null
+    center();cancel();friends.start()
+    near=null;waveUntil=-1
     update(0,0)
   }
   function pause(){
     if(lap)endLap()
     active=false
     hero.model.visible=false
+    friends.hide()
     release()
   }
   function stopAuto(){
@@ -109,6 +114,7 @@ export function makeWalk(camera,world,canvas,hooks) {
     }
   }
   function screenWalk(x,y){
+    if(friends.hit(x,y)){hooks.greeting?.();waveUntil=lastTime+1.65;return}
     raycaster.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera)
     const dir=raycaster.ray.direction,origin=raycaster.ray.origin
     let t=.1,dest=null
@@ -212,14 +218,21 @@ export function makeWalk(camera,world,canvas,hooks) {
     }else if(path.length)travel=stepAuto(dt,t)
     const y=groundAt(p.x,p.z)
     const waving=waveUntil-t
-    const wave=waving>0?Math.min(smooth(0,.27,waving),smooth(1.65,1.28,waving)):0
+    const wave=!reduce()&&waving>0?Math.min(smooth(0,.27,waving),smooth(1.65,1.28,waving)):0
     hero.pose({x:p.x,y,z:p.z,yaw:p.yaw,distance:travel,run:travel>dt*3.04,delta:dt,time:t,wave})
     placeCamera(y,dt)
+    friends.update(p,dt,t,reduce(),travel,!!lap||!!path.length)
     const next=nearestPlace(p,true)
     if(near!==next){near=next;hooks.near?.(near)}
     hooks.tick?.({p,mode,yaw,dt,t,travel,running:boost,near,route:path.length?{selected,remaining}:null})
   }
 
+  function greet(){
+    if(!active||!canInput())return
+    waveUntil=lastTime+1.65
+    if(!lap&&friends.talk())hooks.greeting?.()
+  }
+  document.getElementById('salute').onclick=greet
   function keydown(e){
     const code=e.code
     if(lap){
@@ -235,7 +248,7 @@ export function makeWalk(camera,world,canvas,hooks) {
     else if(code==='KeyC')center()
     else if(code==='KeyP')setMode(mode==='eyes'?'follow':'eyes')
     else if(code==='KeyG')setMode(mode==='above'?'follow':'above')
-    else if(code==='KeyH')waveUntil=lastTime+1.65
+    else if(code==='KeyH')greet()
     else if(code==='Escape'&&path.length)stopAuto()
     else return false
     return true
@@ -288,7 +301,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   dash.addEventListener('contextmenu',e=>e.preventDefault())
   window.addEventListener('keyup',e=>keys.delete(e.code))
   window.addEventListener('blur',release)
-  return {start,pause,update,release,goTo,stopAuto,center,setMode,keydown,hero,makeStudent,startLap,endLap,
+  return {start,pause,update,release,goTo,friends,stopAuto,center,setMode,keydown,hero,makeStudent,startLap,endLap,
     get busy(){return !!(lap||path.length||keys.size||pointers.size||joy.active||waveUntil>lastTime||manualUntil>lastTime)},
     get lap(){return lap?{...lap}:null},
     get position(){return {...p}},get near(){return near},get mode(){return mode},

@@ -12,6 +12,8 @@
 - “更多选项 → 画面与耗电”可以选择自动、省电或清晰。在手机上若发现发热，可以试试省电模式。静止和打开面板时会减少绘制。
 - 进度存在浏览器本地，不会自动在不同浏览器或设备间同步。无 WebGL 2 时可从手记阅读各站。
 
+校园里有结伴赶课、拿书、捡叶子和绕圈跑步的虚构同学。在近处点同学，按右下角的挥手图案，或用 H 打招呼。借过书、折过飞机或跑过一圈之后，有人会换一句话回应。想独自走走，打开更多选项里的“路上的同学”。固定取景只保留建筑和树木。
+
 午休可以到[勖艾亭](https://wcx12.github.io/highschool-island/#photo-pavilion)看飞檐，沿台阶坐进亭子，等同桌来分一盒饭。
 
 [静远楼甲](https://wcx12.github.io/highschool-island/#photo-jia)和[静远楼乙](https://wcx12.github.io/highschool-island/#photo-yi)的外观分别参考[校方两幅照片](https://bashu.com.cn/BsNew/8992)。在地图选择“静远”可给写生簿上色。画好以后点击“夹进手记”，下次可以在手记里重看、改色或保存为 PNG。庭院布置与楼间关系为游戏创作。
@@ -51,6 +53,6 @@ npm run build
 npm start
 ```
 
-打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。触屏窗口和硬件参数模拟不能替代手机实测。
+打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。

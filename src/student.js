@@ -152,7 +152,7 @@ export function createStudentFactory(scene,palette) {
     model.scale.setScalar(scale)
     scene.add(model)
     let phase=0,pace=0
-    function pose({x,y,z,yaw,time,delta,distance=0,run=false,wave=0}){
+    function pose({x,y,z,yaw,time,delta,distance=0,run=false,wave=0,hold=false}){
       if(lunch)lunch.visible=false
       if(sticks)sticks.visible=false
       blob.position.z=0
@@ -163,13 +163,16 @@ export function createStudentFactory(scene,palette) {
       phase=(phase+TAU*distance/stride/scale)%TAU
       const bob=(run?.058:.033)*pace
       const lift=Math.cos(phase*2)*-bob
-      const hip=.902-.042*pace+lift
+      const lean=(1-pace)*Math.sin(time*1.17+.4)
+      const hip=.902-.042*pace+lift-.003*lean*lean
       pelvis.position.y=hip
       pelvis.position.x=.017*Math.sin(phase)*pace
+      torso.rotation.z=.024*lean
       torso.rotation.x=(run?-.168:-.056)*pace-.015+.009*Math.sin(time*1.85)
       torso.rotation.y=Math.cos(phase)*.134*pace
       head.rotation.x=-torso.rotation.x*.68+.031*Math.sin(time*1.19)*(1-pace)
       head.rotation.y=-torso.rotation.y*.56+.11*Math.sin(time*.89)*(1-pace)
+      head.rotation.z=-.044*lean-.071*wave
       tag.rotation.z=.17+.34*Math.sin(phase+.83)*pace
       tag.rotation.x=-.16-.33*Math.abs(Math.cos(phase))*pace
       for(const {s,thigh,calf,shoe,upper,lower} of limbs) {
@@ -184,11 +187,16 @@ export function createStudentFactory(scene,palette) {
         thigh.rotation.x=Math.atan2(fwd,y)+bend
         calf.rotation.x=-2*bend
         shoe.rotation.x=-thigh.rotation.x-calf.rotation.x-(onGround?0:.22*Math.sin(t*TAU*2)*pace)
-        upper.rotation.x=-.028-f*(run?.79:.47)*pace
+        upper.rotation.x=-.028-f*(run?.79:.47)*pace+.05*lean*s
         upper.rotation.z=s*(.097+.036*Math.sin(time*1.47))
         lower.rotation.x=.151+pace*(run?1.05:.27)
-        if(wave>0&&s<0){
-          upper.rotation.x=lerp(upper.rotation.x,1.18,wave)
+        if(hold&&s>0){
+          upper.rotation.x=.32-f*.069*pace
+          upper.rotation.z=.114
+          lower.rotation.x=1.111
+          lower.rotation.z=-.215
+        }else if(wave>0&&s<0){
+          upper.rotation.x=lerp(upper.rotation.x,1.225,wave)
           upper.rotation.z=lerp(upper.rotation.z,-1.34,wave)
           lower.rotation.x=lerp(lower.rotation.x,1.23,wave)
           lower.rotation.z=wave*.36*Math.sin(time*13)
