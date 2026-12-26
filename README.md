@@ -6,6 +6,8 @@
 
 先在[校门](https://wcx12.github.io/highschool-island/#photo-gate)看一眼门洞里的小钟楼，再沿着坡道去[菩提树下](https://wcx12.github.io/highschool-island/#photo-bodhi)，从[另一侧](https://wcx12.github.io/highschool-island/#photo-other)回望。三个角度共用一座钟楼。至善楼旁细干树和长方形树池的位置参考[学校刊发的斜侧照片](https://bashu.com.cn/BsNew/9004)与[校方供图的校庆报道](https://cq.cnr.cn/cqjy/2021jyyw/20230912/t20230912_526417442.shtml)。知行楼前的树下长凳为游戏创作。
 
+傍晚石材颜色跟着日光变。在取景簿的“现代校门”和“菩提树与至善楼”两幅取景中，可以看前庭的弧形棕榈叶、刷白的树干、走廊花槽与浅色钟楼石面。晴天相纸按虚拟镜头的景深与光色调节，省电模式可省去这一步。
+
 [校庆留影](https://wcx12.github.io/highschool-island/#photo-festival)和[平日的树下](https://wcx12.github.io/highschool-island/#photo-anniversary)采用同一视角。校庆布景只在专门的取景中出现。文字与花台参考[校方公开照片](https://bashu.com.cn/BsNew/9004)，金色数字为游戏重绘。
 
 在取景簿点“留影”，可以把 21 幅三维取景分别冲印成带印章的纪念照，也可以选择没有边框的净画面。想自己找角度，散步时选“更多选项 → 拍下此刻”。照片只在本机生成，不读卡片、不收集坐标。照片不会自动放入手记，请下载 PNG 或长按保存。

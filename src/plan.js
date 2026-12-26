@@ -20,9 +20,9 @@ export const HALL=[59,high,-190]
 export const TREE=[HALL[0]+study.zhishan.dim.plantX,HALL[1],HALL[2]+study.zhishan.dim.plantZ]
 export const MURAL=[plaza.dim.x,0,plaza.dim.z]
 export const SHOTS={
-  gate:{title:'山门入画',label:'现代校门',camera:study.gate.cameras.front,base:GATE,arrival:true,focus:yardFocus(0,4,-14,45),sky:'gate'},
+  gate:{title:'山门入画',label:'现代校门',camera:study.gate.cameras.front,base:GATE,arrival:true,focus:yardFocus(0,4,-14,45),sky:'gate',lens:'gate',depth:[22,960]},
   reverse:{title:'回望北区路',label:'校内回望',camera:study.gate.cameras.reverse,base:GATE,arrival:true,focus:yardFocus(0,4,-9,42),sky:'reverse'},
-  bodhi:{title:'一树一楼',label:'菩提树与至善楼',camera:study.zhishan.cameras.bodhi,base:HALL,focus:[46,10,-198,55],sky:'bodhi'},
+  bodhi:{title:'一树一楼',label:'菩提树与至善楼',camera:study.zhishan.cameras.bodhi,base:HALL,focus:[46,10,-198,55],sky:'bodhi',lens:'tree',depth:[31,420]},
   other:{title:'钟楼下的斜阳',label:'至善楼侧面',camera:study.zhishan.cameras.other,base:HALL,focus:[50,11,-204,60],sky:'sun'},
   anniversary:{title:'菩提树下',label:'至善楼正面',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[55,8,-193,48],sky:'sun'},
   curve:{title:'最后的弯道',label:'跑道望钟楼',camera:curve,base:HALL,focus:[0,10,-186,55],sky:'sun'},

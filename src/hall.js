@@ -46,9 +46,10 @@ function lamp(b,x,y,z,size=1){
   b.box(x,y,z+d*1.15,.018*size,h*.75,.015,'#967242')
 }
 export function frontage(b,x,y,z,w,h,door=false,lit=false){
-  const mat=lit?'lantern':'window'
+  const recessed=z< -1
+  const mat=lit?'lantern':recessed?'grain':'window'
   b.box(x,y+h*.5,z,w,h,.128,windowFrame,'plain',{mask:31})
-  b.panel(x,y+h*.5,z+.071,w-.17,h-.16,lit?'#d1975c':'#7190a0',mat)
+  b.panel(x,y+h*.5,z+.071,w-.17,h-.16,lit?'#d1975c':recessed?'#49372c':'#7190a0',mat)
   const n=door?2:Math.max(2,Math.round(w/.8))
   for(let i=1;i<n;i++){
     const u=x+(i/n-.5)*w
@@ -68,8 +69,27 @@ function floorLine(b,y,i){
   b.box(0,y-h+.03,.095,W+.24,.084,.152,shade(color,.86),'grain')
   b.box(0,y-.007,-1.39,W,.052,2.88,'#c8b49d','grain')
 }
+function rooftopBed(b,mid,y,random){
+  // Small pots, runners and isolated flowers along the gallery above the railing.
+  const n=b.palette.low?9:18
+  const fern=['#596939','#7a792c','#979844','#ad8839']
+  for(let j=0;j<n;j++){
+    const x=mid+(j-(n-1)/2)*(p.bay-.55)/n
+    const tip=y+random(1.28,1.7),len=random(.13,.59)
+    const colour=fern[Math.floor(random(0,4))]
+    b.orb(x,tip-.119,.114,random(.154,.284),random(.114,.206),.197,colour,'plain',5,3,.24)
+    b.tube([x,tip-.13,.168],[x+.062,tip-len,.243],.013,.008,shade(colour,.69),'plain',4)
+    if(b.palette.low)continue
+    for(let i=0;i<5;i++){
+      const side=1-2*(i%2),u=x+.012*i,v=tip-.193*i*len
+      b.quad([u,v,.24],[u+.08*side,v+.065,.314],[u+.162*side,v-.04,.25],
+        [u+.068*side,v-.076,.201],shade(colour,random(.77,1.37)),'both')
+    }
+    if(random()<.51)b.orb(x+.05,tip+.046,.208,.043,.056,.046,random()>.32?'#cd6931':'#973346','plain',4,3,.18)
+  }
+}
 function gallery(b){
-  const random=rng(1933),rooms=[]
+  const plants=rng(1031),rooms=[]
   // Deep covered galleries. Front, soffit, wall and railings are independent surfaces.
   b.box(0,12.01,-9.3,W+1.2,24.02,12.9,'#c7b196','stone')
   for(let k=1;k<=5;k++)floorLine(b,floors[k],k-1)
@@ -85,17 +105,13 @@ function gallery(b){
         [[mid,y+.85,-2.743,p.bay-.96,k===5?2.21:2.11]]
       for(const window of glass)frontage(b,...window)
       rooms.push({x:mid,y,glass,pitch:p.bay,ceiling:floors[k+1],level:k,bay:i})
-      if(k>0&&k<5&&(outside||k>2))rails(b,mid,y+.02,.016,p.bay-.46,.95,26)
+      if(k>0&&k<5&&(outside||k>2))rails(b,mid,y+.02,.016,p.bay-.46,1.08,37,'#4b3024')
       if(k===5){
-        b.panel(mid,y+.59,.01,p.bay-.36,1.1,'#a7c5ce','window')
+        b.panel(mid,y+.59,.01,p.bay-.36,1.1,'#62666b','window')
         for(let j=0;j<3;j++)b.box(mid+(j-1)*p.bay*.31,y+.556,.06,.056,1.15,.074,metal)
         for(let ht of [1.05,1.26,1.72,2.06])b.box(mid,y+ht,.104,p.bay,.078,.098,'#494045','metal')
         b.box(mid,y+1.09,.022,p.bay-.51,.14,.19,'#725442','base')
-        for(let j=0;j<6;j++){
-          const tx=mid+random(-2.23,2.23),ty=y+random(1.19,1.44)
-          b.orb(tx,ty,.111,random(.21,.45),random(.13,.26),.235,random()>.34?'#6d833a':'#97a247','plain',6,3,.18)
-          if(!b.palette.low&&random()<.5)b.tube([tx,ty,.153],[tx+.045,ty-.36,.23],.043,.018,'#67753c','plain',5)
-        }
+        rooftopBed(b,mid,y,plants)
       }
     }
     if(outside){
@@ -171,7 +187,7 @@ function portico(b) {
 function clockSurface(palette,evening=false){
   return palette.illustration(evening?'evening-dial':'faceted-clock',768,768,(g,w,h)=>{
     g.translate(w/2,h/2)
-    g.fillStyle='#f7e9be';g.fillRect(-384,-384,768,768)
+    g.fillStyle=evening?'#f7e9be':'#fbf5e4';g.fillRect(-384,-384,768,768)
     const ring=(r,c,weight)=>{
       g.beginPath();g.arc(0,0,r,0,TAU);g.lineWidth=weight;g.strokeStyle=c;g.stroke()
     }
@@ -214,7 +230,8 @@ function tower(b) {
   function display(side,width,origin,angle){
     const q=t.fork(side,origin,angle)
     const h=high-p.clockDrop,diameter=3.36
-    q.box(0,h,-.023,diameter+.7,diameter+.72,.22,'#3a3030','metal')
+    q.box(0,(h1+high)/2,-.081,width-.23,high-h1-.26,.123,'#947d77','base')
+    q.box(0,h,-.023,diameter+.364,diameter+.46,.22,'#685250','metal')
     q.panel(0,h,.111,diameter,diameter,'#ffffff',dial)
     for(let s of [-1,1]){
       const dx=s*(width*.5-1.023)
@@ -225,7 +242,7 @@ function tower(b) {
       q.box(dx+s*.54,(h0+first)/2,.017,.74,h0-first,.211,sand,'stone')
       q.box(dx+s*.67,(h0+first)/2,.162,.089,h0-first,.075,bronze)
     }
-    q.panel(0,h0+2.42,.064,width-3.67,3.84,'#aac4d0','window')
+    q.panel(0,h0+2.42,.064,width-3.67,3.84,'#816863','window')
     for(let i=-1;i<=1;i++)q.box(i*(width-3.67)/3,h0+2.42,.087,.091,3.91,.116,'#241f27','metal')
     q.panel(0,h0-5.47,.155,1.814,6.04,'#ffffff',q.palette.label('至善楼',{orientation:'vertical',spacing:.41,ink:'#2a2020',weight:400,shadow:false}))
   }

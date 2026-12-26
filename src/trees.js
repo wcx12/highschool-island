@@ -84,8 +84,10 @@ export function foliageMaterials(palette){
 const species={
   bodhi:['#204367','#2c635f','#67a35f','#b9d455'],
   fresh:['#224632','#456c30','#77a040','#a1ae43'],
+  deep:['#12231f','#1b3428','#264526','#44562c'],
   banyan:['#193e37','#2b5834','#47763a','#718838'],
   plane:['#665f25','#a27325','#cf9534','#eebc50'],
+  spring:['#739244','#a4c35b','#d3e998','#f5fba5'],
   early:['#394727','#697835','#94a43e','#d7b549'],
   pine:['#1a3832','#244939','#32654b','#518460'],
   cypress:['#263e31','#365c37','#53733b','#748e48']
@@ -151,7 +153,7 @@ function ribbedRoot(b,profile,widths,color,white=false) {
     const next=Array.from({length:segments},(_,i)=>ring(s,i))
     for(let i=0;i<segments;i++){
       const k=(i+1)%segments,L=prev[i],R=prev[k],A=next[i],B=next[k]
-      const ink=shade(white&&s<=Math.round(steps*.423)+(i%4===0?1:0)?'#dfe5de':color,.88+.15*Math.sin(i*4+s*.29))
+      const ink=shade(white&&s<=Math.round(steps*.423)+(i%4===0?1:0)?'#b9ccec':color,.88+.15*Math.sin(i*4+s*.29))
       b.quad(L[0],R[0],B[0],A[0],ink,'bark',[i/segments,s*.27,(i+1)/segments,s*.27,(i+1)/segments,(s+1)*.27,i/segments,(s+1)*.27],[L[1],R[1],B[1],A[1]])
     }
     prev=next
@@ -159,7 +161,7 @@ function ribbedRoot(b,profile,widths,color,white=false) {
 }
 export function tree(b,x,y,z,height=9,width=4,variety='fresh',seed=seedOf(x,z),level=1){
   const pick=rng(seed),trunk=height*.021
-  const colors=species[variety]||species.fresh
+  const colors=variety==='spring'?species.spring.map(c=>shade(c,3.38)):species[variety]||species.fresh
   const wood=variety==='plane'?'#9b8566':'#766044'
   const lean=pick(-.51,.51)*trunk
   const trunkPos=[[x,y,z],[x+lean,y+height*.24,z+lean],[x+lean*2,y+height*.53,z-lean],[x-lean,y+height*.78,z+lean]]
@@ -180,28 +182,44 @@ export function tree(b,x,y,z,height=9,width=4,variety='fresh',seed=seedOf(x,z),l
   leaves(b,x,y+height*.82,z,radius*.68,height*.177,radius*.63,pick,colors,level<1?19:level>1?135:55,.16)
 }
 export function palm(b,x,y,z,size=1){
-  b.contact(x,y,z,3.29*size,3.1*size)
-  b.post(x,z,y,.155*size,.589*size,'#743129','ceramic',20,.636*size)
-  b.post(x,z,y+.14*size,.429*size,.635*size,'#a33f32','ceramic',24,.776*size,{smooth:true,cap:true})
-  b.post(x,z,y+.53*size,.11*size,.788*size,'#953425','ceramic',24,.79*size)
-  b.post(x,z,y+.63*size,.023*size,.73*size,'#483528','grain',22)
+  const west=size>1&&x<0,apricot=size<1
+  const tint=apricot?'#bd6e18':west?'#371b19':'#693729'
+  const pot=(bottom,h,r,rim,colour,opts)=>b.post(x,z,y+bottom*size,h*size,r*size,colour,'ceramic',32,rim*size,opts)
+  b.contact(x,y,z,3.25*size,3.08*size)
+  b.contact(x,y,z,2.47*size,2.47*size)
+  b.contact(x-.18*size,y,z+.34*size,3.31*size,2.94*size)
+  pot(.008,.072,.546,.553,shade(tint,.37))
+  pot(.079,.077,.584,.637,shade(tint,.81))
+  pot(.153,.37,.635,.738,tint,{
+    rings:[.72,.94,1,.89].map(s=>shade(tint,s)),shade:[.89,.89,.48,.48],
+    radial:i=>i%4===0?.953:1
+  })
+  pot(.514,.042,.739,.774,shade(tint,.51))
+  pot(.551,.08,.78,.775,shade(tint,1.17))
+  pot(.618,.023,.748,.728,'#38281d')
   const pick=rng(seedOf(x,z))
-  for(let j=0;j<5;j++){
-    const a=j*TAU/4,dd=j===4?0:.334*size
-    const cy=y+size*(j===4?1.83:pick(1.12,1.57))
+  const clusters=5,steps=b.palette.low?3:5
+  for(let j=0;j<clusters;j++){
+    const centre=j===4
+    const a=j*TAU/4,dd=centre?0:.335*size
+    const cy=y+size*(centre?1.75:pick(1.23,1.51))
     const cx=x+Math.cos(a)*dd,cz=z+Math.sin(a)*dd
-    b.post(cx,cz,y+.55*size,cy-y-.5*size,.21*size,'#5e492e','bark',8,.13*size)
-    for(let i=0;i<22;i++){
-      const angle=(i+.1*j)*TAU/22,r=pick(.77,1.27)*size,tilt=pick(-.78,.56)
-      const base=[cx,cy,cz]
-      const end=[cx+Math.cos(angle)*r,cy+tilt*size,cz+Math.sin(angle)*r]
-      const right=[Math.sin(angle)*.39*size,0,-Math.cos(angle)*.39*size]
-      const ink=blend('#1e4530','#78933c',pick(.09,.86))
-      const points=[base,mix3(base,end,.49),end]
-      points[1][1]+=.32*size
-      for(let k=0;k<2;k++){
-        const a=points[k],c=points[k+1],neg=mul(right,-1)
-        b.quad(add(a,neg),add(a,right),add(c,right),add(c,neg),ink,'spray-palm',[0,k/2,1,k/2,1,(k+1)/2,0,(k+1)/2])
+    b.post(cx,cz,y+.55*size,cy-y-.5*size,.191*size,'#503a2b','bark',8,.122*size)
+    // Unfurl in a spiral. Older, lower fronds hang over the rim.
+    const count=(centre?42:25)*(b.palette.low?.6:1)
+    for(let i=0;i<count;i++){
+      const t=i/count,angle=a+i*2.399963+pick(-.08,.08)
+      const reach=pick(.91,1.31)*size*(centre?1.17:1.03)*(1.-.32*t*t)
+      const lift=size*((centre?1.53:1.15)*t+pick(-.19,.21)-.91)
+      const rise=pick(.27,.59)*size,dx=Math.cos(angle),dz=Math.sin(angle)
+      const ink=shade(blend('#1a2d21','#809750',t*pick(.37,.85)),(west?.31:1.14)*(.21+1.07*t))
+      const right=[dz*.246*size,pick(-.12,.12)*size,-dx*.246*size]
+      const pos=u=>[cx+dx*reach*u,cy+lift*u+5.24*rise*u*u*(1-u),cz+dz*reach*u]
+      for(let k=0;k<steps;k++){
+        const v=k/steps,w=(k+1)/steps
+        const l=pos(v),h=pos(w),neg=mul(right,-1)
+        b.quad(add(l,neg),add(l,right),add(h,right),add(h,neg),ink,'spray-palm',
+          [0,v,1,v,1,w,0,w],null,[.54+.49*v,.54+.49*v,.54+.49*w,.54+.49*w])
       }
     }
   }
@@ -209,8 +227,8 @@ export function palm(b,x,y,z,size=1){
 export function heroTree(root){
   const b=root.fork('菩提树',TREE),p=study.zhishan.dim,r=rng(122),H=p.plantH
   const W=p.bedW,D=p.bedD
-  b.box(0,.25,0,W,.5,D,'#948774','base')
-  b.box(0,.497,0,W+.106,.098,D+.094,'#b2a487','grain')
+  b.box(0,.25,0,W,.5,D,'#5d5e64','base')
+  b.box(0,.497,0,W+.106,.098,D+.094,'#78737a','grain')
   b.box(0,.579,0,W-.49,.157,D-.49,'#46362a','grain')
   b.contact(0,0,0,W*1.49,D*1.49,1.12,true)
   for(let i=0;i<48;i++){

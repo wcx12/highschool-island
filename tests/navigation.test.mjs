@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {free,route,canCross,moveBody} from '../src/navigation.js'
 import {places,ORIGIN} from '../src/places.js'
 import {dist} from '../src/math.js'
+import {gatePlanters} from '../src/terrace-plants.js'
 import {toCampus,toYard} from '../src/district.js'
 
 test('Every advertised stop has a usable position and a traversable route from every other stop',()=>{
@@ -30,6 +31,15 @@ test('A large move cannot cross a column or the tree bed',()=>{
   const q={x:57.54,z:-157}
   moveBody(q,0,-13)
   assert.ok(q.z>-161)
+})
+test('Both forecourt palms obstruct walking while the approach under the arch stays open',()=>{
+  for(const [x,z,size] of gatePlanters){
+    const edge=toCampus(x,z+.75*size),side=toCampus(x-Math.sign(x)*1.67,z)
+    assert.ok(!free(edge.x,edge.z))
+    assert.ok(free(side.x,side.z))
+    assert.ok(!canCross(toCampus(x+1.69,z),toCampus(x-1.69,z)))
+    assert.ok(canCross(toCampus(0,z+1.66),toCampus(0,z-6.24)))
+  }
 })
 test('Invalid destinations and non-numeric values never leak into movement',()=>{
   for(const b of [{x:NaN,z:0},{x:999,z:0},{x:6,z:-35}]){

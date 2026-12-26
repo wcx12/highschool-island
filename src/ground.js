@@ -1,5 +1,5 @@
 import {secondTree} from './second-tree.js'
-import {grove} from './terrace-plants.js'
+import {grove,gatePlanters} from './terrace-plants.js'
 import {GATE,HALL} from './plan.js'
 import {foot,angle} from './district.js'
 import {terrain} from './terrain.js'
@@ -21,8 +21,8 @@ export function ground(root){
 export function gatewayGarden(root){
   const b=root.fork('前庭植物',GATE)
   const r=rng(37193)
+  for(const [x,z,size] of gatePlanters)palm(b,x,0,z,size)
   for(let s of [-1,1]){
-    palm(b,s*9.46,0,2.69,s>0?1.176:1.146)
     b.box(s*21,1.25,-.06,17.89,2.5,.62,'#cab696','stone')
     b.box(s*21,2.55,-.06,18,.146,.812,'#aa987e','grain')
     for(let j=0;j<4;j++){
@@ -34,13 +34,14 @@ export function gatewayGarden(root){
       tree(b,x,.615,z,r(7,11.3)-(s===1&&j>=2?2.8:0),r(6.32,9.62),j%2?'banyan':'fresh',j+14+s,j<=1?2:1)
     }
   }
-  tree(b,-16.36,0,4.16,8.72,8.73,'early',2022,2)
-  tree(b,15.61,0,-2.14,13.48,7.16,'banyan',2123,2)
+  tree(b,-16.71,0,4.21,10.49,9.17,'spring',2022,2)
+  tree(b,15.19,0,-2.87,13.59,6.13,'deep',2123,2)
   tree(b,-12.5,0,-5,4.77,5.17,'banyan',311)
   tree(b,12.79,0,-6,6.14,5.03,'fresh',314)
   for(let i=0;i<8;i++)shrub(b,-14+r(-2,2),1.29,r(-.7,2.21),1.19,1.45,1.36,'#436733')
   for(let i=0;i<7;i++)shrub(b,15+r(-1,1.5),1.31,r(-1,1),1.11,1.28,1.64,'#3d6032')
-  tree(b,-4.33,.16,-43.41,11.72,9.31,'banyan',7119,2)
+  shrub(b,15.48,2.17,1.14,1.88,2.36,1.72,'#263622',101,51)
+  tree(b,-4.33,.16,-43.41,11.66,9.51,'banyan',7119,2)
   tree(b,-12.45,.4,-43.38,7.97,6.94,'fresh',3301,1)
   tree(b,-15.1,.36,-40.93,7.11,7.25,'banyan',1979,2)
   tree(b,-8.67,.05,-36.03,6.17,5.52,'banyan',2123,2)

@@ -27,6 +27,64 @@ void main(){
   float radius=coc(center);
   vec3 color=texture2D(sceneColor,tex).rgb;
   vec2 size=pixel/pixel.y*frameScale;
+  if(glare>2.5){
+    // Two exterior lenses. Defocus follows eye-space depth, and the shade
+    // uses incident colour and distance. No image-plane masks or photographs.
+    bool arrival=glare>3.5;
+    float nearObject=1.-smoothstep(350.,535.,center);
+    float blurScale=arrival?mix(.61,1.17,smoothstep(26.,46.,center)):.616;
+    float theta=noise(gl_FragCoord.yx)*6.2831853;
+    vec2 direction=vec2(cos(theta),sin(theta));
+    mat2 ring=mat2(-.73737,.67549,-.67549,-.73737);
+    vec3 average=vec3(0.);
+    vec3 bloom=vec3(0.);
+    vec2 footprint=size*blurScale/(arrival?561.:750.);
+    for(int i=0;i<12;i++){
+      direction=ring*direction;
+      float r=(float(i)+.61)/12.;
+      average+=texture2D(sceneColor,tex+direction*footprint*sqrt(r)*1.32).rgb;
+      vec3 h=texture2D(sceneColor,tex+direction*footprint*(2.+r*4.)).rgb;
+      bloom+=max(h-vec3(.37),vec3(0.));
+    }
+    color=mix(color,average/12.,arrival?.79:.631);
+    float value=dot(color,vec3(.2126,.7152,.0722));
+    float shady=1.-smoothstep(.043,.26,value);
+    if(arrival){
+      // Sun on the entrance stone, cooler ambient light on the inner terrace.
+      float pergola=smoothstep(25.,41.,center)*(1.-smoothstep(65.,109.,center));
+      float shelter=smoothstep(.055,.147,value)*(1.-smoothstep(.215,.49,value));
+      float brick=smoothstep(.072,.224,color.r-color.g);
+      color+=vec3(.004,.003,.003)*shady*(1.-brick);
+      color*=1.+.35*shelter*(1.-brick);
+      color=mix(color,color*vec3(.929,.955,.987),smoothstep(.48,.89,value)*nearObject);
+      vec3 diffuse=mix(color,vec3(value),.492);
+      color=mix(color,diffuse*vec3(.085,.111,.245),pergola*(1.-smoothstep(.23,.67,value))*(.63+.37*brick));
+      color*=1.-.47*smoothstep(120.,175.,center)*nearObject;
+      color*=mix(vec3(1.),vec3(.948,.943,.981),smoothstep(400.,524.,center));
+      float sunOnRose=smoothstep(.05,.142,color.r-color.g)*smoothstep(.16,.32,value)*(1.-smoothstep(.39,.54,value));
+      color=mix(color,color*vec3(.90,1.,1.15),sunOnRose*nearObject);
+      color+=bloom*.00135;
+    }else{
+      // Shade under the leaves reflects the blue sky. Warm the sunlit stone.
+      float court=smoothstep(32.,42.,center)*nearObject;
+      float stem=smoothstep(21.,27.,center)*(1.-smoothstep(31.,37.,center));
+      float green=smoothstep(-.003,.036,color.g-color.r);
+      vec3 shadowBounce=vec3(.001,.006,.042)*(.72+.28*green);
+      color+=shadowBounce*shady*stem;
+      color*=mix(vec3(1.),vec3(1.09,1.027,.98),court);
+      color+=bloom*(.142/12.)*nearObject;
+      float farField=smoothstep(45.,70.,center)*nearObject;
+      color+=vec3(.017,.021,.024)*farField*(1.-.8*green);
+      color*=1.-.76*green*shady*farField;
+      float brightStone=smoothstep(.4,.78,value)*stem;
+      color+=vec3(0.,.018,.043)*brightStone;
+    }
+    color+=vec3(.0042,.004,.0048)*(noise(gl_FragCoord.xy)-.5);
+    gl_FragColor=vec4(max(color,vec3(.0007)),1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    return;
+  }
   if(glare>1.5){
     vec2 q=(tex-.5)/size;
     // Light diffused through a hazy, partly clouded sky. The material uses
@@ -157,7 +215,7 @@ export function makePortraitLens(){
       uniforms.sceneDepth.value=target.depthTexture
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
-    uniforms.glare.value=plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
+    uniforms.glare.value=plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
     if(plate.depth)uniforms.focus.value.set(...plate.depth)
     else if(uniforms.glare.value)uniforms.focus.value.set(53,37)
     else uniforms.focus.value.set(10.2,72)
