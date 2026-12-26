@@ -13,6 +13,7 @@ import {cityMaterials,cityWest} from './city.js'
 import {fieldBank} from './bank.js'
 import {avenue} from './avenue.js'
 import {courtyard} from './jingyuan.js'
+import {shadeGarden} from './shade-garden.js'
 import {makeSchoolrooms} from './schoolrooms.js'
 import {makeLibrary} from './library.js'
 import {buildPavilion} from './pavilion.js'
@@ -38,6 +39,7 @@ export function buildWorld(renderer,tier='high'){
   gatewayGarden(arrival)
   avenue(root)
   buildSlope(arrival)
+  shadeGarden(arrival)
   buildPavilion(arrival)
   courtyard(root)
   const albumScale=makeSchoolrooms(arrival)

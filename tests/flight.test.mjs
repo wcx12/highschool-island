@@ -2,8 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {launch,positionAt,landed,folds} from '../src/glide.js'
 import {normalize} from '../src/state.js'
-import {classPorch,studyShots} from '../src/schoolrooms-plan.js'
-import {free,obstructed} from '../src/navigation.js'
+import {classPorch,studyShots,classroom,crossBeds,crossSeats} from '../src/schoolrooms-plan.js'
+import {free,obstructed,canCross,route} from '../src/navigation.js'
 import {toCampus} from '../src/district.js'
 
 for(const fold of folds){
@@ -44,8 +44,35 @@ test('Gallery views are clear of the pergola and the album stand',()=>{
     const {x,z}=toCampus(base[0]+camera.x,base[2]+camera.z)
     assert.ok(!obstructed(x,z,.1,camera.y))
   }
-  for(const [u,v] of [[12,-110],[16.57,-65],[20.76,-115],[16,-125]]){
+  for(const [u,v] of [[classroom.u-7,-110],[16.57,-65],[classroom.u+1.76,-115],[classroom.u-3,-125]]){
     const {x,z}=toCampus(u,v)
     assert.equal(free(x,z),false)
+  }
+})
+test('From the old porch stop to the new one, the central walk is clear',()=>{
+  const before=toCampus(6.92,-114.45)
+  assert.ok(canCross(before,classPorch))
+  for(const v of [-119.48,-115,-110.24]){
+    const left=toCampus(-1,v),end=route(left,classPorch)
+    assert.ok(end?.length)
+    let at=left
+    for(const pt of end){
+      assert.ok(canCross(at,pt))
+      at=pt
+    }
+  }
+})
+test('Saves at new garden furniture resume alongside it with the original facing',()=>{
+  for(const [u,v] of [...crossSeats,...crossBeds,[-12.5,-5],[12.79,-6]]){
+    const last={...toCampus(u,v),yaw:.731}
+    assert.equal(free(last.x,last.z),false)
+    const state=normalize({version:1,last,stamps:['gate','zhixing'],wishes:{hall:'book'}})
+    assert.ok(state.last)
+    assert.ok(free(state.last.x,state.last.z))
+    assert.equal(state.last.yaw,last.yaw)
+    assert.ok(Math.hypot(last.x-state.last.x,last.z-state.last.z)<5.1)
+    assert.deepEqual(normalize(state),state)
+    assert.deepEqual(state.stamps,['gate','zhixing'])
+    assert.deepEqual(state.wishes,{hall:'book'})
   }
 })

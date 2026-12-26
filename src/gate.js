@@ -18,12 +18,12 @@ function column(b,x,z){
   ring(.075,.29,.629,'#ac8673')
   ring(.365,.062,.636,'#926855')
   const key=b.palette.illustration('post-key',1024,200,(g,w,h)=>{
-    g.fillStyle='#d7b69e';g.fillRect(0,0,w,h)
+    g.fillStyle='#eee9da';g.fillRect(0,0,w,h)
     const k=w/8
     for(let n=0;n<8;n++){
       let x=k*n
       g.fillStyle='#9c7060';g.fillRect(x,0,k,8);g.fillRect(x,h-8,k,8)
-      g.strokeStyle='#a77a67';g.lineWidth=14;g.lineJoin='miter'
+      g.strokeStyle='#956f5a';g.lineWidth=11;g.lineJoin='miter'
       g.beginPath();g.moveTo(x,h-28);g.lineTo(x+22,h-28);g.lineTo(x+22,40);g.lineTo(x+96,40)
       g.lineTo(x+96,h-67);g.lineTo(x+61,h-67);g.lineTo(x+61,82);g.stroke()
       g.fillStyle='#efcfb0';g.fillRect(x+35,8,k-45,8)
@@ -104,7 +104,8 @@ export function buildGate(root){
     const s=back?-1:1
     const half=back?p.rearInset:p.nameHalf
     strip(back,-12,12,a,d,-.135,'#503730','plain',48)
-    strip(back,-12,12,a,a+.09,.004,reveal,'plain',48)
+    strip(back,-p.opening,p.opening,a,a+.09,.004,reveal,'plain',28)
+    for(const [l,r] of [[-12,-p.opening],[p.opening,12]])strip(back,l,r,a,a+.09,.004,limestone,'grain',6)
     tiles(back,-12,12,a+.09,b-.06,40,1,.015,limestone)
     strip(back,-12,12,b-.058,b+.076,-.045,shade(reveal,.61),'plain',48)
     tiles(back,-12,12,b+.076,c-.044,40,1,.08,'#dbccb2')
@@ -141,7 +142,7 @@ export function buildGate(root){
     for(let i=0;i<40;i++){
       const x1=lerp(l,r,i/40),x2=lerp(l,r,(i+1)/40)
       const u=y===a?x2:x1,v=y===a?x1:x2
-      g.quad([u,y,depth(u)],[v,y,depth(v)],[flare(v,true),y,depth(v,true)],[flare(u,true),y,depth(u,true)],y===a?'#735a51':'#bea492','grain',rectUV(x2-x1,p.depth))
+      g.quad([u,y,depth(u)],[v,y,depth(v)],[flare(v,true),y,depth(v,true)],[flare(u,true),y,depth(u,true)],y===a?'#4a4142':'#bea492','grain',rectUV(x2-x1,p.depth))
     }
   }
   for(const side of [-1,1]){
@@ -149,7 +150,16 @@ export function buildGate(root){
     // The top band terminates in a thin return on each side.
     g.beam([x,d+(e-d)*.5,depth(x)-.11],[flare(x,true),d+(e-d)*.5,depth(x,true)+.11],.063,e-d,'#ac9385','grain')
   }
-  g.box(0,a-.046,-2.11,13.72,.09,1.75,'#4b3736','base')
+  g.box(0,a-.046,-2.11,15.42,.09,1.75,'#443636','base')
+  for(let k=0;k<3;k++){
+    const w=7.58-.074*k
+    for(let i=-12;i<12;i++){
+      const x=i*w/12,u=(i+1)*w/12,z=-.36-.51*k
+      g.beam([x,a-.059,depth(x)+z],[u,a-.059,depth(u)+z],.114,.118,k?'#635652':'#735e5a','base')
+    }
+  }
+  g.contact(0,.004,-1.47,24.76,10.2,.8,true)
+  g.contact(-10.86,.004,2.21,8.92,6.31,1,true)
   for(let i=-3;i<=3;i++)g.post(i*1.95,-2.5,a-.115,.026,.086,'#9d9072','lantern',12)
   for(const x of [-p.post,p.post])for(const back of [false,true]){
     const actualX=back?Math.sign(x)*p.rearPost:x

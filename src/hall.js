@@ -231,9 +231,21 @@ function tower(b) {
   }
   display('广场面',w,[w/2,0,0],0)
   display('跑道面',d,[0,0,-d/2],-PI/2)
-  for(const [a,pos] of [[PI,[w/2,0,-d]],[PI/2,[w,0,-d/2]]]){
-    const q=t.fork('背面钟盘',pos,a)
-    q.panel(0,high-p.clockDrop,.1,3.3,3.3,'#ffefc9',dial)
+  // Continue the visible fascia and vertical relief around the tower.
+  // The small clock through the entry arch is the same model as the one by the track.
+  for(const [a,pos,width,key] of [[PI,[w/2,0,-d],w,'背面钟盘'],[PI/2,[w,0,-d/2],d,'侧面钟盘']]){
+    const q=t.fork(key,pos,a)
+    const h=high-p.clockDrop
+    q.box(0,h,-.022,3.88,3.91,.231,'#362f35','metal')
+    q.panel(0,h,.107,3.22,3.22,'#fffbf1',dial)
+    q.panel(0,h0+2.598,.063,width-2.12,4.19,'#8fa1ac','window')
+    for(let s=-1;s<=1;s++)q.box(s*(width-2.12)/3,h0+2.574,.123,.149,4.486,.17,'#342e38','metal')
+    for(const s of [-1,1]){
+      const x=s*(width/2-.63)
+      q.box(x,(h1+h0)/2,.053,.903,h1-h0,.269,'#453c43','base')
+      q.box(x,(h1+first)/2,.18,.265,h1-first,.224,'#3c3235','base')
+      q.box(x-s*.383,(h0+first)/2,.055,.226,h0-first,.156,'#9a8666','base')
+    }
   }
   return night=>{b.palette.get(dial).map=night?nightMap:dayMap}
 }

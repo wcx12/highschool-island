@@ -1,5 +1,6 @@
 import {entranceStop} from './district.js'
 import {PI,lerp,dist} from './math.js'
+import {classroom} from './schoolrooms-plan.js'
 import {TRACK,lanePoint} from './oval.js'
 
 // Routes and pauses are invented for the game. No student positions or routines are collected.
@@ -27,7 +28,7 @@ walk('words','值日同学',3,yard([[3.61,-26.4],[10,-26.39],[13.43,-25.22]]),1.
 walk('slope','捡叶子的同学',2,yard([[-16.54,-72.5],[-16.82,-62.8],[-17.15,-43.45]]),1.32,1.024,1.47)
 walk('climb','抱着书的同学',1,yard([[-13.89,-45.54],[-13.28,-74.9],[-13.65,-101.5]]),1.47,.947,1.95)
 walk('album','美术小组',3,yard([[5.11,-79.33],[6.18,-78.87],[9.41,-75.65],[10.13,-64.3]]),1.33,.933,7.61)
-walk('fly','折飞机的同学',2,yard([[9.16,-115.87],[9.52,-117.2],[10.24,-121.73]]),1.52,.976,6.45)
+walk('fly','折飞机的同学',2,yard([[classroom.u-9.84,-115.87],[classroom.u-9.48,-117.2],[classroom.u-8.76,-121.73]]),1.52,.976,6.45)
 walk('read','借书的同学',1,yard([[-69.24,-147.12],[-68.97,-149.68],[-68.2,-155.2]]),1.28,.977,5.94)
 walk('lunch','去吃饭的同学',2,yard([[-46.97,-116.26],[-47.38,-107.1],[-41.61,-104.9]]),1.2,1.06,2.24)
 walk('sketch','写生小组',3,world([[44.67,-145.43],[42.23,-144.7],[38.31,-144.99]]),1.3,.974,4.15)

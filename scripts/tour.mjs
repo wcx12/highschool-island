@@ -2,6 +2,7 @@
 import {launch} from './browser.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import {classPorch} from '../src/schoolrooms-plan.js'
 import {places,ORIGIN} from '../src/places.js'
 import {entranceStop} from '../src/district.js'
 import {free} from '../src/navigation.js'
@@ -11,7 +12,7 @@ const out=new URL('../output/playwright/'+(process.env.RUN||'tmp')+'/',import.me
 await mkdir(out,{recursive:true})
 const browser=await launch()
 const additions=[
- ['porch',entranceStop(6.92,-114.45,-Math.PI/2)],['schoolturn',entranceStop(-.5,-102,-1.02)],['oldphoto',entranceStop(8.29,-60.3,-1.36)],
+ ['porch',classPorch],['schoolturn',entranceStop(-1.11,-102,-1.02)],['recess',entranceStop(-1,-114.78,-1.56)],['afterclass',entranceStop(23,-114.45,1.55)],['oldphoto',entranceStop(8.29,-60.3,-1.36)],
  ['origin',ORIGIN],['in',entranceStop(0,-10,Math.PI)],['turn',entranceStop(-17,-29,.051)],
  ['rise',entranceStop(-17,-49,-.121)],['slip',entranceStop(-15,-87,Math.PI)],
  ['bend',entranceStop(-23,-107,.26)],['upper',entranceStop(-28,-137,-.16)],

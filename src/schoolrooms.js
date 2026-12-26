@@ -67,7 +67,7 @@ function frontBeam(b,d){
   }
 }
 function teachingBlock(b){
-  const d=classroom.dim,w=28.99,k=d.sign+d.h+d.upper,span=4.02,roof=k+span*3
+  const d=classroom.dim,w=28.99,k=d.sign+d.h+d.upper,span=4.02,roof=k+span
   b.box(0,roof/2,-7.021,w,roof,9.89,'#ad9178','stone')
   b.box(0,.621,-6.97,w+.19,1.242,10.33,bronze,'base')
   const rhythm=d.col*2-.679
@@ -88,8 +88,8 @@ function teachingBlock(b){
       b.box(c,y+3.544,-1.71,w,.91,.796,beige,'stone')
       b.box(c,y+3.044,-1.62,w,.086,.914,inset,'grain')
     }
-    for(let i=0;i<3;i++){
-      const y=k+i*span
+    {
+      const y=k
       window(b,c,y+2.21,-1.911,w,2.26,'#476981')
       b.box(c,y+.729,-1.313,w,1.443,1.368,light,'stone')
       b.box(c,y+1.514,-1.271,w,.458,1.221,beige,'stone')
@@ -109,7 +109,7 @@ function teachingBlock(b){
   b.box(0,roof+.462,-5.901,w+1.68,.254,13.48,coal,'grain')
   for(const dir of [-1,1]){
     b.box(13.598*dir,roof*.5,-6.473,1.81,roof,11.331,beige,'stone')
-    for(let j=0;j<4;j++){
+    for(let j=0;j<2;j++){
       const y=3.99+j*4.211
       b.box(13.261*dir,y,-6.144,2.601,.308,11.802,light,'grain')
     }
@@ -224,7 +224,7 @@ function albumTrees(b){
     const dy=grade(album.v+x)-album.h
     tree(b,x,dy,z,r(4.61,5.217)-dy,r(2.31,3.79),'banyan',795+i,1)
   }
-  tree(b,-14.78,grade(album.v-14.78)-album.h,8.47,11.76,6.02,'banyan',1497,1)
+  tree(b,-14.78,grade(album.v-14.78)-album.h,8.47,10.39,6.02,'banyan',1497,1)
   tree(b,-17.78,grade(album.v-17.78)-album.h,7.21,9.36,4.33,'banyan',1578,1)
   for(const [x,z,top] of [[-2.54,10.89,5.816],[.624,8.516,5.592],[2.476,7.283,5.059],[4.271,7.38,5.237],[9.36,9.863,4.351],[12.66,10.77,3.881]]){
     const bottom=grade(album.v+x)-album.h

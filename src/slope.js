@@ -119,7 +119,7 @@ function escarpment(b){
         b.box(x,head,z,s<0?5.08:7.55,.168,d/n-.015,'#b4a389','grain')
         b.floor(x,head+.09,z,s<0?4.86:7.24,d/n-.2,'#546337','grain')
         const crownX=x+r(-.31,.57)*s
-        if(i%2===0)tree(b,crownX,head,z,r(7.83,12.29),r(7.6,11.55),i%3?'banyan':'fresh',Math.round(900-z*5+s),0)
+        if(i%2===0)tree(b,crownX,head,z,r(5.14,7.69)+(s>0?1:0),r(6.67,9.03),i%3?'banyan':'fresh',Math.round(900-z*5+s),0)
         for(let j=0;j<3;j++)shrub(b,x-s*r(.8,2.45),head+.37,z+(j-1)*1.14,r(.81,1.4),r(.6,1.14),1.1,r()>.45?'#3e6535':'#778533',Math.round(z*100+j),12)
       }
     }
@@ -130,7 +130,7 @@ function escarpment(b){
     b.box(-24.36,.669,z,4.66,1.34,3.79,'#887a66','base')
     b.box(-24.36,1.378,z,4.85,.141,3.76,'#cbba9b','grain')
     for(let j=0;j<2;j++)shrub(b,-24.26+r(-.71,.87),1.97,z+j*1.53,1.85,1.3,1.59,'#476932',i*53+j,15)
-    if(i%2<1)tree(b,-24.41,1.41,z,12.7,10.44,'banyan',672+i)
+    if(i%2<1)tree(b,-24.41,1.41,z,7.19,8.97,'banyan',672+i)
   }
 }
 
@@ -143,8 +143,9 @@ export function buildSlope(arrival){
   const random=rng(18026)
   for(const [i,[x,z]] of slopeStems.entries()){
     const h=grade(z)+.5
-    const tint=.23+.29*clamp((-z-53)/36)
-    planeTree(b,x+random(-.211,.26),h,z,random(11.53,15.35),random(5.1,7.21),2608+i,random(.52,1.45)*tint)
+    const rise=clamp((-z-48)/47)
+    const tint=.044+.48*rise
+    planeTree(b,x+random(-.211,.26),h,z,random(6.16,7.81)+3.02*rise,random(3.76,5.51),2608+i,random(.52,1.45)*tint)
     if(i%3===1)lamp(b,x+(x< -16?.92:-.93),h,z+1.23,x<-16?1:-1)
   }
   for(const [x,z,s] of slopeSeats)bench(b,x,grade(z),z,s*PI/2)

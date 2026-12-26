@@ -13,7 +13,7 @@ void main(){
 const skyFrag=`
 varying vec3 ray;
 uniform vec3 zenith, horizon, sun, glow;
-uniform float cloudiness, time, stars, embers;
+uniform float cloudiness, time, stars, embers, fair;
 float hash21(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);
   p3+=dot(p3,p3.yzx+33.33);
@@ -47,6 +47,16 @@ void main(){
     uv+=time*vec2(.006,.002);
     float f=vapour(uv);
     float clouds=smoothstep(.71-cloudiness*.3,.88-cloudiness*.28,f)*smoothstep(.015,.19,y);
+    if(fair>.5){
+      // Two banks of fair-weather cloud in the sky dome. Use angular distance
+      // and altitude so both clouds stay in the world when the lens widens.
+      vec2 a=vec2(dot(d.xz,normalize(vec2(.7869,.3886))),d.y-.4793);
+      vec2 b=vec2(dot(d.xz,normalize(vec2(.0384,.8816))),d.y-.4705);
+      float bank=length((a+vec2(0.,.101*sin(20.*a.x)*.21))*vec2(5.84,25.));
+      float ramp=length((b+vec2(0.,-.22*b.x))*vec2(5.84,15.3));
+      float edge=min(bank,ramp)+(.57-vapour(uv*2.9))*1.37;
+      clouds=(1.-smoothstep(.53,.98,edge))*(.42+.46*f)*smoothstep(.2,.4,y);
+    }
     vec3 skyCloud=mix(horizon*.84,vec3(.99,.991,1.),day*.78)+.18*glow*pow(rd,4.);
     skyCloud*=1.-.16*smoothstep(.7,.93,f);
     c=mix(c,skyCloud,min(1.,clouds*(.64+.22*day)));
@@ -68,8 +78,8 @@ export const SKIES={
   reverse:{label:'北区路 · 回望',zenith:'#76afda',horizon:'#eee9e4',sky:'#e2eeff',ground:'#e5d1b9',ambient:1.83,beam:'#ffedce',brightness:2.92,glow:'#ffe6bc',sun:[-.29,.91,-.76],mist:'#c9dfed',density:.00394,cloud:.061,stars:0},
   autumn:{label:'长廊 · 秋',zenith:'#e4ebff',horizon:'#fffefd',sky:'#f7fbff',ground:'#e1ded5',ambient:3.06,beam:'#fff9e9',brightness:2.26,glow:'#fff8ea',sun:[.63,1.29,.42],mist:'#e0e4fa',density:.00966,cloud:.28,stars:0},
   sun:{label:'蓝天下课',zenith:'#498fef',horizon:'#d3edff',sky:'#d9e8ff',ground:'#edd4b9',ambient:1.65,beam:'#fff0d5',brightness:2.12,glow:'#ffe4ba',sun:[.6,.89,.82],mist:'#cddeed',density:.00317,cloud:.19,stars:0},
-  gate:{label:'校门 · 日光',zenith:'#538fef',horizon:'#a1ceff',sky:'#c5dbff',ground:'#e0d8d5',ambient:1.57,beam:'#fff7e8',brightness:3.12,glow:'#ffebcd',sun:[-.69,.82,.97],mist:'#a8bfd6',density:.00134,cloud:.08,stars:0},
-  bodhi:{label:'树下 · 晴',zenith:'#abd7ff',horizon:'#fffdfb',sky:'#e3eaff',ground:'#ffe4db',ambient:1.93,beam:'#fff0d1',brightness:3.13,glow:'#ffedd4',sun:[.88,.78,.81],mist:'#e0e9f7',density:.0037,cloud:.42,stars:0},
+  gate:{label:'校门 · 日光',zenith:'#61a2fe',horizon:'#abd8ff',sky:'#c5dbff',ground:'#e0d8d5',ambient:1.13,beam:'#fff7e8',brightness:3.79,glow:'#ffebcd',sun:[-.81,.69,1.03],mist:'#9ab4d3',density:.00109,cloud:.08,stars:0},
+  bodhi:{label:'树下 · 晴',zenith:'#abd7ff',horizon:'#fffdfb',sky:'#dbe7ff',ground:'#ffeadb',ambient:2.06,beam:'#fff2d1',brightness:4.03,glow:'#ffedd4',sun:[1.23,.85,.68],mist:'#e0e9f7',density:.0037,cloud:.42,stars:0},
   gold:{label:'晚自习前',zenith:'#6b93ca',horizon:'#ffdbb4',sky:'#ccd9fc',ground:'#f5bd9c',ambient:1.55,beam:'#ffd09c',brightness:2.68,glow:'#ffd69e',sun:[-.85,.46,.74],mist:'#ffdecc',density:.00335,cloud:.39,stars:0},
   blue:{label:'钟楼亮了',zenith:'#172447',horizon:'#b18b9e',sky:'#9aaff2',ground:'#a48c92',ambient:1.03,beam:'#f3b494',brightness:.19,glow:'#dba8a1',sun:[-.8,.065,-.5],mist:'#495e89',density:.0041,cloud:.2,stars:.8},
   shower:{label:'黄花园小雨',zenith:'#5f7783',horizon:'#a5bac1',sky:'#d5e3ef',ground:'#c0c9d4',ambient:2.34,beam:'#f8f6f4',brightness:.24,glow:'#d2dce8',sun:[.49,.81,.24],mist:'#a5bac1',density:.0083,cloud:.97,stars:0},
@@ -79,7 +89,7 @@ export function makeLight(scene,renderer,palette,tier='high'){
   const uniforms={}
   for(const name of ['zenith','horizon','glow'])uniforms[name]={value:new T.Color()}
   uniforms.sun={value:new T.Vector3()}
-  for(const name of ['cloudiness','time','stars','embers'])uniforms[name]={value:0}
+  for(const name of ['cloudiness','time','stars','embers','fair'])uniforms[name]={value:0}
   const sky=new T.Mesh(new T.SphereGeometry(1,36,18),new T.ShaderMaterial({
     uniforms,vertexShader:skyVert,fragmentShader:skyFrag,side:T.BackSide,depthTest:false,depthWrite:false
   }))
@@ -118,6 +128,7 @@ export function makeLight(scene,renderer,palette,tier='high'){
     dir.fromArray(s.sun).normalize().applyAxisAngle(new T.Vector3(0,1,0),turn)
     uniforms.sun.value.copy(dir)
     uniforms.cloudiness.value=s.cloud
+    uniforms.fair.value=name==='gate'?1:0
     uniforms.stars.value=s.stars
     uniforms.embers.value=name==='noir'?1:.27
     hemi.color.set(s.sky)

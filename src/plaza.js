@@ -113,5 +113,5 @@ export function mottoWall(root){
     const xx=s<0?-10.73:8.42
     for(let i=0;i<6;i++)shrub(b,xx+rand(-1.2,1.2),rand(2.14,3.12),rand(-1.4,.41),1.62,rand(1.13,1.95),1.51,'#46733a')
   }
-  tree(b,13.04,0,-3.66,12.06,9.68,'banyan',1344,2)
+  tree(b,13.04,0,-3.66,9.51,8.79,'banyan',1344,2)
 }

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import field from './field.json' with {type:'json'}
+import {high} from './district.js'
 import {rng,PI,TAU} from './math.js'
 import {rectUV,shade,blend} from './mesh.js'
 
@@ -73,9 +75,14 @@ export function highRise(b,x,z,w,d,h,ink,style='row',base=-4,layers=Math.round(h
   if(seed%2)b.box(x,base+h+.15,z,w+.05,.36,d+.08,'#697277')
 }
 
-function roundedTower(root,x,z,h,n,angle,k,lamps){
-  const b=root.fork('运动场背后的高层 '+k,[x,6.1,z],angle)
-  const windows=lamps.fork('山城零星灯光',[x,6.1,z],angle),scatter=rng(k*3131)
+function roundedTower(root,x,z,h,n,angle,k,lamps,scale=1){
+  // The sports camera constrains the angular size of the skyline and not its
+  // depth. Preserve its silhouette as we resolve the parallax from the gate.
+  const base=[field.x+scale*(x-field.x),high+field.y*(1-scale),field.z+scale*(z-field.z)]
+  const b=root.fork('运动场背后的高层 '+k,base,angle)
+  const windows=lamps.fork('山城零星灯光',base,angle),scatter=rng(k*3131)
+  b.group.scale.setScalar(scale)
+  windows.group.scale.setScalar(scale)
   const salmon='#e38f7c',cream='#f7d5b7',dark='#534a4c',shale='#526d72'
   const sill=7.73,top=h-3,dy=(top-sill)/n
   b.box(0,3.8,0,23.6,7.61,21.7,'#d59274','base')
@@ -147,8 +154,8 @@ export function cityWest(root){
   // Exterior silhouette after the school sports photograph. Distant volume spacing is invented.
   const lamps=root.fork('山城夜灯')
   lamps.group.visible=false
-  roundedTower(root,-120.3,-220.22,105.8,31,1.12,1,lamps)
-  roundedTower(root,-148.2,-202.7,83.7,25,1.26,2,lamps)
+  roundedTower(root,-120.3,-220.22,105.8,31,1.12,1,lamps,1.14)
+  roundedTower(root,-148.2,-202.7,83.7,25,1.26,2,lamps,1.34)
   roundedTower(root,-130.762,-240.337,110.36,33,1.117,3,lamps)
   const b=root.fork('层层楼影')
   for(const [i,v] of [

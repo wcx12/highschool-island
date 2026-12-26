@@ -1,4 +1,4 @@
-import {trunkCircles} from './terrace-plants.js'
+import {trunkCircles,smallBedWall} from './terrace-plants.js'
 import {clamp,dist} from './math.js'
 import {goalPosts} from './oval.js'
 import {toYard} from './district.js'
@@ -23,7 +23,7 @@ const arrivalLawns=[
 export const barriers=[
   ...promenadeWalls,...courtWalls,
   [54.72,60.42,-168.2,-160.64],[53.8,61.33,-167.03,-161.5],
-  [33.32,39.25,-187.78,-184.29],[49.4,68.6,-190,-187.84],
+  smallBedWall,[49.4,68.6,-190,-187.84],
   [21.36,95,-211,-189.39],[37,48,-190,-189.3],
   [-90.15,-25.92,-158.91,-155.36],[-48.25,-37.83,-161.76,-158.94],
   [2.73,4.82,-185.28,-183.5],[7.98,14.54,-192.32,-188.54],
@@ -37,7 +37,7 @@ const arrivalWalls=[
   [15.3,28,-33,-.76],[-28,-14.38,-23.82,-.76]
 ]
 export const rounds=[...trunkCircles,...courtStems,[50,-188.1,1],[68,-188.1,1],...goalPosts]
-const arrivalPosts=[...slopeStems,...studyStems,...[-1,1].flatMap(s=>[[s*5.47,-.43,.659],[s*6.065,-2.623,.668],[s*9.46,2.69,.94],[s*11.88,-6,.34]])]
+const arrivalPosts=[...slopeStems,...studyStems,...[-1,1].flatMap(s=>[[s*5.47,-.43,.659],[s*6.065,-2.623,.668],[s*9.46,2.69,.94],[s<0?-12.5:12.79,s<0?-5:-6,.34]])]
 export const playerRadius=.34
 function contains(x,z,rects,r=0,ht=-1){
   for(const a of rects){

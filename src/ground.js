@@ -1,4 +1,5 @@
-import {smallShrubs,grove} from './terrace-plants.js'
+import {secondTree} from './second-tree.js'
+import {grove} from './terrace-plants.js'
 import {GATE,HALL} from './plan.js'
 import {foot,angle} from './district.js'
 import {terrain} from './terrain.js'
@@ -21,7 +22,7 @@ export function gatewayGarden(root){
   const b=root.fork('前庭植物',GATE)
   const r=rng(37193)
   for(let s of [-1,1]){
-    palm(b,s*9.46,0,2.69,s>0?1.255:1.19)
+    palm(b,s*9.46,0,2.69,s>0?1.176:1.146)
     b.box(s*21,1.25,-.06,17.89,2.5,.62,'#cab696','stone')
     b.box(s*21,2.55,-.06,18,.146,.812,'#aa987e','grain')
     for(let j=0;j<4;j++){
@@ -30,19 +31,20 @@ export function gatewayGarden(root){
       b.box(x,.606,z,8.9,.086,9.97,'#d2be9e','grain')
       b.floor(x,.66,z,8.43,9.58,'#576031','grain')
       for(let k=0;k<6;k++)shrub(b,x+r(-3,3),1.26,z+r(-3.42,3.44),r(.61,1.65),r(.58,.97),r(.86,1.56),'#4b6a33')
-      tree(b,x,.615,z,r(8,14),r(7,13),j%2?'banyan':'fresh',j+14+s,j<=1?2:1)
+      tree(b,x,.615,z,r(7,11.3)-(s===1&&j>=2?2.8:0),r(6.32,9.62),j%2?'banyan':'fresh',j+14+s,j<=1?2:1)
     }
   }
-  tree(b,-16.73,0,4.16,9.38,8.64,'fresh',2022,2)
-  tree(b,17.11,0,-1.42,13.74,10.86,'banyan',2123,2)
-  tree(b,-12.5,0,-5,7,6.2,'banyan',311)
-  tree(b,11.88,0,-6,8.21,6.88,'fresh',314)
-  for(let i=0;i<8;i++)shrub(b,-14+r(-2,2),1.57,r(-.7,3.55),1.78,1.79,1.77,'#436733')
-  for(let i=0;i<7;i++)shrub(b,15+r(-1,1.5),1.65,r(-1,1),1.49,1.74,1.83,'#3d6032')
-  tree(b,-4.96,.16,-43.41,12.44,9.23,'banyan',7119,2)
-  tree(b,-12.45,.4,-43.38,9.15,7.1,'fresh',3301,1)
-  tree(b,-15.1,.36,-40.93,8.55,8.15,'banyan',1979,2)
-  tree(b,-8.67,.05,-36.03,7.83,6.16,'banyan',2123,2)
+  tree(b,-16.36,0,4.16,8.72,8.73,'early',2022,2)
+  tree(b,15.61,0,-2.14,13.48,7.16,'banyan',2123,2)
+  tree(b,-12.5,0,-5,4.77,5.17,'banyan',311)
+  tree(b,12.79,0,-6,6.14,5.03,'fresh',314)
+  for(let i=0;i<8;i++)shrub(b,-14+r(-2,2),1.29,r(-.7,2.21),1.19,1.45,1.36,'#436733')
+  for(let i=0;i<7;i++)shrub(b,15+r(-1,1.5),1.31,r(-1,1),1.11,1.28,1.64,'#3d6032')
+  tree(b,-4.33,.16,-43.41,11.72,9.31,'banyan',7119,2)
+  tree(b,-12.45,.4,-43.38,7.97,6.94,'fresh',3301,1)
+  tree(b,-15.1,.36,-40.93,7.11,7.25,'banyan',1979,2)
+  tree(b,-8.67,.05,-36.03,6.17,5.52,'banyan',2123,2)
+  for(let j=0;j<4;j++)shrub(b,-17.21+r(-1.5,1.04),1.92,r(1.43,4.92),1.99,1.97,1.83,'#385632')
   for(let j=0;j<14;j++){
     const x=r(-13.8,-3.81)
     shrub(b,x,1.32,r(-40,-33),r(.83,1.25),r(.85,1.7),r(1.4,1.83),'#4b6c39')
@@ -50,13 +52,7 @@ export function gatewayGarden(root){
 }
 export function terraceGarden(root){
   const b=root.fork('钟楼前庭',HALL)
-  const x=-22.69,z=3.93
-  b.box(x,.212,z,5.7,.43,3.4,'#9e947c','base')
-  b.box(x,.449,z,5.8,.085,3.48,'#b5ac97','grain')
-  for(let i=0;i<9;i++){
-    shrub(b,x+smallShrubs[i][0],.798,z+smallShrubs[i][1],.63,.413,.634,i%2?'#627436':'#432923')
-  }
-  tree(b,x,.51,z,12.11,7.62,'banyan',1222,2)
+  secondTree(b)
   for(let j=0;j<2;j++)palm(b,j===0?-9.08:9.04,0,1.83,.78)
   for(const [x,z,height,width,species,seed] of grove)tree(b,x,0,z,height,width,species,seed,1)
   // The path to the folded courtyard continues between the existing right grove and the square frames.

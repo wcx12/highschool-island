@@ -4,6 +4,8 @@
 
 一款以重庆市巴蜀中学校黄花园校区为原型的三维散步游戏。可以在校门回头看一眼，捡一片梧桐叶，去操场跑一圈，再到菩提树下等钟响。
 
+先在[校门](https://wcx12.github.io/highschool-island/#photo-gate)看一眼门洞里的小钟楼，再沿着坡道去[菩提树下](https://wcx12.github.io/highschool-island/#photo-bodhi)，从[另一侧](https://wcx12.github.io/highschool-island/#photo-other)回望。三个角度共用一座钟楼。至善楼旁细干树和长方形树池的位置参考[学校刊发的斜侧照片](https://bashu.com.cn/BsNew/9004)与[校方供图的校庆报道](https://cq.cnr.cn/cqjy/2021jyyw/20230912/t20230912_526417442.shtml)。知行楼前的树下长凳为游戏创作。
+
 ## 操作
 
 - 手机按住左下角摇杆行走，推到底跑步。拖动屏幕环顾，双指缩放。地图可以沿路走或直接到达。
@@ -59,6 +61,6 @@ npm run build
 npm start
 ```
 
-打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/rain.mjs` 可测试开伞、天气、画质和手记之间的切换。运行 `node scripts/sailing.mjs` 可测纸船、纸星与阅读版。运行 `node scripts/transfer.mjs` 可使用虚构示例卡，从本地构建跳到大学岛公开手记，测试下载、取消、收信、重载和去重。该项需要网络，使用独立浏览器环境。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
+打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角，用 `node scripts/sightline.mjs` 测试从校门直达链接打开、切换和离开取景。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/rain.mjs` 可测试开伞、天气、画质和手记之间的切换。运行 `node scripts/sailing.mjs` 可测纸船、纸星与阅读版。运行 `node scripts/transfer.mjs` 可使用虚构示例卡，从本地构建跳到大学岛公开手记，测试下载、取消、收信、重载和去重。该项需要网络，使用独立浏览器环境。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。

@@ -3,7 +3,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {mirrorEye} from '../src/after-rain.js'
 import {createStudentFactory} from '../src/student.js'
-import {trunkCircles} from '../src/terrace-plants.js'
+import {newTrunks,secondBed,trunkCircles} from '../src/terrace-plants.js'
 import {free,canCross,moveBody} from '../src/navigation.js'
 import {normalize} from '../src/state.js'
 
@@ -56,4 +56,16 @@ test('Each terrace tree blocks a crossing and a legacy stop is moved to the dry 
     assert.deepEqual(next.stamps,['gate','jingyuan'])
   }
   assert.equal(normalize({sky:'shower'}).sky,'shower')
+})
+test('The second planter is shared by both views, collision checks and save recovery',()=>{
+  const pos={x:59+secondBed.x,z:-190+secondBed.z}
+  assert.ok(free(36.31,-186.07))
+  for(const [x,z] of [[pos.x,pos.z],[pos.x-2.5,pos.z+1.2],...newTrunks.slice(0,2)]){
+    assert.equal(free(x,z),false)
+    const data=normalize({version:1,last:{x,z,yaw:.22},sky:'gold',stamps:['bodhi','clock']})
+    assert.ok(data.last&&free(data.last.x,data.last.z))
+    assert.equal(data.last.yaw,.22)
+    assert.deepEqual(data.stamps,['bodhi','clock'])
+    assert.ok(Math.hypot(data.last.x-x,data.last.z-z)<2.43)
+  }
 })

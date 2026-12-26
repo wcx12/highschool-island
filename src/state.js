@@ -1,6 +1,7 @@
 import {placeById} from './places.js'
-import {trunkCircles} from './terrace-plants.js'
-import {free} from './navigation.js'
+import {newTrunks,smallBedWall} from './terrace-plants.js'
+import {toYard} from './district.js'
+import {free,nearby} from './navigation.js'
 import {cleanFragments} from './memory.js'
 export const SAVE_KEY='island.huanghuayuan.progress.v1'
 export const SKIES_ALLOWED=['sun','gold','blue','rain','shower']
@@ -18,10 +19,20 @@ export function normalize(data) {
   if(SKIES_ALLOWED.includes(data.sky))valid.sky=data.sky
   const pos=data.last
   if(pos&&free(pos.x,pos.z)&&Number.isFinite(pos.yaw))valid.last={x:pos.x,z:pos.z,yaw:pos.yaw}
-  // A few old saves may have stopped inside the five newly solid tree trunks.
-  // Preserve the viewpoint and move just outside that trunk instead of restarting.
+  // Preserve an old viewpoint that now falls within added planting.
   if(!valid.last&&pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.z)&&Number.isFinite(pos.yaw)){
-    for(const [x,z,r] of trunkCircles.slice(-5)){
+    const {u,v}=toYard(pos.x,pos.z)
+    // The new porch garden and a pair of entrance trees can cover an old
+    // stopping point. Find the closest edge on the same level, retaining yaw.
+    const nearGarden=u>=-1.5&&u<=24.1&&v>=-131&&v<=-95.8
+    const nearGate=(Math.hypot(u+12.5,v+5)<=.69||Math.hypot(u-12.79,v+6)<=.69)
+    const [l,r,lo,hi]=smallBedWall
+    const nearTreeBed=pos.x>=l-.34&&pos.x<=r+.34&&pos.z>=lo-.34&&pos.z<=hi+.34
+    if(nearGarden||nearGate||nearTreeBed){
+      const next=nearby(pos,nearGate?1.2:5.1)
+      if(next)valid.last={...next,yaw:pos.yaw}
+    }
+    for(const [x,z,r] of newTrunks){
       if(Math.hypot(pos.x-x,pos.z-z)>r+.34)continue
       const a=Math.atan2(pos.z-z,pos.x-x)
       const px=x+Math.cos(a)*(r+.39),pz=z+Math.sin(a)*(r+.39)
