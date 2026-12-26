@@ -2,6 +2,11 @@
 import {landscapeKeys} from './art-colors.js'
 export const fragments={
   jingyuan:landscapeKeys,
+  library:[
+    ['flood','水位线','借了《水位线》。第一页写着，水涨的时候，山也跟着变矮了一点。'],
+    ['nest','巢','借了《巢》。夹在书里的草穗，长得像从书脊里钻出来的。'],
+    ['atlas','沿街画册','借了《沿街画册》。从坡顶往下画，画到江边刚好剩半格。']
+  ],
   motto:[
     ['公','公','讨论到一半，等最后排的同学把话讲完。'],
     ['正','正','把一道自己也没想明白的题圈起来，明天再问一次。'],

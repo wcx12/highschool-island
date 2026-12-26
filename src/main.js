@@ -9,6 +9,9 @@ import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
 import {makeGraduation} from './graduation.js'
+import {bookChoice} from './loan.js'
+import {makeReader} from './reader.js'
+import {makeReadingHall} from './reading-hall.js'
 import {makeRoom} from './room.js'
 import {makeBreak,benchExit} from './quiet.js'
 import {paperMap} from './paper-map.js'
@@ -22,7 +25,7 @@ import {formatSeconds,lapNotes} from './lap.js'
 const $=id=>document.getElementById(id)
 const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
 const storage=createSave(),state=storage.state
-let renderer,camera,world,walk,lens,quiet,display,budget
+let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader
 let lost=false,wasBusy=false
 let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
@@ -42,6 +45,7 @@ function close(){
 }
 function panel(chapter,title,kind){
   walk?.release()
+  reader?.release()
   paper.replaceChildren()
   $('chapter').textContent=chapter
   $('heading').textContent=title
@@ -74,6 +78,7 @@ function updateUI(){
 }
 function setMode(value){
   if(mode==='rest')quiet?.hide()
+  if(mode==='library')reader?.release()
   body.dataset.mode=mode=value
   body.removeAttribute('data-clean')
   $('toast').hidden=true
@@ -122,7 +127,8 @@ function photo(key){
   size();body.dataset.ready=key
 }
 function leavePhoto(){
-  if(underPhoto==='walk')begin()
+  if(underPhoto==='library'){setMode('library');size()}
+  else if(underPhoto==='walk')begin()
   else if(underPhoto==='reading')readBook()
   else intro()
 }
@@ -143,6 +149,38 @@ function go(p){
   close()
   if(walk.near?.id===p.id)place(p)
   else walk.goTo(p)
+}
+function enterLibrary(){
+  if(!has3D||!walk)return
+  remember()
+  close();setMode('library')
+  readingHall??=makeReadingHall(world.palette)
+  reader??=makeReader(camera,readingHall.scene,canvas,{
+    enabled:()=>mode==='library'&&!lost&&!dialog.open,
+    pick:chooseBook,quit:leaveLibrary
+  })
+  reader.start()
+  requestDraw(true)
+  message('轻点桌面或书架选书，拖动画面环顾。')
+}
+function chooseBook(){
+  panel('图书馆　/　借阅卡','书翻到一百零三页','loan')
+  bookChoice(paper,state,key=>{
+    state.wishes.library=key;visit('library',true)
+    describe()
+  })
+  const clue=paragraph('','muted')
+  function describe(){
+    clue.textContent=state.wishes.library?'借阅卡夹进手记了。到至善楼拆开「还书」纸条，看看空白处的铅笔印。':'选一本翻翻。可以借走一本，也可以随时合上。'
+  }
+  describe()
+  const a=row()
+  button(a,'合上书',close,'solid','book')
+  button(a,'去至善楼',()=>jumpTo(placeById.hall),'line','route')
+}
+function leaveLibrary(){
+  begin(placeById.library)
+  remember()
 }
 function breakTime(){
   if(!has3D||!walk)return
@@ -213,6 +251,7 @@ function place(p){
   panel('黄花园　/　'+p.stamp,p.name,'place')
   paragraph(p.intro)
   paragraph(p.detail)
+  if(p.id==='library'&&has3D&&!reading)button(row(),'走进阅览室',enterLibrary,'solid','walker')
   if(p.id==='track'){
     if(state.laps)paragraph('跑过 '+state.laps+' 圈'+(state.fastest?'，最快一次用时 '+formatSeconds(state.fastest):'')+'。','muted')
     if(has3D&&!reading){
@@ -366,7 +405,8 @@ function size(){
       strip.scrollLeft+=active.left-box.left+(active.width-box.width)/2
     }
   }
-  if(mode==='walk'){
+  if(mode==='library')reader.update(0)
+  else if(mode==='walk'){
     camera.clearViewOffset();walk.update(0,clock)
   }else if(mode==='photo'||mode==='welcome'){
     const shot=mode==='photo'?SHOTS[shotKey]:SHOTS.gate
@@ -381,14 +421,23 @@ function size(){
         camera.updateProjectionMatrix()
       }
     }
-    world.light.set(shot.sky,shot.arrival?angle:shot.turn||0)
-    world.light.focus(...shot.focus,true)
+    if(!shot.interior){
+      world.light.set(shot.sky,(shot.arrival?angle:0)+(shot.turn||0))
+      world.light.focus(...shot.focus,true)
+    }
   }
   requestDraw(true)
 }
 function draw(){
   if(!has3D||lost||mode==='reading'||mode==='room')return
+  if(mode==='library'||mode==='photo'&&SHOTS[shotKey].interior){
+    readingHall??=makeReadingHall(world.palette)
+    lens?.release()
+    renderer.render(readingHall.scene,camera)
+    return
+  }
   if(mode==='rest')quiet.update(reduced?0:clock)
+  world.librarySign(mode==='photo'&&shotKey==='bookSide')
   world.detail(camera,mode==='photo'||mode==='welcome'?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight)
   world.update(mode==='photo'||reduced?0:clock)
   if(mode==='photo'&&SHOTS[shotKey].lens&&budget.softFocus){
@@ -407,7 +456,7 @@ function requestDraw(now=false){
 function frame(t){
   movingFrame=null
   if(document.hidden||dialog.open||!has3D||lost||mode==='reading'||mode==='room'||mode==='photo')return
-  const busy=mode==='walk'&&walk.busy
+  const busy=mode==='walk'&&walk.busy||mode==='library'&&reader.busy
   const limit=busy?budget.cap:mode==='walk'?(reduced?10:20):24
   if(t>=nextFrame-.7||busy&&!wasBusy){
     const elapsed=t-lastFrame,dt=clamp(elapsed*.001,0,busy&&!wasBusy?.018:.08)
@@ -416,6 +465,7 @@ function frame(t){
     nextFrame=(busy===wasBusy&&Math.abs(nextFrame-t)<interval*.78?nextFrame:t)+interval
     wasBusy=busy;lastFrame=t
     clock+=dt
+    if(mode==='library')reader.update(dt)
     if(mode==='walk'){
       walk.update(dt,clock)
       if(clock-lastSave>4){remember();lastSave=clock}
@@ -423,15 +473,16 @@ function frame(t){
     }
     draw()
   }
-  if(mode==='walk'||!reduced)requestDraw()
+  if(mode==='walk'||mode==='library'||!reduced)requestDraw()
 }
 function lostContext(event){
   event.preventDefault()
   remember()
-  lost=true;walk.release()
+  lost=true;walk.release();reader?.release()
   // Detach the old context's render targets and buffer listeners before
   // Three creates replacement handles. The scene keeps its CPU-side data.
   lens?.dispose();lens=null
+  readingHall?.dispose()
   world.dispose()
   world.light.resetShadow(budget.shadow,true)
   $('restoring').hidden=false
@@ -521,7 +572,7 @@ function init(launchWalk=false){
         })
         return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
       },
-      get player(){return walk.position},get route(){return walk.route},get angle(){return walk.yaw},
+      get reader(){return reader?.position},get player(){return walk.position},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}
     }
   }catch(e){
@@ -538,6 +589,9 @@ for(const [key,shot] of Object.entries(SHOTS)){
 }
 $('restore-read').onclick=readBook
 $('stand').onclick=stand
+$('borrow').onclick=chooseBook
+$('shelf').onclick=()=>{reader.cycle();requestDraw(true)}
+$('leaveLibrary').onclick=leaveLibrary
 $('quietChoice').onclick=()=>{quiet.nextChoice();requestDraw(true)}
 $('quietAngle').onclick=()=>{quiet.cycle();requestDraw(true)}
 $('start').onclick=()=>begin()
@@ -566,6 +620,10 @@ dialog.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
   if(!body.dataset.ready||lost||dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
+  if(mode==='library'){
+    if(reader.keydown(e))e.preventDefault()
+    return
+  }
   if(mode==='rest'){
     if(e.repeat)return
     if(e.code==='Escape'||e.code==='KeyE')stand()
@@ -605,7 +663,7 @@ window.addEventListener('hashchange',()=>{
 })
 window.addEventListener('pagehide',remember)
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){remember();walk?.release()}
+  if(document.hidden){remember();walk?.release();reader?.release()}
   else {lastFrame=performance.now();requestDraw(true)}
 })
 function openCampus(){

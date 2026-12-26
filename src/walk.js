@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {thumbstick} from './joystick.js'
 import {clamp,dist,angleDelta,lerp,smooth,PI} from './math.js'
 import {groundAt} from './ground.js'
 import {createStudentFactory} from './student.js'
@@ -21,16 +22,15 @@ export function makeWalk(camera,world,canvas,hooks) {
   let path=[],goal=null,manualUntil=0,zoom=1
   const raycaster=new T.Raycaster()
   let near=null,lap=null,dashHeld=false
-  const keys=new Set(),joy={x:0,y:0}
-  const pointers=new Map()
-  const stick=document.getElementById('stick')
-  const knob=stick.querySelector('span')
+  const keys=new Set(),pointers=new Map()
+  const joy=thumbstick(()=>canInput())
   const pitchLimits={eyes:[-1.31,1.39],follow:[-1.22,.48],above:[-1.39,-.58]}
   const reduce=()=>!!hooks.reduced?.()
   function limit(){pitch=clamp(pitch,...pitchLimits[mode])}
   function preferredPitch(){
     const site=nearestPlace(p,true)
     if(mode==='follow'&&site?.id==='quay')return -.216
+    if(mode==='follow'&&site?.id==='library')return .18
     if(mode==='follow'&&site?.id==='jingyuan')return .271
     if(mode==='follow'&&['hall','clock','bodhi'].includes(site?.id))return .116
     return pitchDefault[mode]
@@ -68,8 +68,8 @@ export function makeWalk(camera,world,canvas,hooks) {
   }
   function release(){
     dashHeld=false
-    keys.clear();joy.x=joy.y=0
-    pointers.clear();knob.style.transform=''
+    keys.clear();joy.release()
+    pointers.clear()
   }
   function cancel(){stopAuto();release()}
   function startLap(){
@@ -279,24 +279,6 @@ export function makeWalk(camera,world,canvas,hooks) {
     e.preventDefault()
     zoom=clamp(zoom*Math.exp(e.deltaY*.001),.53,1.94)
   },{passive:false})
-  let stickId=null
-  function pad(e){
-    if(e.pointerId!==stickId)return
-    const r=stick.getBoundingClientRect()
-    const x=(e.clientX-r.left-r.width*.5)/(r.width*.38),y=(e.clientY-r.top-r.height*.5)/(r.height*.38)
-    const a=Math.max(1,Math.hypot(x,y))
-    joy.x=x/a;joy.y=y/a
-    knob.style.transform='translate('+joy.x*r.width*.3+'px,'+joy.y*r.height*.3+'px)'
-  }
-  stick.addEventListener('pointerdown',e=>{
-    if(!canInput())return
-    stickId=e.pointerId;stick.setPointerCapture(stickId);pad(e)
-  })
-  stick.addEventListener('pointermove',pad)
-  for(const type of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(type,e=>{
-    if(e.pointerId!==stickId)return
-    stickId=null;knob.style.transform='';joy.x=joy.y=0
-  })
   const dash=document.getElementById('dash')
   dash.addEventListener('pointerdown',e=>{
     if(!lap||!canInput())return
@@ -307,7 +289,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   window.addEventListener('keyup',e=>keys.delete(e.code))
   window.addEventListener('blur',release)
   return {start,pause,update,release,goTo,stopAuto,center,setMode,keydown,hero,makeStudent,startLap,endLap,
-    get busy(){return !!(lap||path.length||keys.size||pointers.size||stickId!==null||waveUntil>lastTime||manualUntil>lastTime)},
+    get busy(){return !!(lap||path.length||keys.size||pointers.size||joy.active||waveUntil>lastTime||manualUntil>lastTime)},
     get lap(){return lap?{...lap}:null},
     get position(){return {...p}},get near(){return near},get mode(){return mode},
     get route(){return [...path]},get yaw(){return yaw},

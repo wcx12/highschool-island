@@ -1,0 +1,30 @@
+body:not([data-mode=library]) .library-only,body[data-mode=library] .topbar{display:none}
+body[data-mode=library] #campus{cursor:grab}
+body[data-mode=library] #campus:active{cursor:grabbing}
+body[data-mode=library] #vignette{background:linear-gradient(#29373a52,transparent 23%,transparent 70%,#1e272358)}
+#library{position:absolute;inset:0}
+#library>h2{position:absolute;display:flex;align-items:center;gap:9px;left:var(--left);top:var(--top);font:700 23px/1.9 var(--serif);text-shadow:0 2px 6px #1e221c91;color:#fff9e6}
+#leaveLibrary{position:absolute;right:var(--right);top:var(--top)}
+#libraryButtons{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--bottom);display:flex;gap:12px}
+#borrow{background:var(--cream);color:var(--ink);font-weight:700}
+.book-choice{padding:5px 0 12px}
+.book-covers{display:flex;gap:clamp(12px,4vw,26px);margin:10px auto 20px;justify-content:center;align-items:center}
+.book-covers button{width:26%;max-width:110px;padding:0;color:var(--print);background-color:var(--page);box-shadow:3px 4px 0 #c8b89b,5px 8px 10px #4f311d35;overflow:hidden;border-radius:2px 4px 4px 2px;line-height:0}
+.book-covers svg{width:100%;height:auto;display:block;font-family:var(--serif)}
+.book-covers button[aria-pressed=true]{outline:2px solid var(--print);outline-offset:4px;transform:translateY(-4px)}
+.book-page{background:linear-gradient(105deg,#e8ddbc 0%,#f9efd8 3%,#fff9e9 17%,#fffcf1 92%,#f7ecd2 100%);border-radius:2px 7px 7px 2px;padding:15px 20px 9px;border:1px solid #d5c9ac;color:#493726;box-shadow:0 3px #d8cab1,0 5px #f6eacf;margin-bottom:17px}
+.book-page>span{font-size:12px;letter-spacing:.07em;color:#985135}
+#paper .book-page p{font:500 18px/1.8 var(--hand);text-indent:2em;color:#50352b;margin:.36em 0 .5em}
+.book-page small{display:block;font:13px var(--serif);text-align:center;color:#948067}
+#paper .loan-button{width:100%;border-color:#c8aa7d}
+#paper .loan-button[aria-disabled=true]{color:#366c51;cursor:default}
+#paper .page-note{color:#8c4a21;background:#ecd9a747;padding:12px 16px;font:17px/1.76 var(--hand);border-left:2px solid #ae6348}
+@media(pointer:coarse),(max-width:780px){
+  #libraryButtons{flex-direction:column;left:auto;right:var(--right);transform:none;gap:8px}
+  #libraryButtons button{min-width:124px}
+}
+@media(max-width:380px),(max-height:400px){
+  #library>h2{font-size:19px;line-height:2.3}
+  #paper .book-page p{font-size:16px}
+  .book-page{padding:11px 15px 8px}
+}

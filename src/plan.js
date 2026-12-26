@@ -2,6 +2,8 @@ import study from './study.json' with {type:'json'}
 import curve from './curve.json' with {type:'json'}
 import straight from './field.json' with {type:'json'}
 import {RAD} from './math.js'
+import inside from './reading.json' with {type:'json'}
+import {libraryShots} from './library-plan.js'
 import {angle,high,yardFocus,yardVector} from './district.js'
 import plaza from './plaza.json' with {type:'json'}
 import {promenade,laneCamera} from './promenade.js'
@@ -28,7 +30,9 @@ export const SHOTS={
   pavilion:{title:'午休的木靠背',label:'勖艾亭',camera:pad.camera,base:[pad.x,high+pad.lift,pad.z],arrival:true,focus:yardFocus(pad.x,high+3,pad.z,16.7),sky:'garden',lens:true,glow:yardVector(pad.x-1.56,high+pad.lift+7.4,pad.z-5.8)},
   jia:{...courtShot(jia,'静远楼甲','叶缝里的光','haze'),lens:'glare',
     glow:[jia.base[0]+21.352,high+21.313,jia.base[2]-17.575]},
-  yi:courtShot(yi,'静远楼乙','一排圆树','square')
+  yi:courtShot(yi,'静远楼乙','一排圆树','square'),
+  ...libraryShots,
+  readingHall:{title:'留到一百零三页',label:'阅览室',camera:inside.view,base:[0,0,0],interior:true}
 }
 export function setPlate(cam,shot,w,h){
   const {camera:c,base}=shot

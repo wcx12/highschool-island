@@ -21,13 +21,13 @@
       <span class="logo">高中岛<small>黄花园</small></span>
     </button>
     <div class="walk-only group">
-      <button class="pill" id="map"><i data-i="map"></i><span>地图</span><kbd>M</kbd></button>
-      <button class="pill" id="diary"><i data-i="book"></i><span>手记</span><small id="count">0</small></button>
+      <button class="pill" id="map" aria-label="地图"><i data-i="map"></i><span>地图</span><kbd>M</kbd></button>
+      <button class="pill" id="diary" aria-label="手记"><i data-i="book"></i><span>手记</span><small id="count">0</small></button>
     </div>
     <div class="spacer"></div>
     <div class="group hide-photo">
-      <button class="pill" id="gallery"><i data-i="photos"></i><span>取景</span></button>
-      <button class="pill walk-only" id="view" title="切换视角"><i data-i="eye"></i><span>跟随</span></button>
+      <button class="pill" id="gallery" aria-label="取景"><i data-i="photos"></i><span>取景</span></button>
+      <button class="pill walk-only" id="view" aria-label="切换视角" title="切换视角"><i data-i="eye"></i><span>跟随</span></button>
       <button class="pill" id="more" aria-label="更多选项"><i data-i="menu"></i></button>
     </div>
     <button class="pill photo-only" id="return"><i data-i="back"></i>离开取景</button>
@@ -55,9 +55,17 @@
       <button class="pill" id="pauseLap">暂停</button>
     </section>
     <div id="hint">WASD 行走　拖动环顾　轻点地面前往</div>
-    <div id="stick" aria-label="拖动摇杆行走" role="group"><span></span></div>
     <button class="recenter pill" id="center" aria-label="回正镜头"><i data-i="locate" data-size="22"></i></button>
   </aside>
+  <section id="library" class="library-only" aria-label="阅览室">
+    <h2><i data-i="book"></i>阅览室</h2>
+    <button id="leaveLibrary" class="pill"><i data-i="back"></i>回到楼下</button>
+    <div id="libraryButtons">
+      <button id="shelf" class="pill"><i data-i="eye"></i><span>走到书架</span><kbd>C</kbd></button>
+      <button id="borrow" class="pill"><i data-i="book"></i><span>选一本书</span><kbd>E</kbd></button>
+    </div>
+  </section>
+  <div id="stick" aria-label="拖动摇杆行走" role="group"><span></span></div>
   <section id="quiet" class="quiet-only" aria-label="勖艾亭午休">
     <h2>勖艾亭 · 午休</h2>
     <button id="stand" class="pill"><i data-i="walker"></i>起身<kbd>E</kbd></button>

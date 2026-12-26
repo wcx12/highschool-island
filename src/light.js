@@ -60,6 +60,8 @@ void main(){
   #include <colorspace_fragment>
 }`
 export const SKIES={
+  oldLibrary:{label:'书窗 · 秋晨',zenith:'#87aacf',horizon:'#f5f4ef',sky:'#dae6f4',ground:'#dfc9a4',ambient:1.61,beam:'#fff4dc',brightness:3.73,glow:'#fffee1',sun:[.29,.84,.91],mist:'#f7efe6',density:.0028,cloud:.073,stars:0},
+  sunLibrary:{label:'书窗 · 晴天',zenith:'#739bc2',horizon:'#faf0e6',sky:'#ecf0fe',ground:'#efdbcc',ambient:1.02,beam:'#fff6ec',brightness:4.23,glow:'#ffeece',sun:[.53,.79,.91],mist:'#dde5f4',density:.0033,cloud:.2,stars:0},
   haze:{label:'晴天 · 树梢',zenith:'#efeff0',horizon:'#ffffff',sky:'#f1f5ff',ground:'#f6f4f0',ambient:2.89,beam:'#fffde1',brightness:3.45,glow:'#ffffe7',sun:[-.79,.83,-.42],mist:'#ecf2fa',density:.0066,cloud:.18,stars:0},
   square:{label:'庭院 · 下午',zenith:'#83a8d9',horizon:'#f3f7fe',sky:'#eff6ff',ground:'#eddfcd',ambient:1.51,beam:'#fff2dd',brightness:3.82,glow:'#ffe9ba',sun:[-.79,.61,.87],mist:'#d5e2f1',density:.0037,cloud:.12,stars:0},
   garden:{label:'亭前 · 绿荫',zenith:'#b8d9f2',horizon:'#f8f6ed',sky:'#f1f4ff',ground:'#ffeade',ambient:2.91,beam:'#fffae7',brightness:3.43,glow:'#fffcd9',sun:[.79,.953,.85],mist:'#e7f6fa',density:.00815,cloud:.27,stars:0},

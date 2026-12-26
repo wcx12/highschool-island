@@ -1,5 +1,6 @@
 import {trackPin} from './oval.js'
 import {galleryPoint} from './promenade.js'
+import {outsideLibrary} from './library-plan.js'
 import {pavilion} from './garden-plan.js'
 import {entranceStop} from './district.js'
 // A deliberately compressed walk between photographed scenes. Positions describe this game only.
@@ -16,6 +17,9 @@ export const places=[
   {id:'pavilion',name:'勖艾亭',short:'勖艾',...entranceStop(pavilion.x,pavilion.z+5.31),range:6.08,photo:'pavilion',stamp:'歇脚',action:'在亭里歇一会儿',
     intro:'从绿叶间钻过去，六根红柱撑起一圈灰瓦。椅背向外弯，书包刚好能塞在脚边。',
     detail:'午休还有一会儿。旁边空着半张长凳，风吹得饭盒的塑料袋沙沙响。'},
+  {id:'library',name:'图书馆',short:'借书',...outsideLibrary,range:8.41,photo:'bookFront',stamp:'借阅',action:'去图书馆借书',
+    intro:'五盏小灯，一盏跟着一盏。树梢的影子在窗格上晃，书架隔一阵就响一下。',
+    detail:'书里夹着前一个人写的借阅卡。挑一本带走，读到第一百零三页，再去至善楼找同桌。'},
   {id:'jingyuan',name:'静远庭院',short:'静远',x:46,z:-148.2,yaw:Math.PI,range:8.05,photo:'yi',stamp:'写生',action:'摊开写生簿',
     intro:'树顶修得圆圆的，午后的影子铺上墙面。换个角度，还能从金色叶隙里看到另一座楼。',
     detail:'天空、石墙、树冠各选一笔。画好以后，可以夹进手记。'},

@@ -1,4 +1,5 @@
 import {fragments,fragment,leafColors} from './memory.js'
+import {bookChoice,pageNote} from './loan.js'
 import {icon} from './icons.js'
 export function leafArt(key){
   const [fill,line]=leafColors[key]||leafColors.gold
@@ -32,6 +33,7 @@ function clockFace(paper,state,mark){
 }
 import {sketchBook} from './sketch.js'
 export function memoryChoice(paper,p,state,onMark){
+  if(p.id==='library'){bookChoice(paper,state,onMark);return}
   if(p.id==='jingyuan'){sketchBook(paper,state.wishes.jingyuan,onMark);return}
   if(!Object.hasOwn(fragments,p.id))return
   const area=document.createElement('section')
@@ -41,8 +43,12 @@ export function memoryChoice(paper,p,state,onMark){
   const choices=document.createElement('div')
   choices.className='choice-items';choices.dataset.kind=p.id
   area.append(choices,label);paper.append(area)
+  const margin=document.createElement('p');margin.className='page-note'
+  if(p.id==='hall')area.append(margin)
   function redraw(){
     const picked=fragment(state,p.id)
+    const note=p.id==='hall'&&pageNote(state)
+    margin.hidden=!note;margin.textContent=note||''
     label.hidden=!picked
     label.textContent=picked?picked[2]:''
     for(const b of choices.querySelectorAll('button[data-choice]'))b.setAttribute('aria-pressed',String(b.dataset.choice===picked?.[0]))
