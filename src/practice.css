@@ -1,0 +1,56 @@
+body:not([data-mode=hoops]) #practice,body[data-mode=hoops] .topbar,body[data-mode=hoops] #vignette{display:none}
+#practice{position:absolute;inset:0;display:block;pointer-events:auto;touch-action:none;overflow:hidden;outline:none;cursor:crosshair}
+.practice-glow,.paper-court,#shotGuide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.practice-glow{background:linear-gradient(#1531297d,transparent 19%,transparent 71%,#10352e96 94%,#0d2d2bde)}
+#practice:not(.practice-paper) .paper-ball,#practice:not(.practice-paper) .paper-court{display:none}
+.paper-court{background-color:#d8e7db;background-image:repeating-linear-gradient(0deg,transparent 0 28px,#2d878520 28px 29px),repeating-linear-gradient(90deg,transparent 0 28px,#2d878520 28px 29px)}
+.paper-ball,#shotTarget{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}
+.paper-ball svg{width:100%}
+#shotTarget{border:1.8px dashed #ffe597;border-radius:50%;box-shadow:0 0 8px #ffe5a977;filter:drop-shadow(0 1px 1px #553117ab)}
+#shotTarget:before,#shotTarget:after{position:absolute;content:"";background:#fff4c8;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:12px;height:2px;border-radius:2px}
+#shotTarget:after{height:12px;width:2px}
+#practice[data-phase=aim] #shotTarget{background:#fff49825;border-style:solid}
+.practice-top{position:absolute;top:var(--top);left:var(--left);right:var(--right);display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+#practice .pill{min-height:46px;padding:0 16px}
+#centerShot,#nextShot{background:var(--cream);color:var(--ink);font-weight:650}
+#centerShot:disabled{visibility:hidden}
+.attempts{display:flex;align-items:center;justify-content:center;gap:15px;padding:0 19px;min-height:46px;background:#11332fe6;border-radius:25px;color:var(--cream);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shot-cards{display:flex;gap:7px}
+.shot-cards i{width:13px;height:13px;border-radius:50%;border:1px solid #fff8e898}
+.shot-cards .hit{background:#ffbc58;border-color:#ffe99e;box-shadow:0 0 11px #f19b197c}
+.shot-cards .out{background:linear-gradient(45deg,transparent 41%,#f6cab5 43% 56%,transparent 58%)}
+.practice-bottom{position:absolute;bottom:var(--bottom);left:var(--left);right:var(--right);display:grid;justify-items:center;gap:7px;text-align:center;pointer-events:none}
+.practice-bottom small{color:#fff7e7;font-size:12px;letter-spacing:.1em;text-shadow:0 1px 3px #081e16}
+.shot-prompt{background:var(--glass);padding:9px 17px;color:#fffbe9;border-radius:23px;font-size:14px;line-height:1.42;box-shadow:0 4px 18px #18302b26}
+#practice[data-phase=shot] .practice-bottom,#practice[data-phase=result] .practice-bottom small,.practice-end .practice-top,.practice-end .practice-bottom{display:none}
+#practice .practice-bottom button{pointer-events:auto}
+.shot-ending{width:min(366px,calc(100vw - 2 * var(--edge)));position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1deg);padding:28px 24px 22px;color:var(--ink);text-align:center;background:repeating-linear-gradient(0deg,#faf4df 0 27px,#ddd9bd 27px 28px);border-radius:5px;box-shadow:0 13px 44px #1b2a225e;cursor:default}
+.shot-ending>span{letter-spacing:.09em;font-weight:700;font-size:13px;color:#95462d}
+.shot-ending h2{font:700 28px/1.4 var(--serif);outline:none;margin-top:8px}
+.shot-ending p{line-height:1.75;font-size:16px;margin:8px auto 20px}
+.shot-ending div{display:flex;justify-content:center;gap:11px}
+#saveShots{color:#fff9ed;background:var(--ink)}
+#replayShots{background:#eddcb9;color:#57422d}
+@media(max-width:540px){
+  #practice .pill{padding-inline:11px;gap:5px;font-size:13px}
+  .attempts{flex-direction:column;gap:3px;padding-inline:11px;font-size:12px;line-height:1.2}
+  .shot-cards i{width:10px;height:10px}
+  .practice-top{gap:4px}
+  .shot-prompt{font-size:13px;padding-inline:12px}
+}
+@media(max-width:354px){
+  #practice .practice-top .pill{padding-inline:9px}
+  #practice .practice-top button svg{width:15px}
+  .shot-ending{padding-inline:13px}
+}
+@media(max-height:475px) and (orientation:landscape){
+  .practice-top{align-items:start}
+  .attempts{min-height:35px}
+  .practice-bottom{display:flex;justify-content:space-between;align-items:end}
+  .practice-bottom small{font-size:11px}
+  .shot-prompt{max-width:46%;font-size:12px;padding-inline:13px}
+  .shot-ending{padding:18px 18px 14px}
+  .shot-ending h2{font-size:24px}
+  .shot-ending p{margin:5px auto 14px}
+}
+@media(prefers-reduced-motion:reduce){.shot-ending{transform:translate(-50%,-50%)}}

@@ -77,6 +77,7 @@ export function reply(id,state,index=0){
     if(id==='hello'&&state.sky==='blue')return '灯都亮了。一起去钟楼下画星图吗？'
     if(id==='fly'&&w.zhixing)return '刚才那架飞得真稳。再来一次，这回换我去捡！'
     if(id==='read'&&w.library)return w.hall==='book'?'你看到我写在页边的那行字了吗？':'翻到第一百零三页。还有，记得看至善楼课桌上的纸条。'
+    if(id==='class'&&w.hall==='ball'&&w.hoops)return w.hoops==='three'?'那招再教我一遍，怎么三球都能进？':'你那天还欠我一场呢。下一节体育课接着投。'
     if(id==='class'&&w.hall==='ball')return '收到你的对勾了。下课去球场见！'
     if(id==='class'&&w.hall==='umbrella')return '伞没忘。今天两个人也能一起走。'
     if(id==='hour'&&w.stars)return '上次画的那几颗还在。你还记得先连哪一颗吗？'

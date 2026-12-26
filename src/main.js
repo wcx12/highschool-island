@@ -13,6 +13,9 @@ import {flightPage} from './flight-page.js'
 import {makeStars,nightMark} from './stargaze.js'
 import {bookChoice} from './loan.js'
 import {makeReader} from './reader.js'
+import {makePractice} from './practice.js'
+import {basketNotes} from './hoops.js'
+import {makeCourt} from './practice-court.js'
 import {makeSailing} from './sailing.js'
 import {waterNotes} from './boat.js'
 import {makeRain} from './after-rain.js'
@@ -33,6 +36,7 @@ const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
 const storage=createSave(),state=storage.state
 let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader,pool,showers
 let lost=false,wasBusy=false,starBook=null,starsRead=false,sailing=null,boatRead=false
+let court=null,practice=null,courtRead=false
 let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
 let tier='high',movingFrame=null,toastTimer,has3D=false
@@ -85,6 +89,7 @@ function updateUI(){
 function setMode(value){
   if(mode==='walk'&&value!=='walk')showers?.clear()
   if(mode==='photo'&&shotKey==='pool'||mode==='boat')pool?.release()
+  if(mode==='hoops')practice?.leave()
   if(mode==='rest')quiet?.hide()
   if(mode==='library')reader?.release()
   body.dataset.mode=mode=value
@@ -174,13 +179,33 @@ function drawStars(){
   starBook.start(state.wishes.stars)
   if(!starsRead)size()
 }
+function enterCourt(from='track'){
+  courtRead=reading||!has3D||lost
+  if(mode==='walk')remember()
+  close();setMode('hoops')
+  if(!courtRead)court??=makeCourt(world)
+  practice??=makePractice($('practice'),{
+    request:()=>requestDraw(true),active:()=>mode==='hoops'&&(!lost||courtRead)&&!dialog.open,
+    quit:key=>{
+      if(courtRead)readBook()
+      else begin(placeById[key])
+      place(placeById[key])
+    },
+    keep:(count,key)=>{
+      const best=basketNotes.findIndex(n=>n[0]===state.wishes.hoops)
+      if(best<count)state.wishes.hoops=key
+      visit('track')
+    }
+  })
+  practice.start({from,scene:courtRead?null:court,note:state.wishes.hall==='ball',reduced})
+}
 function enterPool(){
   boatRead=reading||!has3D||lost
   if(mode==='walk')remember()
   close();setMode('boat')
   if(!boatRead)pool??=makePool(world.palette)
   sailing??=makeSailing($('sailing'),{
-    request:()=>requestDraw(true),active:()=>mode==='boat'&&!lost&&!dialog.open,
+    request:()=>requestDraw(true),active:()=>mode==='boat'&&(!lost||boatRead)&&!dialog.open,
     quit:()=>{
       if(boatRead)readBook()
       else begin(placeById.track)
@@ -303,6 +328,10 @@ function place(p){
       button(row(),'站上起跑线 · 跑一圈',startLap,'solid','walker')
       paragraph('会自动顺着跑道前进。按住加速键或空格冲刺，松开恢复体力。左右可以换道，下方向减速。随时可以暂停或停下来散步。','muted')
     }
+    const basket=fragment(state,'hoops')
+    if(basket)paragraph('课间三球 · '+basket[2],'fragment')
+    button(row(),reading?'纸上球场 · 投三球':'课间十分钟 · 投三球',()=>enterCourt(),'solid','basket')
+    paragraph('点篮圈或拖动瞄准，松开投球。手记保留进球最多的一局。这块临时半场出自想象。','muted')
     const saved=fragment(state,'pool')
     if(saved)paragraph('纸船 · '+saved[2],'fragment')
     const actions=row()
@@ -310,9 +339,10 @@ function place(p){
     if(has3D&&!reading)button(actions,'游泳馆取景',()=>photo('pool'),'line','camera')
     paragraph('点水面推船，碰碰三颗纸星。也能选“顺流漂”，看纸船慢慢过岸。手记保留星星最多的一次。','muted')
   }
-  let rainAction
+  let rainAction,ballAction
   const collect=key=>{
     state.wishes[p.id]=key
+    if(ballAction)ballAction.hidden=key!=='ball'
     if(rainAction)rainAction.hidden=key!=='umbrella'
     visit(p.id,true)
     if(walk)updateNear(walk.near)
@@ -320,6 +350,11 @@ function place(p){
   }
   if(p.id==='zhixing')flightPage(paper,state,collect,reduced)
   else memoryChoice(paper,p,state,collect)
+  if(p.id==='hall'){
+    ballAction=button(paper,'下课了 · 一起投三球',()=>enterCourt('hall'),'line','basket')
+    ballAction.id='meetAtCourt'
+    ballAction.hidden=state.wishes.hall!=='ball'
+  }
   if(p.id==='hall'&&has3D&&!reading){
     rainAction=button(paper,state.sky==='shower'?'雨停了 · 收伞':'撑着蓝伞去散步',()=>{
       state.sky=state.sky==='shower'?'rain':'shower'
@@ -471,6 +506,7 @@ function buffer(reset=false){
   world.light.resetShadow(budget.shadow,reset)
 }
 function size(){
+  if(mode==='hoops')practice?.fit()
   if(!has3D||lost)return
   const w=innerWidth,h=innerHeight
   buffer()
@@ -524,7 +560,8 @@ function size(){
 }
 function draw(){
   if(!has3D||lost||mode==='reading'||mode==='room')return
-  if(mode==='stars'&&starsRead)return
+  if(mode==='stars'&&starsRead||mode==='hoops'&&courtRead)return
+  if(mode==='hoops')practice.view(camera)
   if(mode==='boat'){
     if(boatRead)return
     lens?.release()
@@ -562,23 +599,27 @@ function draw(){
     renderer.render(world.scene,camera)
   }
 }
+function canDraw(){
+  return (has3D&&!lost)||(mode==='boat'&&boatRead)||(mode==='hoops'&&courtRead)
+}
 function requestDraw(now=false){
-  if(!has3D&&mode!=='boat'||lost||mode==='room'||mode==='reading')return
+  if(!canDraw()||mode==='room'||mode==='reading')return
   if(now)draw()
   if(!movingFrame&&!document.hidden&&mode!=='photo'&&mode!=='reading'&&mode!=='stars')movingFrame=requestAnimationFrame(frame)
 }
 function frame(t){
   movingFrame=null
-  if(document.hidden||dialog.open||!has3D&&mode!=='boat'||lost||mode==='reading'||mode==='room'||mode==='photo'||mode==='stars')return
-  const busy=mode==='walk'&&walk.busy||mode==='library'&&reader.busy||mode==='boat'&&sailing.busy
-  const limit=busy?budget.cap:mode==='walk'?(reduced?10:20):24
+  if(document.hidden||dialog.open||!canDraw()||mode==='reading'||mode==='room'||mode==='photo'||mode==='stars')return
+  const busy=mode==='walk'&&walk.busy||mode==='library'&&reader.busy||mode==='boat'&&sailing.busy||mode==='hoops'&&practice.busy
+  const limit=busy?(budget?.cap??60):mode==='walk'?(reduced?10:20):24
   if(t>=nextFrame-.7||busy&&!wasBusy){
     const elapsed=t-lastFrame,dt=clamp(elapsed*.001,0,busy&&!wasBusy?.018:.08)
-    if(busy&&wasBusy&&has3D&&mode!=='boat'&&display.measure(elapsed))buffer()
+    if(busy&&wasBusy&&has3D&&!lost&&mode!=='boat'&&!(mode==='hoops'&&courtRead)&&display.measure(elapsed))buffer()
     const interval=1000/limit
     nextFrame=(busy===wasBusy&&Math.abs(nextFrame-t)<interval*.78?nextFrame:t)+interval
     wasBusy=busy;lastFrame=t
     clock+=dt
+    if(mode==='hoops')practice.update(dt)
     if(mode==='boat')sailing.update(dt)
     if(mode==='library')reader.update(dt)
     if(mode==='walk'){
@@ -588,7 +629,9 @@ function frame(t){
     }
     draw()
   }
-  if(mode==='boat'){
+  if(mode==='hoops'){
+    if(practice.busy)requestDraw()
+  }else if(mode==='boat'){
     if(sailing.busy||!boatRead&&!reduced&&!sailing.done)requestDraw()
   }else if(mode==='walk'||mode==='library'||!reduced)requestDraw()
 }
@@ -665,6 +708,7 @@ function init(launchWalk=false){
     const hash=location.hash.slice(1)
     if(launchWalk)begin()
     else if(hash.startsWith('photo-')&&Object.hasOwn(SHOTS,hash.slice(6)))photo(hash.slice(6))
+    else if(hash==='hoops')enterCourt()
     else if(hash==='boat')enterPool()
     else if(hash==='read')readBook()
     else if(hash==='walk')begin()
@@ -700,6 +744,7 @@ function init(launchWalk=false){
     has3D=false
     $('gallery').hidden=true
     if(location.hash==='#boat')enterPool()
+    else if(location.hash==='#hoops')enterCourt()
     else readBook()
   }
 }
@@ -741,6 +786,10 @@ dialog.addEventListener('click',e=>{
 })
 window.addEventListener('keydown',e=>{
   if(!body.dataset.ready||lost||dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
+  if(mode==='hoops'){
+    if(practice.keydown(e))e.preventDefault()
+    return
+  }
   if(mode==='boat'){
     if(sailing.keydown(e))e.preventDefault()
     return
@@ -782,6 +831,7 @@ window.addEventListener('hashchange',()=>{
   const key=location.hash.slice(7)
   if(location.hash==='#desk'||location.hash==='#desk-read')visitRoom(location.hash==='#desk-read')
   else if(location.hash==='#read')readBook()
+  else if(location.hash==='#hoops')enterCourt()
   else if(location.hash==='#boat')enterPool()
   else if(location.hash.startsWith('#photo-')&&Object.hasOwn(SHOTS,key)){
     if(deferred)init()
@@ -793,7 +843,7 @@ window.addEventListener('hashchange',()=>{
 })
 window.addEventListener('pagehide',remember)
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){remember();walk?.release();reader?.release()}
+  if(document.hidden){remember();walk?.release();reader?.release();practice?.pause()}
   else {lastFrame=performance.now();requestDraw(true)}
 })
 function openCampus(){

@@ -44,6 +44,7 @@ await exercise('sail',async({p,tap,open,shot,state,bounds,width,height,touch,pro
   await p.keyboard.press('Escape')
   await p.locator('#sheet[data-kind=place]').waitFor()
   await open('#read')
+  await p.reload() // exercise standalone reading mode before any WebGL allocation
   await tap(p.locator('#paper .option').filter({hasText:'田径场'}))
   await tap(get(/纸上泳池/))
   await shot('paper')

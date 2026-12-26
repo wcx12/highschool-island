@@ -27,6 +27,7 @@ const paths={
   letter:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7M3 19l6-8m12 8-6-8"/>',
   more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.7"/>',
+  basket:'<circle cx="12" cy="12" r="9.3"/><path d="M12 3v18M3 12h18M6 5q9 7 0 14M18 5q-9 7 0 14"/>',
   play:'<path d="m7 4 12 8-12 8z"/>',
   pause:'<path d="M8 5v14m8-14v14"/>'
 }
