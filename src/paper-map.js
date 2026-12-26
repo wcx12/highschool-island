@@ -3,7 +3,7 @@ import {places,nearestPlace} from './places.js'
 import {rng,PI} from './math.js'
 
 // A souvenir drawing, with deliberately folded distances and no geographic coordinates.
-const positions={track:[65,76],clock:[185,63],hall:[316,43],bodhi:[294,130],gallery:[431,115],
+const positions={track:[65,76],clock:[185,63],hall:[316,43],bodhi:[294,130],gallery:[143,148],
   avenue:[328,210],motto:[425,277],gate:[213,276],quay:[62,270]}
 function sketch(){
   const r=rng(511)
@@ -21,7 +21,7 @@ function sketch(){
   svg+='<g stroke-width="1.6" stroke="#9bb284" opacity=".61">'
   for(let j=0;j<5;j++)svg+='<path d="M-5 '+(132+j*6)+'Q89 '+(125+j*5)+' 136 '+(180+j*6)+'T332 '+(173+j*6)+'T527 '+(200+j*7)+'"/>'
   svg+='</g>'
-  const route='M46 264L113 247Q151 224 175 255L211 276Q293 275 342 261T419 275Q400 219 328 211Q361 174 410 146L427 116Q341 98 295 131L224 122Q181 105 186 65L72 76M295 130L316 43'
+  const route='M46 264L113 247Q151 224 175 255L211 276Q293 275 342 261T419 275Q400 219 328 211Q374 149 295 131L224 122Q181 105 186 65L72 76L61 125Q93 142 143 148Q191 145 224 122M295 130L316 43'
   svg+='<path d="'+route+'" stroke="#ccb884" stroke-width="19" stroke-linecap="round"/><path d="'+route+'" stroke="#fff4ce" stroke-width="14" stroke-linecap="round"/>'
   const tree=(x,y,size,k=0)=>{
     let v=circle(x+2,y+4,size,'#386b4938')
@@ -36,7 +36,8 @@ function sketch(){
     if(Math.hypot(x-300,y-124)<57||Math.hypot(x-213,y-266)<51)continue
     svg+=tree(x,y,Math.round(r(4.5,11)),i%7===0?2:i%2?0:1)
   }
-  for(let i=0;i<11;i++)svg+=tree(324+i*11,207-i*7,8.5,i%3?2:0)
+  for(let i=0;i<11;i++)svg+=tree(65+i*11,119+i*1.25,8.5,i%3?2:0)
+  for(let i=0;i<7;i++)svg+=tree(340+i*8,210-i*8,8.5,i%3?0:3)
   svg+='<g transform="rotate(-6 66 61)">'
   for(const [size,c] of [[0,'#a86541'],[2,'#c37754'],[5,'#ecd0a0'],[6,'#c37754'],[10,'#efd4a5'],[11,'#c37754'],[15,'#849f55']])svg+=rect(4+size,24+size,128-size*2,75-size*2,c,38-size)
   svg+='<path d="M68 40V82M25 60H43M92 60H110" stroke="#eee5bd" stroke-width="2"/></g>'

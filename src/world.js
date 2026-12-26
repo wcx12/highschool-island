@@ -30,7 +30,7 @@ export function buildWorld(renderer,tier='high'){
   buildGate(arrival);mottoWall(arrival)
   buildHall(root);heroTree(root)
   gatewayGarden(arrival)
-  avenue(arrival)
+  avenue(root)
   buildSlope(arrival)
   const river=riverScene(arrival,light)
   terraceGarden(root)

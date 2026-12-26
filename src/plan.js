@@ -22,7 +22,7 @@ export const SHOTS={
   straight:{title:'从白线出发',label:'运动场直道',camera:straight,base:[0,HALL[1],0],focus:[-46,9,-176,54],sky:'sun'},
   overlook:{title:'从高处看树',label:'楼前俯瞰',camera:overlook,base:HALL,focus:[54,13,-181,58],sky:'sun'},
   motto:{title:'鹿鸣广场',label:'校训墙',camera:plaza.camera,base:MURAL,arrival:true,focus:yardFocus(5,5,-36,34),sky:'bodhi'},
-  avenue:{title:'树影和石墙',label:'巴蜀长廊',camera:{...laneCamera,x:-laneCamera.x,z:-laneCamera.z,yaw:laneCamera.yaw+180},base:[promenade.u,high+promenade.lift,promenade.v],arrival:true,focus:yardFocus(-36,10,-132,46),sky:'autumn'}
+  avenue:{title:'树影和石墙',label:'巴蜀长廊',camera:{...laneCamera,x:-laneCamera.z,z:laneCamera.x,yaw:laneCamera.yaw-90},base:[promenade.x,high+promenade.lift,promenade.z],focus:[promenade.x+18,high+4,promenade.z+4,46],sky:'autumn'}
 }
 export function setPlate(cam,shot,w,h){
   const {camera:c,base}=shot

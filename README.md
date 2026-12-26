@@ -11,6 +11,16 @@
 - 电脑用 WASD 或方向键移动，按住 Shift 跑步。鼠标拖动环顾，E 互动，M 导览，B 手记，P 第一人称，G 俯视，C 镜头回正。
 - 进度存在浏览器本地，不会自动在不同浏览器或设备间同步。无 WebGL 2 时可从手记阅读各站。
 
+## 毕业日与大学来信
+
+从手记或江边小站进入“毕业日”。可以跳过、仅下载，或把一张卡留在浏览器。可选附上你挑选的梧桐叶。卡片采用 UTF-8 JSON，一张卡最多 240 个 Unicode 码点。文件和本地副本均为明文，请避免写入个人隐私。
+
+1. 下载 `huanghuayuan.card.json`。文件名固定，不含书写内容。
+2. 进入[第一间房演示](https://wcx12.github.io/highschool-island/#desk)点信封，或直接打开[大学手记](https://wcx12.github.io/highschool-island/#desk-read)。
+3. 选择文件，确认预览后“收进手记”。重复导入同一张卡不会增加副本，更换卡片需要确认。
+
+两个入口都属于高中岛的独立演示。大学岛主站尚未接入。书写内容不会进入网址，游戏不发送卡片到服务器。相同网站不同路径可能共享浏览器存储，使用公共设备时建议只下载，在读完后移除本机来信并自行处理下载文件。
+
 ## 画面取材
 
 以[校方提供的校庆图片](https://cq.cnr.cn/cqjy/2021jyyw/20230912/t20230912_526417442.shtml)和[学校公开的校园风光](https://bashu.com.cn/BsClass/1)为外观参照。校门、楼前的菩提树、至善楼、长廊和跑道按多幅照片中的可见比例作三维建模。场景使用原创几何和程序纹理，游戏中不附原始照片。
@@ -28,6 +38,6 @@ npm run build
 npm start
 ```
 
-打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run capture` 可以重拍模型的固定视角。
+打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。

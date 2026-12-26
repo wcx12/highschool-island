@@ -6,6 +6,8 @@ import {places,placeById,ORIGIN} from './places.js'
 import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
+import {makeGraduation} from './graduation.js'
+import {makeRoom} from './room.js'
 import {paperMap} from './paper-map.js'
 import {fragment} from './memory.js'
 import {memoryChoice,sealStrip} from './stamps.js'
@@ -22,7 +24,7 @@ let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=fa
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
 let tier='high',movingFrame=null,toastTimer,has3D=false
 const media=matchMedia('(prefers-reduced-motion: reduce)')
-let reduced=media.matches
+let reduced=media.matches,room=null,deferred=false
 iconize()
 function message(text){
   $('toast').textContent=text;$('toast').hidden=false
@@ -31,7 +33,7 @@ function message(text){
 }
 function close(){
   if(dialog.open)dialog.close()
-  if(!reading)canvas.focus({preventScroll:true})
+  if(!reading&&has3D&&mode!=='room')canvas.focus({preventScroll:true})
   lastFrame=performance.now();requestDraw()
 }
 function panel(chapter,title,kind){
@@ -222,19 +224,40 @@ function place(p){
   updateStamp()
   if(p.photo&&has3D)button(actions,'取景',()=>photo(p.photo),'line','camera')
   if(has3D&&walk.near!==p)button(actions,'到这里',()=>jumpTo(p),'line','point')
+  if(p.id==='quay')graduationOption()
   const next=places[(places.indexOf(p)+1)%places.length]
   option('下一站 · '+next.name,reading?'阅读下一页':'跟随路线上路','route',()=>go(next))
   button(row(),reading?'回到手记':'继续散步',reading?readBook:close,'line','back')
 }
+function graduationOption(){
+  const b=option('毕业日 · 明信片',state.ended?'重读、补写或去大学第一间房':'写给未来的自己，也可以跳过','letter',graduation)
+  b.classList.add('hy-occasion')
+}
+function toRoom(reader=false){
+  const hash=reader?'#desk-read':'#desk'
+  if(location.hash===hash)visitRoom(reader)
+  else location.hash=hash
+}
+function visitRoom(reader){
+  if(mode==='walk')remember()
+  if(dialog.open)dialog.close()
+  setMode('room')
+  room??=makeRoom($('room'),{back:()=>{location.hash='read'},route:toRoom})
+  room.paint(reader)
+}
+const graduation=makeGraduation({paper,panel,option,button,row,paragraph,journal,storage,desk:toRoom,
+  walkBack:actions=>{if(has3D)button(actions,'继续散步',()=>begin(),'line','walker')}})
 function journal(){
   panel('高中岛　/　放学手记','沿途的印章','journal')
   paragraph((state.stamps.length?'已经留下 '+state.stamps.length+' 枚印章。':'走近一个地点，随时可以盖章。')+' 想去哪一页，就从哪里开始。','muted')
   sealStrip(paper,places,state,place)
+  graduationOption()
   for(const p of places)option(p.name,fragment(state,p.id)?.[2]||(state.stamps.includes(p.id)?'已收集 · '+p.stamp:p.action),
     state.stamps.includes(p.id)?'check':'point',()=>place(p))
   if(storage.status!=='ok')paragraph('当前使用临时记录，关闭页面后不会写入。','muted')
   const actions=row()
   if(has3D)button(actions,'回到三维校园',()=>begin(),'solid','walker')
+  else if(deferred)button(actions,'走进三维校园',()=>init(true),'solid','walker')
   button(actions,'关于高中岛',about,'line','info')
 }
 function readBook(){
@@ -319,18 +342,18 @@ function size(){
   requestDraw(true)
 }
 function draw(){
-  if(!has3D||mode==='reading')return
+  if(!has3D||mode==='reading'||mode==='room')return
   world.update(mode==='photo'||reduced?0:clock)
   renderer.render(world.scene,camera)
 }
 function requestDraw(now=false){
-  if(!has3D)return
+  if(!has3D||mode==='room'||mode==='reading')return
   if(now)draw()
   if(!movingFrame&&!document.hidden&&mode!=='photo'&&mode!=='reading')movingFrame=requestAnimationFrame(frame)
 }
 function frame(t){
   movingFrame=null
-  if(document.hidden||dialog.open||!has3D||mode==='reading'||mode==='photo')return
+  if(document.hidden||dialog.open||!has3D||mode==='reading'||mode==='room'||mode==='photo')return
   const limit=mode==='walk'?60:24
   if(t>=nextFrame-.7){
     const dt=clamp((t-lastFrame)*.001,0,.08)
@@ -345,7 +368,14 @@ function frame(t){
   }
   if(mode==='walk'||!reduced)requestDraw()
 }
-function init(){
+function init(launchWalk=false){
+  if(!launchWalk&&['#desk','#desk-read','#read'].includes(location.hash)){
+    deferred=true
+    if(location.hash==='#read')readBook()
+    else visitRoom(location.hash==='#desk-read')
+    return
+  }
+  deferred=false
   try{
     tier=innerWidth<780||matchMedia('(pointer:coarse)').matches?'mid':'high'
     const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
@@ -376,7 +406,8 @@ function init(){
     })
     has3D=true
     const hash=location.hash.slice(1)
-    if(hash.startsWith('photo-')&&Object.hasOwn(SHOTS,hash.slice(6)))photo(hash.slice(6))
+    if(launchWalk)begin()
+    else if(hash.startsWith('photo-')&&Object.hasOwn(SHOTS,hash.slice(6)))photo(hash.slice(6))
     else if(hash==='read')readBook()
     else if(hash==='walk')begin()
     else intro()
@@ -443,7 +474,15 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('resize',size)
 window.addEventListener('hashchange',()=>{
   const key=location.hash.slice(7)
-  if(location.hash.startsWith('#photo-')&&Object.hasOwn(SHOTS,key))photo(key)
+  if(location.hash==='#desk'||location.hash==='#desk-read')visitRoom(location.hash==='#desk-read')
+  else if(location.hash==='#read')readBook()
+  else if(location.hash.startsWith('#photo-')&&Object.hasOwn(SHOTS,key)){
+    if(deferred)init()
+    else photo(key)
+  }else if(mode==='room'){
+    if(deferred)init()
+    else intro()
+  }
 })
 window.addEventListener('pagehide',remember)
 document.addEventListener('visibilitychange',()=>{

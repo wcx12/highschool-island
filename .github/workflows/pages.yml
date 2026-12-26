@@ -28,7 +28,9 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Check the project URL in the runner's Chrome
-        run: npm run test:pages
+        run: |
+          npm run test:pages
+          npm run test:cards -- touch
         env:
           BROWSER_CHANNEL: chrome
       - uses: actions/upload-pages-artifact@v4

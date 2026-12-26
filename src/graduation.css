@@ -1,0 +1,14 @@
+#sheet[data-kind=writer],#sheet[data-kind=ending],#sheet[data-kind=replace],#sheet[data-kind=graduation]{width:min(530px,calc(100% - 22px))}
+#sheet[data-kind=writer] #heading{font-size:clamp(22px,5vw,28px);margin-bottom:14px}
+.hy-envelope{padding:7px;background:#fffbef;border:1px solid #dcc59d;box-shadow:0 2px #d0b997;transform:rotate(-1deg);margin:20px 0}
+#paper .hy-limit{text-align:right;margin:-5px 1px 3px;line-height:1.4}
+#paper .hy-warn,#paper .hy-long{color:#983622;font-weight:600;font-size:14px}
+#paper .hy-warn:empty,#paper .hy-feedback:empty{display:none}
+.hy-add-leaf{display:flex;align-items:center;gap:8px;line-height:1.36;min-height:44px;font-size:15px;cursor:pointer}
+.hy-add-leaf input{accent-color:#1e5547;width:18px;height:18px;flex:none}
+#paper .hy-occasion{border:1px solid #d0baa0;border-radius:12px;background:linear-gradient(105deg,#f8ecd6,#f9edcf65);padding:12px 17px;margin:3px 0;box-shadow:0 2px 3px #4937130a}
+@media(max-width:410px){
+  #sheet[data-kind=writer] .sheet-inner,#sheet[data-kind=ending] .sheet-inner{padding:16px 17px 24px}
+  #sheet[data-kind=writer] textarea{min-height:96px;height:98px}
+  #sheet[data-kind=writer] .solid,#sheet[data-kind=writer] .line,#sheet[data-kind=ending] .solid,#sheet[data-kind=ending] .line{font-size:14px;padding:9px 14px}
+}

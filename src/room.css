@@ -1,0 +1,60 @@
+body:not([data-mode=room]) #room,body[data-mode=room] #hud,body[data-mode=room] canvas#campus{display:none}
+#room{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;z-index:4;background:#12232c;color:#fff0d0;isolation:isolate}
+#room[data-page=room]{overflow:hidden;background:radial-gradient(ellipse at 47% 50%,#7a6040 0,#292e31 60%,#0a1822 90%)}
+#room[data-page=room]:after{position:absolute;inset:0;pointer-events:none;content:"";background:linear-gradient(#0514249c 0%,transparent 31%,transparent 75%,#071824bb 100%);z-index:1}
+.room-nav{display:flex;position:relative;justify-content:space-between;align-items:center;gap:6px;padding:var(--top) var(--right) 6px var(--left);z-index:4}
+.room-link,.room-pin{min-height:44px;border:1px solid #f8ebcc61;border-radius:23px;color:#fff2d7;background:#142c30e8;padding:0 16px;font-weight:500;font-size:15px;box-shadow:0 5px 16px #0c12152b}
+.room-tag{font-size:13px;letter-spacing:.14em;text-shadow:0 2px 4px #172e36b8}
+.room-scene{position:absolute;inset:0;overflow:clip}
+.room-frame{position:absolute;left:50%;top:50%;width:min(100vw,159dvh);aspect-ratio:1100/692;translate:-50% -50%}
+.room-picture{width:100%;height:100%;display:block;mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent)}
+@media(max-aspect-ratio:8/5){
+ .room-picture{mask-image:linear-gradient(transparent,#000 10%,#000 88%,transparent)}
+ #room[data-page=room]{background:linear-gradient(#0f2434 0%,#1e304b 28%,#3f3741 57%,#3b2a27 73%,#101e28 100%)}
+}
+.room-label{position:absolute;pointer-events:none;top:calc(var(--top) + 68px);left:var(--left);text-shadow:0 1px 10px #131c27;z-index:2}
+.room-kicker{font-size:14px;letter-spacing:.13em;margin:0 0 9px}
+.room-heading{font:700 clamp(34px,4vw,54px)/1.26 var(--serif);letter-spacing:.06em;outline:none}
+.room-light,.room-dim{transition:opacity .46s}
+#room[data-lamp=off] .room-light,#room[data-lamp=on] .room-dim{opacity:0}
+.room-pin{position:absolute;translate:-50% -50%;box-shadow:0 2px 9px #3b1c104d;border:1px solid #f5cf8e85;z-index:3}
+.room-pin:after{position:absolute;content:"";display:block;width:7px;height:7px;bottom:-12px;left:calc(50% - 3px);background:#ffdd89;box-shadow:0 0 0 5px #bd632e7d;border-radius:50%}
+.room-switch{left:39%;top:21%}
+.room-letter{left:45.9%;top:63.3%;color:#482e1a;background:#fff3cf;border-color:#ffdaa4;font-weight:700}
+.room-book{left:65.2%;top:62.5%}
+.room-tip{position:absolute;bottom:var(--bottom);left:50%;width:max-content;max-width:calc(100% - 30px);translate:-50% 0;font:500 17px/1.8 var(--hand);color:#fff1cd;padding:6px 16px;border-radius:22px;background:#0d1a22c7;text-align:center;pointer-events:none;z-index:3}
+#room[data-page=journal]{background:linear-gradient(148deg,#143334,#2e4742 60%,#282d33)}
+.room-paper{width:min(560px,calc(100% - 26px));margin:22px auto var(--bottom);background:#fbf7ec;color:#173d38;border-radius:18px;box-shadow:0 12px 46px #0e132554;padding:clamp(19px,4vw,35px)}
+.room-paper .room-heading{font-size:clamp(25px,5vw,34px);text-shadow:none;margin-bottom:13px}
+.room-paper .room-kicker{color:#963f31;font-family:var(--hand);font-size:17px;font-weight:700}
+.room-boundary{margin:22px 0 13px;border-top:1px solid #d6d2bd;padding-top:14px;color:#53645c;font-size:13px}
+@media(max-aspect-ratio:11/10){
+ .room-frame{width:min(156vw,143dvh);top:53%}
+ .room-nav{padding-top:max(11px,env(safe-area-inset-top));padding-inline:max(11px,env(safe-area-inset-left)) max(11px,env(safe-area-inset-right))}
+ .room-link,.room-pin{gap:6px;padding:0 12px;font-size:14px}
+ .room-label{left:calc(var(--left) + 4px)}
+ .room-paper{margin-top:8px}
+ .room-tip{font-size:16px}
+ .room-book{left:68.2%}
+}
+@media(max-aspect-ratio:2/3){
+ .room-frame{width:176vw;top:54%}
+ .room-label{top:14%}
+ .room-tip{bottom:8%}
+ .room-switch{left:37.6%}
+ .room-book{left:67%}
+}
+@media(max-height:530px){
+ .room-nav{padding-top:10px}
+ .room-label{top:68px}
+ .room-heading{font-size:24px}
+ .room-kicker{font-size:12px}
+ .room-pin{font-size:13px;padding:0 10px}
+ .room-tip{font-size:14px;bottom:8px}
+ .room-paper{margin-top:4px}
+}
+@media(max-width:359px){
+ .room-link,.room-pin{font-size:13px;padding:0 10px}
+ .room-tag{font-size:12px;letter-spacing:0}
+ .room-paper{padding:16px}
+}

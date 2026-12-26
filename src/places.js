@@ -1,4 +1,5 @@
 import {trackPin} from './oval.js'
+import {galleryPoint} from './promenade.js'
 import {entranceStop} from './district.js'
 // A deliberately compressed walk between photographed scenes. Positions describe this game only.
 export const places=[
@@ -11,7 +12,7 @@ export const places=[
   {id:'avenue',name:'梧桐大道',short:'梧桐',...entranceStop(-14.8,-69),range:6,stamp:'叶脉',action:'拾一片梧桐叶',
     intro:'一边是树和长栏杆，一边是石墙。越往上走，操场上的声音越清楚。',
     detail:'路旁有三片不同颜色的叶子。挑一片夹进书页，留到毕业再打开。'},
-  {id:'gallery',name:'巴蜀长廊',short:'长廊',...entranceStop(-37.6,-151.63,Math.PI+.27),range:5.39,stamp:'秋光',action:'看一眼树影',photo:'avenue',
+  {id:'gallery',name:'巴蜀长廊',short:'长廊',...galleryPoint,range:5.39,stamp:'秋光',action:'看一眼树影',photo:'avenue',
     intro:'手掌贴着深色扶手走，乳白色的嵌板一块块从手下过去。',
     detail:'坡道绕过石墙。最后一点阳光落在树梢上，满路的叶子亮起来。'},
   {id:'track',name:'田径场',short:'跑道',...trackPin,range:10.6,photo:'curve',stamp:'一圈',action:'去跑道上',
