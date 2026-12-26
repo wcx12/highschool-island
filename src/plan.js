@@ -37,7 +37,8 @@ export const SHOTS={
   nocturne:{title:'自习课的灯',label:'钟楼夜色',camera:night,base:HALL,focus:[37,25,-191,38],sky:'noir',lens:'night'},
   ...libraryShots,...studyShots,
   pool:{title:'天花板下的水光',label:'游泳馆',camera:swimming.camera,base:[0,0,0],interior:true},
-  readingHall:{title:'留到一百零三页',label:'阅览室',camera:inside.view,base:[0,0,0],interior:true}
+  readingHall:{title:'留到一百零三页',label:'阅览室',camera:inside.view,base:[0,0,0],interior:true},
+  festival:{title:'九十周年 · 临时布景',label:'校庆留影',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[57,7,-168,23],sky:'sun'}
 }
 export function setPlate(cam,shot,w,h){
   const {camera:c,base}=shot

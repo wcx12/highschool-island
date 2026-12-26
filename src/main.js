@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {classify,makeDisplay,readDisplay,writeDisplay,displayOptions} from './quality.js'
 import {buildWorld} from './world.js'
+import {makeFestival} from './festival.js'
+import {caption,takePicture,darkroom} from './prints.js'
 import {makePortraitLens} from './portrait-lens.js'
 import {SHOTS,setPlate} from './plan.js'
 import {SKIES} from './light.js'
@@ -36,7 +38,7 @@ const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
 const storage=createSave(),state=storage.state
 let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader,pool,showers
 let lost=false,wasBusy=false,starBook=null,starsRead=false,sailing=null,boatRead=false
-let court=null,practice=null,courtRead=false
+let festival=null,court=null,practice=null,courtRead=false
 let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
 let tier='high',movingFrame=null,toastTimer,has3D=false
@@ -48,12 +50,19 @@ function message(text){
   clearTimeout(toastTimer)
   toastTimer=setTimeout(()=>{$('toast').hidden=true},3100)
 }
+let clearPrint=null
+function releasePrint(){
+  clearPrint?.()
+  clearPrint=null
+}
 function close(){
+  releasePrint()
   if(dialog.open)dialog.close()
   if(!reading&&has3D&&mode!=='room')canvas.focus({preventScroll:true})
   lastFrame=performance.now();nextFrame=lastFrame;wasBusy=false;requestDraw()
 }
 function panel(chapter,title,kind){
+  releasePrint()
   walk?.release()
   reader?.release()
   paper.replaceChildren()
@@ -89,6 +98,7 @@ function updateUI(){
 function setMode(value){
   if(mode==='walk'&&value!=='walk')showers?.clear()
   if(mode==='photo'&&shotKey==='pool'||mode==='boat')pool?.release()
+  if(festival)festival.visible=false
   if(mode==='hoops')practice?.leave()
   if(mode==='rest')quiet?.hide()
   if(mode==='library')reader?.release()
@@ -134,8 +144,12 @@ function photo(key){
   if(mode==='walk')remember()
   if(mode!=='photo')underPhoto=mode
   close();setMode('photo');shotKey=key
+  if(key==='festival'){
+    festival??=makeFestival(world)
+    festival.visible=true
+  }
   $('shotTitle').textContent=SHOTS[key].label
-  $('lens').textContent=(key==='zhengxin'?'校方旧照  /  2019 · ':'黄花园  /  取景 ')+String(Object.keys(SHOTS).indexOf(key)+1).padStart(2,'0')
+  $('lens').textContent=(key==='zhengxin'?'校方旧照  /  2019 · ':key==='festival'?'临时布景  /  2023 · ':'黄花园  /  取景 ')+String(Object.keys(SHOTS).indexOf(key)+1).padStart(2,'0')
   for(const b of $('strip').children)b.setAttribute('aria-current',String(b.dataset.key===key))
   size();body.dataset.ready=key
 }
@@ -366,6 +380,7 @@ function place(p){
     rainAction.hidden=state.wishes.hall!=='umbrella'
     rainAction.id='takeUmbrella'
   }
+  if(p.id==='bodhi'&&has3D&&!reading)button(row(),'回到 2023 · 校庆留影',()=>photo('festival'),'line','camera')
   if(p.id==='clock'){
     nightMark(paper,state.wishes.stars)
     button(row(),'到钟楼下画星图',drawStars,'solid','moon')
@@ -405,6 +420,7 @@ function toRoom(reader=false){
   else location.hash=hash
 }
 function visitRoom(reader){
+  releasePrint()
   if(mode==='walk')remember()
   if(dialog.open)dialog.close()
   setMode('room')
@@ -455,6 +471,7 @@ function about(){
 }
 function settings(){
   panel('高中岛　/　偏好','散步选项','settings')
+  if(mode==='walk')option('拍下此刻','按现在的视角，保存一张校园照','camera',printView)
   option('时光与天气',SKIES[state.sky].label,'sun',weather)
   option('画面与耗电',displayOptions[display.choice][0],'camera',qualityMenu)
   if(walk)option('路上的同学',walk.friends.enabled?'显示中 · 可点同学打招呼':'已隐藏 · 点此重新显示','walker',()=>{
@@ -489,12 +506,25 @@ function help(){
   panel('高中岛　/　操作','怎么散步','help')
   paragraph('用 WASD 或方向键行走，按住 Shift 跑步，按 R 切换。也可以点路面前往，手机左下角摇杆推到底会加速。')
   paragraph('拖动画面或用 I J K L 环顾，滚轮或双指缩放。C 回正，P 第一人称，G 俯视，H 挥手。遇到同学时，轻点同学或右下角的挥手图案，听听回应。')
-  paragraph('M 选地点，E 或 F 互动，J 和 L 可左右看。Esc 关面板或停下。取景时按 H 隐藏界面，再按一次恢复。')
+  paragraph('M 选地点，E 或 F 互动，J 和 L 可左右看。Esc 关面板或停下。取景时按 H 隐藏界面，再按一次恢复。取景时按 S 保存照片。')
   button(row(),'知道了',close,'solid','check')
+}
+function printView(){
+  if(!has3D||lost||!['walk','photo','welcome'].includes(mode))return
+  const key=mode==='photo'?shotKey:mode==='welcome'?'gate':'walk'
+  const meta=caption(key,walk.near?.name)
+  panel('高中岛　/　留影',meta.title,'print')
+  try{
+    const shot=takePicture({renderer,camera,tier,key,draw})
+    clearPrint=darkroom({paper,shot,meta,button,close})
+  }catch{
+    paragraph('这张照片没能保存。请先回到画面，再试一次。','muted')
+    button(row(),'返回',close,'solid','back')
+  }
 }
 function album(){
   panel('高中岛　/　取景簿','沿着照片看校园','photos')
-  paragraph('这里的景色在三维校园里实时绘制。进入后可以切到净画面，轻点画面即可恢复。','muted')
+  paragraph('这里的景色在三维校园里实时绘制。点“留影”可以保存照片。点“净画面”隐藏界面，轻点画面即可恢复。','muted')
   for(const k of Object.keys(SHOTS))option(SHOTS[k].label,SHOTS[k].title,'camera',()=>photo(k))
 }
 
@@ -767,6 +797,7 @@ $('diary').onclick=journal
 $('view').onclick=()=>walk.cycle()
 $('gallery').onclick=album
 $('return').onclick=leavePhoto
+$('printPicture').onclick=printView
 $('stop').onclick=()=>walk.stopAuto()
 $('pauseLap').onclick=pauseLap
 $('center').onclick=()=>walk.center()
@@ -811,6 +842,7 @@ window.addEventListener('keydown',e=>{
   }
   if(mode==='photo'){
     if(e.code==='KeyH')body.toggleAttribute('data-clean')
+    if(e.code==='KeyS'&&!e.repeat)printView()
     if(e.code==='Escape')leavePhoto()
     return
   }
