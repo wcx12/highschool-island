@@ -65,5 +65,5 @@ export function terraceGarden(root){
     const x=32.84+r(0,4.13),z=47+i*3.99
     tree(b,x,0,z,r(8,13),r(6.73,9.2),'fresh',351+i,1)
   }
-  for(let i=0;i<6;i++)tree(b,-36+r(-2,2),0,46+i*5.51,r(7,13),r(7,11),'banyan',3175+i,1)
+  // The path to the folded courtyard continues between the existing right grove and the square frames.
 }

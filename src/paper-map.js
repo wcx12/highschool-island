@@ -3,8 +3,8 @@ import {places,nearestPlace} from './places.js'
 import {rng,PI} from './math.js'
 
 // A souvenir drawing, with deliberately folded distances and no geographic coordinates.
-const positions={track:[65,76],clock:[185,63],hall:[316,43],bodhi:[294,130],gallery:[143,148],
-  pavilion:[431,132],avenue:[328,210],motto:[425,277],gate:[213,276],quay:[62,270]}
+const positions={track:[59,62],clock:[185,57],hall:[311,47],bodhi:[308,138],gallery:[122,156],jingyuan:[215,177],
+  pavilion:[431,139],avenue:[327,232],motto:[427,277],gate:[213,276],quay:[62,270]}
 function sketch(){
   const r=rng(511)
   const rect=(x,y,w,h,c,rad=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+c+'"/>'
@@ -21,7 +21,7 @@ function sketch(){
   svg+='<g stroke-width="1.6" stroke="#9bb284" opacity=".61">'
   for(let j=0;j<5;j++)svg+='<path d="M-5 '+(132+j*6)+'Q89 '+(125+j*5)+' 136 '+(180+j*6)+'T332 '+(173+j*6)+'T527 '+(200+j*7)+'"/>'
   svg+='</g>'
-  const route='M46 264L113 247Q151 224 175 255L211 276Q293 275 342 261T419 275Q400 219 328 211Q393 183 431 132Q368 103 295 131L224 122Q181 105 186 65L72 76L61 125Q93 142 143 148Q191 145 224 122M295 130L316 43'
+  const route='M46 264L113 247Q151 224 175 255L211 276Q293 275 342 261T419 275Q400 219 328 211Q393 183 431 132Q368 103 295 131L224 122Q181 105 186 65L72 76L61 125Q93 142 143 148Q191 145 224 122M295 130L316 43M431 132Q363 175 215 177L143 148'
   svg+='<path d="'+route+'" stroke="#ccb884" stroke-width="19" stroke-linecap="round"/><path d="'+route+'" stroke="#fff4ce" stroke-width="14" stroke-linecap="round"/>'
   const tree=(x,y,size,k=0)=>{
     let v=circle(x+2,y+4,size,'#386b4938')
@@ -52,6 +52,7 @@ function sketch(){
   svg+=house(208,26,162,37,12)+house(174,16,30,49,3)+circle(189,30,10,'#f8e5b6')
   svg+='<path d="M189 24V30L195 32" stroke="#774836" stroke-width="1.8"/>'
   svg+=house(381,66,107,21,8)+house(388,249,78,16,6)
+  svg+=house(174,158,79,22,4)+tree(196,178,9,1)+tree(212,177,8,1)+tree(231,177,8,1)
   svg+=tree(291,105,25,0)+tree(277,94,17,1)+tree(301,91,19,3)
   svg+=rect(173,238,12,32,'#ca9c73')+rect(241,238,12,32,'#ca9c73')
   svg+='<path d="M171 241Q213 249 255 241" stroke="#976547" stroke-width="9"/>'

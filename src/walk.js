@@ -31,6 +31,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   function preferredPitch(){
     const site=nearestPlace(p,true)
     if(mode==='follow'&&site?.id==='quay')return -.216
+    if(mode==='follow'&&site?.id==='jingyuan')return .271
     if(mode==='follow'&&['hall','clock','bodhi'].includes(site?.id))return .116
     return pitchDefault[mode]
   }

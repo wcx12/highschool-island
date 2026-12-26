@@ -14,6 +14,8 @@
 
 午休可以到[勖艾亭](https://wcx12.github.io/highschool-island/#photo-pavilion)看飞檐，沿台阶坐进亭子，等同桌来分一盒饭。
 
+[静远楼甲](https://wcx12.github.io/highschool-island/#photo-jia)和[静远楼乙](https://wcx12.github.io/highschool-island/#photo-yi)的外观分别参考[校方两幅照片](https://bashu.com.cn/BsNew/8992)。在地图选择“静远”可给写生簿上色。画好以后点击“夹进手记”，下次可以在手记里重看、改色或保存为 PNG。庭院布置与楼间关系为游戏创作。
+
 ## 毕业日与大学来信
 
 从手记或江边小站进入“毕业日”。可以跳过、仅下载，或把一张卡留在浏览器。可选附上你挑选的梧桐叶。卡片采用 UTF-8 JSON，一张卡最多 240 个 Unicode 码点。文件和本地副本均为明文，请避免写入个人隐私。

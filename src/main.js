@@ -381,7 +381,7 @@ function size(){
         camera.updateProjectionMatrix()
       }
     }
-    world.light.set(shot.sky,shot.arrival?angle:0)
+    world.light.set(shot.sky,shot.arrival?angle:shot.turn||0)
     world.light.focus(...shot.focus,true)
   }
   requestDraw(true)

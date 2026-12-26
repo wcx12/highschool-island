@@ -23,7 +23,7 @@ function grain(g,w,h,amplitude,seed=6) {
 }
 
 // Neutral-valued colour maps take their final stone or paving colours from vertex tints.
-function stoneTex({cols=5,rows=5,stagger=0,seam=1.6,noise=7,shift=7,wash=3,pore=.004,size=512,seed=67}={}) {
+export function stoneTex({cols=5,rows=5,stagger=0,seam=1.6,noise=7,shift=7,wash=3,pore=.004,size=512,seed=67}={}) {
   return canvasTexture(size,size,(g,w,h)=>{
     const r=rng(seed)
     const u=w/cols,v=h/rows

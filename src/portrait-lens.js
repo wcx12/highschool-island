@@ -9,7 +9,7 @@ void main() {
 const fragment=`
 uniform sampler2D sceneColor,sceneDepth;
 uniform vec2 pixel,focus;
-uniform float nearClip,farClip,frameScale;
+uniform float nearClip,farClip,frameScale,glare;
 uniform vec2 flare;
 varying vec2 tex;
 float depth(vec2 p){
@@ -51,12 +51,25 @@ void main(){
   // A small bloom from the light gap in the canopy. Aspect comes from the actual buffer.
   vec2 q=(tex-flare)/size;
   float d=length(q);
-  color+=vec3(1.12,1.094,.97)*(.892*exp(-d*9.4)+.58*exp(-d*23.));
-  color+=vec3(.64,.64,.38)*.145*exp(-abs(q.y)*235.)*exp(-abs(q.x)*3.8);
-  // Light from the upper sky is stronger behind the foliage than under the eaves.
-  float sky=smoothstep(.56,.966,(tex.y-.5)/frameScale+.5)*smoothstep(10.,15.,center);
-  color+=sky*vec3(.16,.229,.087);
-  color=vec3(.002,.002,.004)+color*vec3(1.018,1.047,1.067);
+  if(glare>.5){
+    // Veiling glare and two broad lens reflections in the backlit courtyard.
+    vec2 ref=(.5-flare)/size;
+    vec2 g=q-ref*.818;
+    vec2 h=q-ref*.64;
+    color*=vec3(.879,.915,.954);
+    float leaf=1.-smoothstep(16.,47.,center);
+    color=mix(color,color*vec3(1.5,1.37,.31),leaf);
+    color+=vec3(.96,.89,.314)*(.402*exp(-d*6.8)+.034*exp(-d*d*3.84));
+    color+=vec3(.419,.534,.714)*.94*exp(-dot(h,h)*27.);
+    color+=vec3(.98,.874,.348)*.274*exp(-dot(g,g)*169.);
+    color+=vec3(.106,.148,.226)*exp(-dot(q-ref*.367,q-ref*.367)*59.);
+  }else{
+    color+=vec3(1.12,1.094,.97)*(.892*exp(-d*9.4)+.58*exp(-d*23.));
+    color+=vec3(.64,.64,.38)*.145*exp(-abs(q.y)*235.)*exp(-abs(q.x)*3.8);
+    float sky=smoothstep(.56,.966,(tex.y-.5)/frameScale+.5)*smoothstep(10.,15.,center);
+    color+=sky*vec3(.16,.229,.087);
+    color=vec3(.002,.002,.004)+color*vec3(1.018,1.047,1.067);
+  }
   color+=.013*(noise(gl_FragCoord.yx)-.5);
   gl_FragColor=vec4(color,1.);
   #include <tonemapping_fragment>
@@ -65,7 +78,7 @@ void main(){
 export function makePortraitLens(){
   const dim=new T.Vector2(),source=new T.Vector3()
   const uniforms={
-    sceneColor:{value:null},sceneDepth:{value:null},nearClip:{value:.055},farClip:{value:740},frameScale:{value:1},
+    sceneColor:{value:null},sceneDepth:{value:null},nearClip:{value:.055},farClip:{value:740},frameScale:{value:1},glare:{value:0},
     pixel:{value:new T.Vector2()},focus:{value:new T.Vector2(10.2,72)},flare:{value:new T.Vector2(.4,.96)}
   }
   const material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
@@ -86,6 +99,9 @@ export function makePortraitLens(){
       uniforms.sceneDepth.value=target.depthTexture
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
+    uniforms.glare.value=plate.lens==='glare'?1:0
+    if(uniforms.glare.value)uniforms.focus.value.set(53,37)
+    else uniforms.focus.value.set(10.2,72)
     uniforms.frameScale.value=Math.min(1,dim.x/dim.y*plate.camera.height/plate.camera.width)
     uniforms.nearClip.value=camera.near
     uniforms.farClip.value=camera.far

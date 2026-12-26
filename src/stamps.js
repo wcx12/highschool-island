@@ -30,7 +30,9 @@ function clockFace(paper,state,mark){
   }
   task.append(value,label,step);area.append(task);paper.append(area);update()
 }
+import {sketchBook} from './sketch.js'
 export function memoryChoice(paper,p,state,onMark){
+  if(p.id==='jingyuan'){sketchBook(paper,state.wishes.jingyuan,onMark);return}
   if(!Object.hasOwn(fragments,p.id))return
   const area=document.createElement('section')
   area.className='memory-choice'

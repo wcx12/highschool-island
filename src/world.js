@@ -12,6 +12,7 @@ import {athletics} from './athletics.js'
 import {cityMaterials,cityWest} from './city.js'
 import {fieldBank} from './bank.js'
 import {avenue} from './avenue.js'
+import {courtyard} from './jingyuan.js'
 import {buildPavilion} from './pavilion.js'
 import {buildSlope} from './slope.js'
 import {riverScene} from './river.js'
@@ -35,6 +36,7 @@ export function buildWorld(renderer,tier='high'){
   avenue(root)
   buildSlope(arrival)
   buildPavilion(arrival)
+  courtyard(root)
   const river=riverScene(arrival,light)
   terraceGarden(root)
   root.finish()

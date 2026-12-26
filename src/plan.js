@@ -6,6 +6,7 @@ import {angle,high,yardFocus,yardVector} from './district.js'
 import plaza from './plaza.json' with {type:'json'}
 import {promenade,laneCamera} from './promenade.js'
 import overlook from './overlook.json' with {type:'json'}
+import {jia,yi,courtShot} from './jingyuan-plan.js'
 import {pavilion as pad} from './garden-plan.js'
 // X increases to the right of the gate photograph, -Z is the inward game axis.
 // Relative distances outside the photographed courtyards are artistic connections.
@@ -24,7 +25,10 @@ export const SHOTS={
   overlook:{title:'从高处看树',label:'楼前俯瞰',camera:overlook,base:HALL,focus:[54,13,-181,58],sky:'sun'},
   motto:{title:'鹿鸣广场',label:'校训墙',camera:plaza.camera,base:MURAL,arrival:true,focus:yardFocus(5,5,-36,34),sky:'bodhi'},
   avenue:{title:'树影和石墙',label:'巴蜀长廊',camera:{...laneCamera,x:-laneCamera.z,z:laneCamera.x,yaw:laneCamera.yaw-90},base:[promenade.x,high+promenade.lift,promenade.z],focus:[promenade.x+18,high+4,promenade.z+4,46],sky:'autumn'},
-  pavilion:{title:'午休的木靠背',label:'勖艾亭',camera:pad.camera,base:[pad.x,high+pad.lift,pad.z],arrival:true,focus:yardFocus(pad.x,high+3,pad.z,16.7),sky:'garden',lens:true,glow:yardVector(pad.x-1.56,high+pad.lift+7.4,pad.z-5.8)}
+  pavilion:{title:'午休的木靠背',label:'勖艾亭',camera:pad.camera,base:[pad.x,high+pad.lift,pad.z],arrival:true,focus:yardFocus(pad.x,high+3,pad.z,16.7),sky:'garden',lens:true,glow:yardVector(pad.x-1.56,high+pad.lift+7.4,pad.z-5.8)},
+  jia:{...courtShot(jia,'静远楼甲','叶缝里的光','haze'),lens:'glare',
+    glow:[jia.base[0]+21.352,high+21.313,jia.base[2]-17.575]},
+  yi:courtShot(yi,'静远楼乙','一排圆树','square')
 }
 export function setPlate(cam,shot,w,h){
   const {camera:c,base}=shot

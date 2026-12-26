@@ -1,5 +1,7 @@
 // The player's own writing is kept separately from these fixed, fictional memories.
+import {landscapeKeys} from './art-colors.js'
 export const fragments={
+  jingyuan:landscapeKeys,
   motto:[
     ['公','公','讨论到一半，等最后排的同学把话讲完。'],
     ['正','正','把一道自己也没想明白的题圈起来，明天再问一次。'],
