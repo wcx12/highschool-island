@@ -14,6 +14,7 @@ import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
 import {activities} from './after-school.js'
 import {makeGraduation} from './graduation.js'
+import {yearbook} from './yearbook.js'
 import {flightPage} from './flight-page.js'
 import {makeStars,nightMark} from './stargaze.js'
 import {bookChoice} from './loan.js'
@@ -520,6 +521,14 @@ function place(p){
   option('下一站 · '+next.name,reading?'阅读下一页':'跟随路线上路','route',()=>go(next))
   button(row(),reading?'回到手记':'继续散步',reading?readBook:close,'line','back')
 }
+function printYearbook(){
+  panel('高中岛　/　放学手记','毕业纪念页','yearbook')
+  clearPrint=yearbook({paper,button,back:journal,stamps:state.stamps,wishes:state.wishes})
+}
+function keepsakeLink(){
+  const b=option('毕业纪念页','选两段手记和一幅封面，保存为图片','photos',printYearbook)
+  b.dataset.open='yearbook'
+}
 function graduationOption(){
   const b=option('毕业日 · 明信片',state.ended?'重读、补写或去大学岛收信':'写给未来的自己，也可以跳过','letter',graduation)
   b.classList.add('hy-occasion')
@@ -537,7 +546,7 @@ function visitRoom(reader){
   room??=makeRoom($('room'),{back:()=>{location.hash='read'},route:toRoom})
   room.paint(reader)
 }
-const graduation=makeGraduation({paper,panel,option,button,row,paragraph,journal,storage,desk:toRoom,
+const graduation=makeGraduation({paper,panel,option,button,row,paragraph,journal,storage,desk:toRoom,keepsakeLink,
   walkBack:actions=>{if(has3D)button(actions,'继续散步',()=>begin(),'line','walker')}})
 function activityLink(){
   const b=option('课后活动','直接去玩，也可以随时回来','plane',showActivities)
@@ -574,6 +583,7 @@ function journal(){
   sealStrip(paper,places,state,place)
   graduationOption()
   activityLink()
+  keepsakeLink()
   for(const p of places)option(p.name,fragment(state,p.id)?.[2]||(state.stamps.includes(p.id)?'已收集 · '+p.stamp:p.action),
     state.stamps.includes(p.id)?'check':'point',()=>place(p))
   if(storage.status!=='ok')paragraph('当前使用临时记录，关闭页面后不会写入。','muted')
@@ -904,10 +914,11 @@ function restoredContext(){
   if(!dialog.open)canvas.focus({preventScroll:true})
 }
 function init(launchWalk=false){
-  if(!launchWalk&&['#desk','#desk-read','#read','#sources'].includes(location.hash)){
+  if(!launchWalk&&['#desk','#desk-read','#read','#sources','#yearbook'].includes(location.hash)){
     deferred=true
     if(location.hash==='#read')readBook()
     else if(location.hash==='#sources'){readBook();photoIndex()}
+    else if(location.hash==='#yearbook'){readBook();printYearbook()}
     else visitRoom(location.hash==='#desk-read')
     return
   }
@@ -1034,6 +1045,7 @@ $('more').onclick=()=>reading?journal():settings()
 $('hide').onclick=()=>body.setAttribute('data-clean','')
 canvas.addEventListener('click',()=>{if(mode==='photo'&&body.hasAttribute('data-clean'))body.removeAttribute('data-clean')})
 function dismissSheet(){
+  if(dialog.dataset.kind==='yearbook'){journal();return}
   if(['source','sources'].includes(dialog.dataset.kind)){
     if(reading)journal()
     else {
@@ -1117,6 +1129,7 @@ window.addEventListener('hashchange',()=>{
   if(location.hash==='#desk'||location.hash==='#desk-read')visitRoom(location.hash==='#desk-read')
   else if(location.hash==='#read')readBook()
   else if(location.hash==='#sources'){readBook();photoIndex()}
+  else if(location.hash==='#yearbook'){readBook();printYearbook()}
   else if(location.hash==='#walk'){
     if(deferred)init(true)
     else begin()
@@ -1153,7 +1166,7 @@ function openCampus(){
 }
 // Let the loading illustration reach the screen before generating the meshes.
 // Text and room entries can start immediately without allocating WebGL.
-if(['#read','#sources','#desk','#desk-read'].includes(location.hash))openCampus()
+if(['#read','#sources','#yearbook','#desk','#desk-read'].includes(location.hash))openCampus()
 else{
   $('hud').inert=true
   requestAnimationFrame(()=>requestAnimationFrame(openCampus))

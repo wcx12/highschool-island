@@ -11,7 +11,7 @@ function download(card){
   }finally{setTimeout(()=>URL.revokeObjectURL(url),45000)}
 }
 // Skip, local save and export-only are separate player choices.
-export function makeGraduation({paper,panel,option,button,row,paragraph,journal,storage,desk,walkBack}){
+export function makeGraduation({paper,panel,option,button,row,paragraph,journal,storage,desk,walkBack,keepsakeLink}){
   const state=storage.state
   let out
   function open(){
@@ -25,6 +25,7 @@ export function makeGraduation({paper,panel,option,button,row,paragraph,journal,
     if(out.card)option('重读毕业明信片',out.status==='temporary'?'仅在本页保留':'打开本机原件，再下载一份','letter',()=>end(out.card,'saved'))
     option(out.card?'另写一张':'给以后写张明信片','写下此刻想留住的一句话','stamp',()=>write())
     option('不写，去下一站','可以随时回来补写','route',()=>end(null,'skip'))
+    keepsakeLink?.()
     button(row(),'回到手记',journal,'line','back')
   }
   function markEnd(){
@@ -146,6 +147,7 @@ export function makeGraduation({paper,panel,option,button,row,paragraph,journal,
     universityLink(paper)
     option('备用 · 大学岛 · 第一间房','高中岛内的演示，可离线体验','letter',()=>desk(false))
     option('备用 · 大学手记 · 阅读版','高中岛内的演示，直接看信','book',()=>desk(true))
+    keepsakeLink?.()
     const back=row()
     button(back,'回到高中手记',journal,'line','back')
     if(walkBack)walkBack(back)
