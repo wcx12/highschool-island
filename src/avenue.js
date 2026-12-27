@@ -1,10 +1,13 @@
-import {PI,TAU,rng,lerp,clamp} from './math.js'
-import {shade,blend,rectUV} from './mesh.js'
-import {promenade,laneD,leftAt,pathLift} from './promenade.js'
+import {PI,TAU,rng,lerp} from './math.js'
+import {shade,blend} from './mesh.js'
+import {promenade,laneD,leftAt,pathLift,crestRun,stairStart} from './promenade.js'
 import {high} from './district.js'
 import {shrub,card} from './trees.js'
+import {galleryBed,galleryPlantings,soil} from './gallery-bed.js'
+import {ironwork,stoneBand,galleryLantern} from './gallery-iron.js'
+import {galleryBark,branchTip,currentLeaves,leafPaint,twigFan,sideShoots} from './gallery-autumn.js'
 
-const dark='#4b3531',light='#c0a683',brass='#98704d'
+const dark='#5d484b',brass='#98704d'
 const {x:originX,z:originZ,start,end}=promenade
 const d=laneD
 function glass(b){
@@ -12,7 +15,11 @@ function glass(b){
     const color=g.createLinearGradient(0,0,0,h)
     color.addColorStop(0,'#b7d2d2');color.addColorStop(.5,'#f1f9f3');color.addColorStop(1,'#c9e4e1')
     g.fillStyle=color;g.fillRect(0,0,w,h)
-    g.translate(w/2,h/2);g.strokeStyle='#91abac';g.fillStyle='#829fa6'
+    const rims=g.createLinearGradient(0,0,w,0)
+    for(const [k,c] of [[0,'#483436d9'],[.056,'#77808124'],[.5,'#eefff801'],[.939,'#777f8224'],[1,'#553f3dd9']])rims.addColorStop(k,c)
+    g.fillStyle=rims;g.fillRect(0,0,w,h)
+    g.shadowColor='#466674a6';g.shadowBlur=14
+    g.translate(w/2,h/2);g.strokeStyle='#a2bbbf';g.fillStyle='#91b2bb'
     for(const [r,l] of [[136,4.2],[121,2],[96,6]]){
       g.beginPath();g.arc(0,0,r,0,TAU);g.lineWidth=l;g.stroke()
     }
@@ -97,65 +104,75 @@ export function leafScatter(b,x,y,z,heading,size,ink){
   card(b,[x,y,z],[yaw,.006,tilt],[tilt,.011,-yaw],ink,'fallen-plane-leaf',[0,1,0])
 }
 
-// The first forks in the long-lens view alternate between pale narrow trunks.
-// Only their screen positions are observed. Vary the growth of the branches by seed.
-const nearRow=[[-1.9,2.38,4.4,.078],[-.96,1.73,4.92,.126],[-.61,3.93,3.66,.114],
-  [-.76,5.93,4.52,.104],[-.79,7.25,3.98,.089],[-1,10.89,4.5,.125],
-  [-.69,11.22,5.36,.083],[-.64,12.84,3.98,.095],[-1,15.38,4.98,.122]]
 function galleryTrunk(b,i,x,w,split,r){
   const y=high,pick=rng(8150+i*32)
-  const pale='#d4be84',deep='#886642',patch='#fff2c7'
-  const go=(a,d,r,s,color)=>b.tube(a,d,r,s,color,'bark',b.palette.low?5:7,
-    {smooth:true,height:Math.abs(a[1]-d[1]),repeat:Math.max(.23,TAU*r)})
+  const pale=shade(i===1?'#ebbd5d':'#f0ebbd',i===1?.89:1.08),deep='#925c34',patch='#fff2c7'
+  const go=(a,d,r,s,color)=>{
+    const mottle=r>.019
+    const start=mottle?Math.min(.92,Math.max(.033,(a[1]-y)*.052+.019*i)):0
+    b.tube(a,d,r,s,color,mottle?'plane-mottle':'bark',b.palette.low?5:r<.032?4:7,
+      {smooth:true,v:start,height:mottle?Math.min(1-start,Math.abs(a[1]-d[1])*.094):1,repeat:1,
+        radial:(n,t)=>1+.063*Math.sin(3*t+1.74*i+.81*a[1])})
+  }
   const fork=[x,y+split,-w]
   const foot=[x+pick(-.24,.19),y-.1,-w+pick(-.29,.19)]
   const knee=[x+pick(-.08,.08),y+split*.68,-w+pick(-.07,.09)]
-  go(foot,knee,r*1.45,r*1.07,pale)
-  go(knee,fork,r*1.099,r,pale)
-  b.contact(foot[0],y,foot[2],2.3,2.2,.65)
-  const fire=clamp((w-20)/24)
-  const yellows=['#d4b022','#f7dc46','#b7c642','#e59933','#f0d64c']
+  const turn=rng(355+i*51)
+  const ankle=foot.map((value,n)=>lerp(value,knee[n],.415))
+  ankle[0]+=turn(-.09,.075);ankle[2]+=turn(-.034,.092)
+  const wrist=knee.map((v,k)=>lerp(v,fork[k],.543))
+  wrist[0]+=turn(-.074,.08);wrist[2]+=turn(-.042,.071)
+  go(foot,ankle,r*1.31,r*1.05,pale)
+  go(ankle,knee,r*1.08,r*.92,pale)
+  go(knee,wrist,r*.943,r*.84,pale)
+  go(wrist,fork,r*.867,r*.92,pale)
+  b.orb(...wrist,r*.91,.114,r*.926,pale,'plane-mottle',6,4,.085)
+  b.orb(...fork,r*1.02,.136,r*1.05,pale,'plane-mottle',6,4,.144)
+  sideShoots(b,i,knee,fork,y,card)
+  b.contact(foot[0],y+soil,foot[2],1.39,1.57,.81)
   for(let j=0;j<4;j++){
     const k=j*PI/2+pick(-.65,.65)
     const length=pick(1.18,2.31)
     const dx=Math.cos(k)*length,dz=Math.sin(k)*length
-    const h=pick(8.1,11.52)+(i<3?1.37:0)
-    const joint=[x+dx*pick(.21,.55),y+split+pick(.66,1.83),-w+dz*.45]
-    const top=[x+dx,y+h,-w+dz]
-    go(fork,joint,r*pick(.46,.7),.036,j%3?pale:deep)
-    go(joint,top,.042,.015,j%3?pale:deep)
-    const paint=blend(yellows[(i+j*2)%5],j%3?'#ef6b22':'#f7a328',fire)
-    const size=pick(1.37,2.28)
+    const h=pick(8.1,11.52)+(i<3?1.37:i>=11&&i<17?-.39:0)
+    const joint=[x+dx*pick(.173,.48),y+split+pick(.52,1.56),-w+dz*.41]
+    const top=branchTip(x,y+h,-w,w,dx,dz)
+    const thickness=i<2 ? .946 : (i===3||i===6) ? .867 : .617
+    go(fork,joint,r*pick(.29,.47)*thickness,.025*thickness,j%3?pale:deep)
+    go(joint,top,.027*thickness,.009,j%3?pale:deep)
+    twigFan(b,i,j,joint,top,y,card)
+    const paint=currentLeaves(i,j,w)
+    const size=pick(1.245,2.09)
     for(let n=0;n<4;n++){
       const E=[top[0]+pick(-1.18,1.18),top[1]+pick(-1.44,1.25),top[2]+pick(-1.07,1.15)]
-      go(n%2?joint:top,E,.019,.006,deep)
+      go(n%2?joint:top,E,.011,.003,deep)
     }
     const amount=b.palette.low?15:30
     for(let n=0;n<amount;n++){
       const a=pick(0,TAU),u=Math.cos(a),v=Math.sin(a)
       const h=pick(-1,1),reach=size*Math.sqrt(1-h*h)*Math.sqrt(pick())
       const pos=[top[0]+u*reach,top[1]+h*size*1.32,top[2]+v*reach]
-      const factor=pick(.47,.84)*(b.palette.low?1.31:1)
-      const tint=shade(blend(paint,n%3?'#ffdf32':'#c23c16',pick(.08,.46)),pick(1.29,3.18))
+      const factor=pick(.288,.54)*(b.palette.low?1.31:1)
+      const tint=leafPaint(paint,w,n,pick(.08,.46),pick(1.29,3.18))
       card(b,pos,[factor*v,.117,-factor*u],[pick(-.32,.32),factor,pick(-.2,.19)],tint,
-           n%4||i<6?'spray-leaf':'spray-mass',[u*.61,.75+h*.38,v*.61])
+           n%4||i<8?'spray-leaf':'spray-mass',[u*.61,.75+h*.38,v*.61])
     }
   }
   if(i<10){
     for(let j=0;j<14;j++){
-      const a=pick(-1.31,1.22),offset=pick(.67,1)
-      const dx=lerp(foot[0],x,offset),dz=lerp(foot[2],-w,offset)
-      b.orb(dx+r*Math.cos(a),y+split*offset,dz+r*Math.sin(a),.019,pick(.049,.145),.028,
+      const a=pick(-1.31,1.22),offset=pick(.15,1)
+      const [dx,h,dz]=wrist.map((value,n)=>lerp(value,fork[n],offset))
+      b.orb(dx+.812*r*Math.cos(a),h,dz+.812*r*Math.sin(a),.029,pick(.024,.082),.033,
         j%3===1?deep:patch,'bark',5,3)
     }
   }
   if(i<5){
-    for(let n=0;n<67;n++){
+    for(let n=0;n<44;n++){
       const side=n%2===0?1:-1
       const reach=pick(.19,1.94)
-      const hx=pick(6.58,8.88)-reach*.379
+      const hx=pick(5.68,7.46)-reach*.31+(i>1 ? 1.09 : 0)+(side>0&&i<2 ? .28 : 0)
       const p=[x+reach*side,y+hx,-w+pick(-1.74,.26)]
-      if(n%11===3)go([x,y+split+.68,-w],p,.011,.003,pale)
+      if(n%8===3)go(fork,p,.011,.003,pale)
       card(b,p,[pick(-.29,.47),.055,pick(-.39,.43)],[.057,.437,.067],shade(n%6?'#e1be31':'#aab936',pick(1.72,3.09)),'spray-leaf',[.26,.9,.38])
     }
   }
@@ -195,22 +212,25 @@ function weatheredWall(b){
 }
 export function avenue(parent){
   const b=parent.fork('巴蜀长廊',[originX,0,originZ],-PI/2)
+  galleryBark(b.palette)
   rail(b);ramp(b)
   const pick=rng(7372)
   planeLeaf(b)
-  for(let i=0;i<24;i++){
-    const t=17.72+(i-9)*2.78
-    const [x,dist,split,r]=nearRow[i]??[leftAt(t)-pick(.68,1.32),t+pick(-.26,.31),pick(4.3,5.9),pick(.111,.141)]
-    const h=high
-    galleryTrunk(b,i,x,dist,split,r)
-    if(i%5===0&&i)lamp(b,x-.246,h+pathLift(dist),-dist+.97,1)
-    for(let j=0;j<2;j++){
-      const a=pick(-.2,1.1)-dist
-      shrub(b,x-pick(1.67,2.19),h+.74,a,.995,.79,1.04,j%2?'#83a044':'#496b35',i*36+j,11)
+  galleryBed(b)
+  for(const [i,row] of galleryPlantings(pick).entries()){
+    const {x,w,split,r,shrubs,lamp}=row
+    galleryTrunk(b,i,x,w,split,r)
+    if(lamp)galleryLantern(b,lamp.x,high+lamp.lift,-lamp.w,lamp.lift)
+    for(const [j,[side,z]] of shrubs.entries()){
+      b.contact(side,high+soil,z,1.61,1.93,.79)
+      shrub(b,side,high+soil+.386,z,.67,.476,.79,j?'#83983c':'#41662d',i*36+j,18)
     }
   }
   // A dense green crown beyond the end of the railing, with whitewashed roots.
   const tail=60
+  b.box(2,high+.039,-tail,1.443,.169,1.443,'#8f7965','base')
+  b.floor(2,high+.128,-tail,1.35,1.35,'#664834','grain')
+  b.contact(2,high,-tail,2.07,2.1,.79,true)
   b.post(2,-tail,high,3.28,.647,'#fff3dc','bark',8,.52)
   b.post(2,-tail,high+3.28,8.7,.56,'#5a4435','bark',9,.18)
   for(let i=0;i<9;i++){
@@ -224,52 +244,48 @@ export function avenue(parent){
   }
 }
 function rail(b){
-  const screen=glass(b)
+  const screen=glass(b),kerb=stoneBand(b.palette)
   const P=(i,h,lateral=0)=>{
     const dist=i*d.interval,w=dist
     return [leftAt(w)+lateral,high+pathLift(w)+h,-dist]
   }
   const y=d.lip,h=d.frame
-  for(let i=-8;i<=28;i++){
+  for(let i=-11;i<=28;i++){
     const [x,H,z]=P(i,0)
     const support=high-.09
-    b.box(x,H+(y+h)*.5,z,.077,y+h+.09,.049,dark,'metal')
-    for(let k=0;k<6;k++)b.box(x+.052,H+y+.073+.171*k,z,.022,.019,.262,dark,'metal')
-    for(const side of [-1,1])b.box(x,H+(y+h)*.52,z+side*.127,.101,y+h-.012,.04,dark,'metal')
-    b.box(x,H+y+.047,z,.134,.088,.294,brass,'metal')
-    b.box(x,H+y+h-.039,z,.139,.11,.285,dark,'metal')
-    for(let s of [-1,1]){
-      b.box(x+.066,H+y+.488,z+.086*s,.017,.878,.027,dark,'metal')
-      for(let k=0;k<4;k++){
-        const Y=H+y+.1+.198*k
-        b.beam([x+.068,Y,z+.083*s],[x+.068,Y+.196,z-.083*s],.027,.026,dark)
-      }
-    }
+    ironwork(b,x,H,z,y,h,dark)
     if(i===28)break
     const p=P(i,0),q=P(i+1,0)
-    const ld=(q[1]-p[1])/2
-    const cx=(p[0]+q[0])/2,cz=(p[2]+q[2])/2
-    const lift=H+ld+y-.026
-    b.box(cx,(lift+support)/2,cz,.51,lift-support,d.interval+.013,'#ba8b58','base')
-    for(let j=0;j<6;j++)b.box(cx+.256,lift-.154,cz+d.interval*(j-3)/6,.008,.202,.017,'#6f5330','base')
-    b.beam(P(i,y-.047),P(i+1,y-.047),.55,.09,'#d5bb97','grain')
-    for(let off of [0,h-.21,h])b.beam(P(i,y+off),P(i+1,y+off),.093,.067,dark,'metal')
-    b.quad(P(i+.075,y+.057),P(i+.925,y+.057),P(i+.925,y+h-.239),P(i+.075,y+h-.239),'#f5f8f4',screen)
-    b.beam(P(i,y+h+.044),P(i+1,y+h+.044),.101,.026,'#785242','metal')
+    for(const s of [-.249,.249]){
+      b.quad([p[0]+s,support,p[2]],[q[0]+s,support,q[2]],
+        P(i+1,y-.048,s),P(i,y-.048,s),'#815631','both')
+    }
+    if(i===-11||i===27){
+      const j=i===-11?i:i+1
+      const [X,,Z]=P(j,0)
+      b.quad([X-.249,support,Z],[X+.249,support,Z],P(j,y-.05,.249),P(j,y-.05,-.249),'#815631','both')
+    }
+    b.quad(P(i,-.018,.26),P(i+1,-.018,.26),P(i+1,y-.046,.26),P(i,y-.046,.26),'#d6c7a7',kerb)
+    b.beam(P(i,y-.038),P(i+1,y-.038),.543,.035,'#b39378','grain')
+    for(let off of [.042,h-.201,h-.024])b.beam(P(i,y+off),P(i+1,y+off),.068,.049,dark,'metal')
+    b.quad(P(i+.113,y+.059),P(i+.887,y+.059),P(i+.887,y+h-.222),P(i+.113,y+h-.222),'#f9faff',screen)
+    b.beam(P(i,y+h+.01),P(i+1,y+h+.01),.079,.022,'#775b50','metal')
   }
 }
 function ramp(b){
   const last=end
-  const cuts=[start,-7.2,0,d.break*d.interval,42,last]
+  const cuts=[start,stairStart,-crestRun,0,d.break*d.interval,27.2,42,last]
   for(let i=1;i<cuts.length;i++){
     const a=cuts[i-1],c=cuts[i]
     const h=high+pathLift(a),k=high+pathLift(c)
-    b.quad([0,h+.011,-a],[10,h+.011,-a],[10,k+.011,-c],[0,k+.011,-c],'#e1d7c6','paver',rectUV(10,c-a,0,a))
-    for(const x of [0,10]){
-      b.quad([x,high,-a],[x,h+.015,-a],[x,k+.015,-c],[x,high,-c],'#a1917c','both')
-      b.beam([x,h+.076,-a],[x,k+.076,-c],.26,.16,'#b6a483','grain')
+    const u=leftAt(a),v=leftAt(c)
+    b.quad([u,h+.011,-a],[10,h+.011,-a],[10,k+.011,-c],[v,k+.011,-c],
+      '#cfd3d4','paver',[u,a,10,a,10,c,v,c])
+    for(const [x,X] of [[u,v],[10,10]]){
+      b.quad([x,high,-a],[x,h+.015,-a],[X,k+.015,-c],[X,high,-c],'#a1917c','both')
+      b.beam([x,h+.076,-a],[X,k+.076,-c],.26,.16,'#b6a483','grain')
     }
-    if(a<=0){
+    if(a<27.2){
       const endPoint=Math.min(27.2,c)
       const hy=high+pathLift(endPoint)
       const q=high-.13

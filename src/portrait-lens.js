@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {galleryLight} from './gallery-light.js'
 import {courtyardLight} from './courtyard-light.js'
 // Static telephoto view. Depth is rendered from the same walkable scene, never a photo plate.
 const vertex=`
@@ -31,6 +32,7 @@ void main(){
   float radius=coc(center);
   vec3 color=texture2D(sceneColor,tex).rgb;
   vec2 size=pixel/pixel.y*frameScale;
+  ${galleryLight}
   ${courtyardLight}
   if(glare>4.5){
     // White masonry seen through backlit leaves. The glow follows a 3D light,
@@ -289,7 +291,7 @@ export function makePortraitLens(){
       uniforms.sceneDepth.value=target.depthTexture
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
-    uniforms.glare.value=plate.lens==='elevated'?7:plate.lens==='lateSun'?6:plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
+    uniforms.glare.value=plate.lens==='elevated'?7:plate.lens==='lateSun'?6:plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='gallery'?-3:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
     if(plate.lens==='tree'||uniforms.glare.value>5.5){
       uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       uniforms.hallBase.value.fromArray(plate.base)

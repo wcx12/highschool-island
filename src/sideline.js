@@ -41,8 +41,8 @@ function farEaves(root){
 
 // Reuse the narrow planting bed behind the step-seats.
 const positions=rng(38032)
-export const standGroves=[[-27.86,16.39,7.89],[-32.67,12.16,4.96],[-36.03,7.28,3.2],
-    [-54.51,11.46,4.21],[-59.83,8.71,4.87],[-64.77,8.31,5.33],
+export const standGroves=[[-27.86,6.05,5.13],[-32.67,5.76,4.36],[-36.03,5.13,3.2],
+    [-54.51,10.18,2.31],[-59.83,8.71,4.87],[-64.77,8.31,5.33],
     [-70.23,7.34,7.83],[-79.35,6.98,7.83],[-88.08,8.96,7.14]]
   .map(([x,h,w],i)=>[x,h,w,(i===3?-156.27:-156.448)+positions(-.19,.21)])
 export function sideline(root){

@@ -12,6 +12,14 @@ const out=new URL('../output/playwright/'+(process.env.RUN||'tmp')+'/',import.me
 await mkdir(out,{recursive:true})
 const browser=await launch()
 const additions=[
+ ['rampFoot',{x:-85.6,z:-138.16,yaw:-1.4}],
+ ['rampNear',{x:-77.46,z:-139.13,yaw:-1.24}],
+ ['railAngle',{x:-67.76,z:-139.2,yaw:-0.25}],
+ ['railBehind',{x:-67.74,z:-148.1,yaw:3.47}],
+ ['middlePath',{x:-52.71,z:-138.02,yaw:-1.3}],
+ ['wallStep',{x:-47.4,z:-137.51,yaw:-1.13}],
+ ['tailPath',{x:-31.5,z:-138.95,yaw:-1.5}],
+ ['alongHill',{x:-48.459,z:-138,yaw:1.36}],
  ['drift',entranceStop(-28.25,-101.4)],['walkup',entranceStop(-27.73,-111.08,-.05)],
  ['passage',entranceStop(-26.94,-120.37,-.136)],['walkdown',entranceStop(-24.58,-128,Math.PI-.226)],
  ['porch',classPorch],['schoolturn',entranceStop(-1.11,-102,-1.02)],['recess',entranceStop(-1,-114.78,-1.56)],['afterclass',entranceStop(23,-114.45,1.55)],['oldphoto',entranceStop(8.29,-60.3,-1.36)],

@@ -9,10 +9,20 @@ export const laneCamera=avenue.camera
 export const promenade=Object.freeze({...origin,start:-19,end:48})
 const {x,z,start,end,lift}=promenade
 const bd=laneD.break*laneD.interval
-export const leftAt=w=>Math.max(0,Math.min(w,42)-bd)*laneD.bend/laneD.interval
+// The first visible post is the crest. The preceding panel angles away
+// and descends toward the near left corner of the photograph. Beyond it the
+// accessible approach is an interpretation, joined smoothly to the same deck.
+export const crestRun=laneD.interval
+export const stairStart=-7.2
+const backOffset=.393
+export const leftAt=w=>w<0?
+  -backOffset*clamp(-w/crestRun)*clamp((w-stairStart)/(-crestRun-stairStart)):
+  Math.max(0,Math.min(w,42)-bd)*laneD.bend/laneD.interval
 export function pathLift(w){
   if(w<=start||w>=end)return 0
-  if(w< -7.2)return lift*(w-start)/(-7.2-start)
+  if(w<stairStart)return .718*(w-start)/(stairStart-start)
+  if(w< -crestRun)return .718+(w-stairStart)*(lift-.247-.718)/(-crestRun-stairStart)
+  if(w<0)return lift+.247*w/crestRun
   const dx=clamp(w,0,42)
   const h=lift+laneD.rise*dx+Math.max(0,dx-bd)*laneD.drop/laneD.interval
   return Math.max(0,h)*clamp((end-w)/6)

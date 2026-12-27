@@ -26,6 +26,8 @@
 
 先在[校门](https://wcx12.github.io/highschool-island/#photo-gate)看一眼门洞里的小钟楼，再沿着坡道去[菩提树下](https://wcx12.github.io/highschool-island/#photo-bodhi)，从[另一侧](https://wcx12.github.io/highschool-island/#photo-other)回望。三个角度共用一座钟楼。也可以在[校内回望北区路](https://wcx12.github.io/highschool-island/#photo-reverse)，沿着嵌有小方石的地面，绕过修剪成层的老树和花池。[学校公开组图](https://bashu.com.cn/BsNew/8988)第三幅是这张取景的外观参照，枝干背面、街景和无号牌的车由游戏虚构。至善楼旁细干树和长方形树池的位置参考[学校刊发的斜侧照片](https://bashu.com.cn/BsNew/9004)与[校方供图的校庆报道](https://cq.cnr.cn/cqjy/2021jyyw/20230912/t20230912_526417442.shtml)。知行楼前的树下长凳为游戏创作。
 
+在[巴蜀长廊](https://wcx12.github.io/highschool-island/#photo-avenue)看树隙里的至善楼，沿着栏杆找到一盏小方灯。点“走进长廊”，可以从同一处往前走，手动盖下「秋光」章。照片中能看到浅色玻璃、通透的框架和前方栏杆的折角。[学校网页](https://bashu.com.cn/BsNew/8991)标注 2011 年，实际拍摄时间待考。玻璃圆纹、沿路坡度、种植带和灯柱细部是游戏补画。另一处“黄叶步道”的真实位置仍未确认。
+
 在[至善楼侧面](https://wcx12.github.io/highschool-island/#photo-other)看穿过叶隙的阳光，能同时看见背光的钟盘和另一侧较亮的一面。转到[楼前俯瞰](https://wcx12.github.io/highschool-island/#photo-overlook)，可以看清树池和外廊。阳光方向由画面亮区估计，远坡上的树群为游戏补景。
 
 从[直道](https://wcx12.github.io/highschool-island/#photo-straight)看起点边的树、台阶和远楼，再转到[弯道](https://wcx12.github.io/highschool-island/#photo-curve)看树荫里的跑道和至善楼。两幅图用同一座操场，分别参考[室外运动场](https://bashu.com.cn/BsNew/8994)与[钟楼组图](https://bashu.com.cn/BsNew/9002)第一张。照片拍摄字段分别记录 2013 年和 2018 年，光线单独设置，跑道长度、树高和看台后方为游戏估算。可以从取景走去操场，在手记里选「站上起跑线」。
@@ -122,6 +124,7 @@ npm run test:cards
 | --- | --- |
 | 校门直达、取景笔记的 22 个出处、按图走到现场 | `sightline`、`source-notes`、`photo-walk` |
 | 钟面和玻璃材质、树冠换季、校庆后还原、旧存档避开树池、校内回望 | `study-turn`、`forecourt` |
+| 长廊步行、手动盖章、纪念页与清晰和省电模式切换 | `gallery` |
 | 固定机位回拍、相纸下载、室内外和自由取景 | `capture`、`prints` |
 | 画质、上下文恢复和转镜时的性能 | `display`、`bench` |
 | 活动页、印章、虚构同学、亭子休息 | `activities`、`keepsakes`、`friends`、`quiet` |
