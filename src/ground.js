@@ -1,4 +1,5 @@
 import {forecourt} from './forecourt.js'
+import {shadowGarden} from './shadow-garden.js'
 import {secondTree} from './second-tree.js'
 import {grove,gatePlanters} from './terrace-plants.js'
 import {GATE,HALL} from './plan.js'
@@ -76,6 +77,7 @@ export function gatewayGarden(root){
 export function terraceGarden(root){
   const b=root.fork('钟楼前庭',HALL)
   secondTree(b)
+  shadowGarden(root)
   for(let j=0;j<2;j++)palm(b,j===0?-9.08:9.04,0,1.83,.78)
   for(const [x,z,height,width,species,seed] of grove)tree(b,x,0,z,height,width,species,seed,1)
   // The path to the folded courtyard continues between the existing right grove and the square frames.

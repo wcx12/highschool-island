@@ -1,6 +1,6 @@
 import {placeById} from './places.js'
 import {leafWalls,laneTrunks} from './leaf-lane-plan.js'
-import {newTrunks,forecourtWalls,carWalls,smallBedWall,gatePotBounds} from './terrace-plants.js'
+import {newTrunks,shadeWalls,forecourtWalls,carWalls,smallBedWall,gatePotBounds} from './terrace-plants.js'
 import {toYard} from './district.js'
 import {free,nearby,playerRadius} from './navigation.js'
 import {cleanFragments} from './memory.js'
@@ -31,10 +31,11 @@ export function normalize(data) {
     const [l,r,lo,hi]=smallBedWall
     const nearTreeBed=pos.x>=l-.34&&pos.x<=r+.34&&pos.z>=lo-.34&&pos.z<=hi+.34
     const coversSpot=([a,b,c,d])=>u>=a-playerRadius&&u<=b+playerRadius&&v>=c-playerRadius&&v<=d+playerRadius
+    const nearHedge=shadeWalls.some(([a,b,c,d])=>pos.x>=a-playerRadius&&pos.x<=b+playerRadius&&pos.z>=c-playerRadius&&pos.z<=d+playerRadius)
     const nearLane=leafWalls.some(coversSpot)
       ||laneTrunks.some(([x,z,r])=>Math.hypot(u-x,v-z)<r+playerRadius)
     const nearBasin=forecourtWalls.some(coversSpot)||(u<=14&&carWalls.some(coversSpot))
-    if(nearGarden||nearGate||nearTreeBed||nearPot||nearLane||nearBasin){
+    if(nearGarden||nearGate||nearTreeBed||nearHedge||nearPot||nearLane||nearBasin){
       const next=nearby(pos,nearBasin?5.1:nearPot?1.6:nearGate?1.2:5.1)
       if(next)valid.last={...next,yaw:pos.yaw}
     }

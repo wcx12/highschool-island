@@ -45,14 +45,15 @@ export function buildWorld(renderer,tier='high'){
   shadeGarden(arrival)
   leafLane(arrival)
   buildPavilion(arrival)
-  courtyard(root)
+  const tintLeaves=courtyard(root)
   const albumScale=makeSchoolrooms(arrival)
   const librarySign=makeLibrary(arrival)
   const river=riverScene(arrival,light)
   terraceGarden(root)
   root.finish()
   const detail=viewDetail(root.group)
-  function update(t){
+  function update(t,summer=false){
+    tintLeaves(summer)
     cityLights.visible=light.uniforms.stars.value>.1
     lampTime(cityLights.visible)
     wind.value=t

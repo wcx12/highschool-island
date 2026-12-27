@@ -82,7 +82,7 @@ export function foliageMaterials(palette){
 }
 
 const species={
-  bodhi:['#204367','#2c635f','#67a35f','#b9d455'],
+  bodhi:['#12395f','#205465','#62a45a','#cce554'],
   fresh:['#224632','#456c30','#77a040','#a1ae43'],
   shade:['#0b1722','#172c2a','#253728','#48522a'],
   deep:['#12231f','#1b3428','#264526','#44562c'],
@@ -154,7 +154,7 @@ export function ribbedRoot(b,profile,widths,color,white=false) {
     const next=Array.from({length:segments},(_,i)=>ring(s,i))
     for(let i=0;i<segments;i++){
       const k=(i+1)%segments,L=prev[i],R=prev[k],A=next[i],B=next[k]
-      const ink=shade(white&&s<=Math.round(steps*.423)+(i%4===0?1:0)?'#b9ccec':color,.88+.15*Math.sin(i*4+s*.29))
+      const ink=shade(white&&s<=Math.round(steps*.423)+(i%4===0?1:0)?'#a6c6fa':color,.88+.15*Math.sin(i*4+s*.29))
       b.quad(L[0],R[0],B[0],A[0],ink,'bark',[i/segments,s*.27,(i+1)/segments,s*.27,(i+1)/segments,(s+1)*.27,i/segments,(s+1)*.27],[L[1],R[1],B[1],A[1]])
     }
     prev=next
@@ -228,7 +228,7 @@ export function palm(b,x,y,z,size=1){
 export function heroTree(root){
   const b=root.fork('菩提树',TREE),p=study.zhishan.dim,r=rng(122),H=p.plantH
   const W=p.bedW,D=p.bedD
-  b.box(0,.25,0,W,.5,D,'#5d5e64','base')
+  b.box(0,.25,0,W,.5,D,'#545853','base')
   b.box(0,.497,0,W+.106,.098,D+.094,'#78737a','grain')
   b.box(0,.579,0,W-.49,.157,D-.49,'#46362a','grain')
   b.contact(0,0,0,W*1.49,D*1.49,1.12,true)
@@ -237,7 +237,7 @@ export function heroTree(root){
     const dx=Math.cos(a)*2.31,dz=Math.sin(a)*2.31
     shrub(b,dx,.887,dz,.621,.31,.62,i%3===0?'#425a20':'#3c5523',i+100,15)
     const tx=dx*.76,tz=dz*.76
-    spray(b,[tx,1.41,tz],.35,blend('#be1837','#ff586d',r(0,.64)),r,'flower')
+    spray(b,[tx,1.294,tz],.258,blend('#881936','#d1375d',r(0,.59)),r,'flower')
   }
   for(let i=0;i<90;i++){
     const a=i*TAU/90
@@ -251,6 +251,20 @@ export function heroTree(root){
     const x=i*.706
     shrub(b,x,.895,side*3.05,.536,.294,.472,i%3?'#375123':'#36432e',788+i*2+side,10)
   }
+  // Trimmed sides of the raised bed. Keep the gaps at the diagonal braces.
+  const trim=rng(5807)
+  for(const sign of [-1,1]){
+    for(let j=0;j<17;j++){
+      const z=(j-8)*.372,ink=blend('#103919','#23472a',trim(.12,.86))
+      const x=sign*(2.99+trim(-.068,.068))
+      b.orb(x,.919,z,.425,.274,.485,shade(ink,.78),'plain',7,5,.11)
+      leaves(b,x,.984,z,.42,.217,.394,trim,[shade(ink,.58),ink,shade(ink,1.28),'#4c6924'],27,.066,'leaf',.804)
+      for(let i=0;i<8;i++){
+        const pos=[x+.24*sign,trim(.82,1.061),z+trim(-.22,.22)]
+        card(b,pos,[0,.03,.188],[.03,.126,.074],shade(ink,trim(.57,1.49)),'spray-mass',[sign*.8,.57,0])
+      }
+    }
+  }
   // Flared, intertwined stems. The whitewashed zone ends in an irregular edge.
   const branches=[]
   for(let i=0;i<14;i++){
@@ -259,7 +273,7 @@ export function heroTree(root){
     const pos=(f,y,twist=0)=>[vx*f-twist*vz,y,vz*f+twist*vx]
     const twist=r(-.48,.4)
     const pt=[pos(r(.96,1.48),.66),pos(.749,1.42),pos(.648,white,twist*.2),pos(.588,r(3.38,4.55),twist),pos(r(.746,1.32),r(5.01,7.46),twist*.4),pos(r(1.1,2.36),r(8.6,10.5),twist)]
-    const wood=blend('#5a4d44','#8b794e',r())
+    const wood=blend('#433b32','#5d5740',r())
     ribbedRoot(b,pt,[rr*1.26,rr*1.09,rr,rr*.86,rr*.69,rr*.41],wood,true)
     for(let j=0;j<4;j++){
       const start=mix3(pt[2],pt[1],r(0,.37))
@@ -274,6 +288,13 @@ export function heroTree(root){
     branches.push([pt[4],pt[5],at,end])
   }
   stem(b,[[0,.7,0],[0,7,0],[.111,13,.25],[-.38,18,.7],[.11,H-2.56,.38]],[.65,.57,.345,.211,.025],'#5a4834',11)
+  // Separate the two ascending branches near the tip.
+  // Keep the lower limbs at the seed positions shared by the courtyard shots.
+  const splitTip=(z,h,x)=>{
+    const f=clamp((h-18.28)/3.58),middle=.94+.175*x
+    const u=z-middle
+    return z+Math.sign(u)*.959*f*clamp(1-Math.abs(u)/2.81)
+  }
   // Several tapered tiers make the silhouette taller than it is wide.
   for(let i=0;i<107;i++){
     const division=i%14,t=(i+.41)/107
@@ -288,7 +309,7 @@ export function heroTree(root){
     // The opposite side is a little narrower low down and forks high up.
     const spread=reach<0?1.103-.571*clamp((h-15.68)/2.43):.857+.174*clamp((h-16.4)/3.27)
     const inner=x>2&&h>14.6&&h<16.2&&reach<0?.172:0
-    const z=reach*(spread-inner)
+    const z=splitTip(reach*(spread-inner),h,x)
     const joint=branches[division][t<.27?1:t<.62?2:3]
     const start=t<.23?joint:[0,h-r(2.06,5.1),.24]
     const middle=[x*.78,h-r(.54,1.68),z*.67]
@@ -299,12 +320,19 @@ export function heroTree(root){
       b.tube(middle,tip,.037,.009,'#655339','plain',4)
     }
     const q=r(1.25,2.05)*(.977-.165*t)
-    const tint=.042+.314*t+.117*x/5-.248*z/5
-    leaves(b,x,h,z,q,r(1.14,2.05),q*(.97-.192*t),r,species.bodhi,66,tint,'leaf',.416)
+    const tint=.024+.314*t+.117*x/5-.319*z/5
+    const light=1+.486*clamp((1.72-z)*.51)*clamp((h-7.52)/3.91)
+    const spring=clamp((h-12.9)/6.6)*clamp((z+6.3)/3.8)
+    const colors=species.bodhi.map((ink,i)=>{
+      const fresh=shade(ink,light)
+      return blend(fresh,['#063561','#135167','#458459','#b3cb60'][i],spring*.57)
+    })
+    leaves(b,x,h,z,q,r(1.14,2.05),q*(.97-.192*t),r,colors,66,tint,'leaf',.416-.081*clamp((h-18.12)/3.1))
   }
   for(let i=0;i<9;i++){
     const a=TAU*i/9
-    leaves(b,Math.cos(a)*r(.51,1.8)-.52,H-r(2.58,3.94),Math.sin(a)*r(.31,1.68)+.58,1.05,1.59,1.01,r,species.bodhi,62,.32,'leaf',.326)
+    const x=Math.cos(a)*r(.51,1.8)-.52,h=H-r(2.58,3.94),z=Math.sin(a)*r(.31,1.68)+.58
+    leaves(b,x,h,splitTip(z,h,x),1.05,1.59,.874,r,species.bodhi,62,.204,'leaf',.266)
   }
   const tips=[
     [.03,H-1.31,.1,.47,.32],[.81,22.09,2.92,.93,.59],

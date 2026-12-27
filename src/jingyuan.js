@@ -222,4 +222,4 @@ function wingJia(root){
   b.box(-5.47,11.316,-4.41,5.12,.16,5.86,'#3a4859','metal')
 }
 
-export function courtyard(root){wingYi(root);wingJia(root);autumnGrove(root)}
+export function courtyard(root){wingYi(root);wingJia(root);return autumnGrove(root)}

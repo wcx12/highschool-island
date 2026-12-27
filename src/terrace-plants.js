@@ -25,4 +25,12 @@ export const grove=[
   ...Array.from({length:5},(_,i)=>[32.84+r(0,4.13),47+i*3.99,r(8,13),r(6.73,9.2),'fresh',351+i])
 ]
 export const trunkCircles=[[x+HALL[0],z+HALL[2],.511,9.52],...grove.map(([x,z,h])=>[x+HALL[0],z+HALL[2],h*.021*1.33,h*.51])]
+// The two existing trunks and a smaller intervening tree share low beds.
+export const shadeBeds=[
+  {x:grove[0][0]+HALL[0],z:grove[0][1]+HALL[2],w:2.86,d:4.96,h:.68},
+  {x:grove[1][0]+HALL[0],z:grove[1][1]+HALL[2],w:3.16,d:7.53,h:.57},
+  {x:15.93,z:-156.84,w:3.034,d:6.28,h:.58},
+  {x:35.59,z:-153.524,w:2.53,d:4.691,h:.59}
+]
+export const shadeWalls=shadeBeds.map(({x,z,w,d})=>[x-w/2-.07,x+w/2+.07,z-d/2-.07,z+d/2+.07,1.77])
 export const newTrunks=[...trunkCircles.slice(1,3),...trunkCircles.slice(-5)]

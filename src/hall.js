@@ -97,7 +97,8 @@ function gallery(b){
     const mid=col(i+.5),outside=i<4||i>=7
     for(let k=0;k<=5;k++){
       const y=floors[k]
-      const glaze=k===5?'#353535':'#c6b296'
+      const atrium=k<=2&&i>=3&&i<8
+      const glaze=k===5?'#353535':atrium?'#66503c':k===0?'#bba167':'#c3a580'
       b.panel(mid,y+1.75,-2.831,p.bay,3.62,glaze,'grain',0,rectUV(p.bay,3.62),[.55,.55,.35,.35])
       const door=(!outside||i%3===0)&&k<5
       const glass=door?
@@ -154,7 +155,11 @@ function portico(b) {
   for(let i=4;i<=7;i++){
     const x=col(i)
     b.box(x,top*.5,depth*.45,1.04,top,depth*1.13,pale,'stone')
-    b.box(x,.89,depth*.43,1.255,1.78,depth*1.27,charcoal,'base')
+    b.box(x,.89,depth*.43,1.255,1.78,depth*1.27,'#3e322e','base')
+    b.box(x,.937,depth*1.077,1.055,1.497,.038,'#45352b','grain',{shade:[.55,.58,.91,.93]})
+    b.box(x,1.204,depth*1.095,.613,.398,.047,'#776947','grain')
+    b.box(x,1.204,depth*1.108,.533,.35,.028,'#a99e6c','grain')
+    for(let n=-1;n<=1;n++)b.box(x+n*.118,1.22,depth*1.121,.064,.096,.027,'#817352','grain')
     b.box(x,.16,depth*.45,1.31,.32,depth*1.3,'#3a3333','base')
     b.box(x,1.775,depth*.45,1.31,.216,depth*1.28,'#5f4c3d','grain')
     b.box(x,1.92,depth*.44,1.14,.138,depth*1.19,ivory,'grain')
@@ -174,15 +179,29 @@ function portico(b) {
       b.box(x,y-.43,depth-.146,w,.118,.4,'#c9af8b','grain')
       b.box(x,y-.601,depth-.156,w,.205,.282,ivory,'grain')
     }
-    arcBeam(b,x,depth,w,10.24,.74,12.25,.82,'#e5c6a2',.14)
+    arcBeam(b,x,depth,w,10.24,.74,12.25,1.165,'#e7ca9e',.19)
+    arcBeam(b,x,depth-.213,w-.093,10.11,.7,11.12,.967,'#7e5e41',.101)
+    for(const y of [first-.58,first+step-.58,12.11]){
+      b.box(x,y,depth*.211,w-.097,.147,depth*1.339,'#6f5238','grain',{shade:[.44,.44,.79,.83]})
+    }
+    for(const u of [-1,1]){
+      b.box(x+u*(w/2-.035),7.302,depth,.201,5.093,.209,'#dbbc96','grain')
+    }
     for(let j=0;j<3;j++)b.box(x,.082+j*.153,depth+.057-j*.31,w,.166,.39,'#a69987','grain')
     b.contact(x,0,depth-.7,5.6,4.2,1.2)
   }
-  b.box(0,top-p.pediment*.5,depth*.5,port+1.48,p.pediment,depth*1.21,pale,'stone')
-  for(const [y,w,h,color] of [[top+.076,1.797,.157,'#86694e'],[top-.105,1.81,.161,ivory],[top-p.pediment,1.88,.155,'#926f55'],[top-p.pediment-.133,1.66,.163,sand]]){
-    b.box(0,y,depth*.53,port+w,h,depth*1.33,color,'grain')
+  b.box(0,top-p.pediment*.5,depth*.5,port+1.84,p.pediment,depth*1.21,pale,'stone')
+  for(const side of [-1,1]){
+    const use=side*(port/2+.835)
+    b.box(use,top-.676,depth*.46,.62,1.726,depth*1.339,'#efdab0','grain')
+    b.box(use+side*.137,top-1.337,depth*.42,.41,.22,depth*1.337,'#cfaf80','grain')
+    b.box(use,top-.067,depth*.436,.754,.274,depth*1.441,ivory,'grain')
+    b.box(use,top-.345,depth*.411,.612,.117,depth*1.441,'#b68e63','grain')
   }
-  b.panel(0,top-p.pediment*.51,depth*1.132,6.9,1.18,'#fffdf6',b.palette.label('至善楼',{style:'brush',spacing:.77,weight:400,ink:'#342321',shadow:false}))
+  for(const [y,w,h,color] of [[top+.076,1.797,.157,'#86694e'],[top-.105,1.81,.161,ivory],[top-p.pediment,1.88,.155,'#926f55'],[top-p.pediment-.133,1.66,.163,sand]]){
+    b.box(0,y,depth*.53,port+w+.488,h,depth*1.33,color,'grain')
+  }
+  b.panel(0,top-p.pediment*.51,depth*1.152,6.9,1.18,'#fffdf6',b.palette.label('至善楼',{style:'brush',spacing:.77,weight:400,ink:'#342321',shadow:false}))
 }
 function clockSurface(palette,evening=false){
   return palette.illustration(evening?'evening-dial':'faceted-clock',768,768,(g,w,h)=>{
@@ -203,6 +222,18 @@ function clockSurface(palette,evening=false){
         g.fillText(numerals[i/5],0,-263)
         g.fillRect(-3,-219,6,93)
       }
+      g.restore()
+    }
+    // Faceted rosette inside the numerals, shared by each face and the night dial.
+    g.strokeStyle=evening?'#534335':'#40352d';g.lineWidth=5.5;g.lineJoin='round'
+    for(let i=0;i<12;i++){
+      g.save();g.rotate(i*TAU/12)
+      g.beginPath()
+      g.moveTo(0,-224);g.lineTo(39,-144);g.lineTo(0,-72);g.lineTo(-39,-144);g.closePath()
+      g.stroke()
+      g.beginPath()
+      g.moveTo(-39,-144);g.lineTo(0,-173);g.lineTo(39,-144)
+      g.stroke()
       g.restore()
     }
     const hands=evening?[[29*PI/30,291,19],[(7+29/60)*PI/6,209,31]]:[[0,292,18],[5*PI/6,192,26]]
@@ -296,11 +327,18 @@ function endWalls(b){
     for(let i=1;i<=5;i++)b.box(x,floors[i]-.17,endZ,p.end+.18,.356,.177,sand,'grain')
     b.box(x,first+8.32,endZ+.006,.12,16.64,.053,shade(pale,.87),'grain')
   }
-  b.box(0,24.06,-7.5,W+3.7,.811,15.1,'#4c3e3a','base')
-  b.box(0,floors[6]-.156,-7.33,W+3.39,.325,14.66+p.roofZ*2,'#473d42','grain')
-  b.box(0,floors[6]-.06,-7.24,W+3.73,.14,14.97,'#675956','grain')
-  b.box(0,floors[6]-.53,-7.39,W+3.56,.141,15.46,'#2e282a','grain')
-  b.box(0,floors[6]-.762,-7.47,W+3.37,.155,15.29,'#948273','grain')
+  // The dark eave begins beside the tower, over the outermost gallery pier.
+  // Keep the roof return behind the pier to cover the gap from the opposite side.
+  const eave=(y,z,extra,h,d,ink,mat)=>{
+    const end=col(0)+.447,w=W+extra/2-.447
+    b.box(end+w/2,y,z,w,h,d,ink,mat)
+    b.box(end-1.113,y,-8.733,2.227,h,12.4,ink,mat)
+  }
+  eave(24.06,-7.5,3.7,.811,15.1,'#4c3e3a','base')
+  eave(floors[6]-.156,-7.33,3.39,.325,14.66+p.roofZ*2,'#473d42','grain')
+  eave(floors[6]-.06,-7.24,3.73,.14,14.97,'#675956','grain')
+  eave(floors[6]-.53,-7.39,3.56,.141,15.46,'#2e282a','grain')
+  eave(floors[6]-.762,-7.47,3.37,.155,15.29,'#948273','grain')
 }
 // Unseen rear and end elevations follow the bay rhythm. No real room layout is inferred.
 function returnElevation(b){

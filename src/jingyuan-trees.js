@@ -1,3 +1,4 @@
+import {seasonalLeaves} from './leaf-colour.js'
 import {jia,courtTrees} from './jingyuan-plan.js'
 import {tree,shrub} from './trees.js'
 import {rng,PI,TAU,add,sub,mul,unit,cross} from './math.js'
@@ -56,13 +57,13 @@ function slimTree(b,x,z,H,width,tint,seed){
 }
 export function autumnGrove(root){
   const b=root.fork('静远树影',jia.base,PI)
-  const pick=rng(20232)
+  const pick=rng(20232),amber=b.fork('静远 · 先黄的树')
   for(const [i,[x,z,H,w]] of courtTrees.entries()){
     const W=i<2?1.34:1.83,D=i<2?1.27:1.52
     b.box(x,.19,z,W,.372,D,'#927e68','base')
     b.box(x,.396,z,W+.12,.106,D+.13,'#c9b297','grain')
     b.floor(x,.455,z,W-.084,D-.071,'#58482d','grain')
-    if(i<2)slimTree(b,x,z,H,w,!i,161+i)
+    if(i<2)slimTree(i===0?amber:b,x,z,H,w,!i,161+i)
     else tree(b,x,.322,z,H,w,i===2?'banyan':'fresh',2238+i,2)
     for(let j=0;j<4;j++)shrub(b,x+pick(-.51,.51),.584,z+pick(-.433,.433),.34,.26,.324,'#5d732f',1447+i*5+j,12)
   }
@@ -77,4 +78,17 @@ export function autumnGrove(root){
   stem(b,[[-25.94,5.84,44.42],[-26.12,6.49,45.52],[-26.672,5.63,45.34]],warm,818,6,.87)
   stem(b,[[-29.45,5.69,42.22],[-30.12,5.72,42.77],[-29.76,4.76,42.82]],green,176,5,1.14)
   stem(b,[[-29.45,5.69,42.22],[-29.28,5.75,42.76],[-29.25,5.21,43]],green,241,6,1.13)
+  let change
+  return summer=>{
+    if(!change){
+      if(!summer)return
+      // Only the individually curled leaves in this grove use the double-sided material.
+      const leaves=b.group.children.find(mesh=>mesh.material===b.palette.get('both'))
+      if(!leaves)return
+      const targets=[leaves,...amber.group.children.filter(mesh=>['plain','spray-mass','spray-leaf'].some(k=>mesh.material===b.palette.get(k)))]
+      const tints=targets.map(m=>seasonalLeaves(m.geometry.getAttribute('color')))
+      change=summer=>{for(const set of tints)set(summer)}
+    }
+    change(summer)
+  }
 }

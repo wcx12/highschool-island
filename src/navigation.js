@@ -1,4 +1,4 @@
-import {trunkCircles,forecourtWalls,carWalls,smallBedWall,gatePotBounds} from './terrace-plants.js'
+import {trunkCircles,shadeWalls,forecourtWalls,carWalls,smallBedWall,gatePotBounds} from './terrace-plants.js'
 import {clamp,dist} from './math.js'
 import {goalPosts} from './oval.js'
 import {toYard} from './district.js'
@@ -24,7 +24,7 @@ const arrivalLawns=[
 export const barriers=[
   ...promenadeWalls,...courtWalls,
   [54.72,60.42,-168.2,-160.64],[53.8,61.33,-167.03,-161.5],
-  smallBedWall,[49.4,68.6,-190,-187.84],
+  ...shadeWalls,smallBedWall,[49.4,68.6,-190,-187.84],
   [21.36,95,-211,-189.39],[37,48,-190,-189.3],
   [-90.15,-25.92,-158.91,-155.36],[-48.25,-37.83,-161.76,-158.94],
   [2.73,4.82,-185.28,-183.5],[7.98,14.54,-192.32,-188.54],

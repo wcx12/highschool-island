@@ -11,6 +11,9 @@ uniform sampler2D sceneColor,sceneDepth;
 uniform vec2 pixel,focus;
 uniform float nearClip,farClip,frameScale,glare;
 uniform vec2 flare;
+uniform mat4 clipToWorld;
+uniform vec3 hallBase,treeBase,air;
+uniform float mist;
 varying vec2 tex;
 float depth(vec2 p){
   float z=texture2D(sceneDepth,p).r;
@@ -109,13 +112,40 @@ void main(){
       float court=smoothstep(32.,42.,center)*nearObject;
       float stem=smoothstep(21.,27.,center)*(1.-smoothstep(31.,37.,center));
       float green=smoothstep(-.003,.036,color.g-color.r);
-      vec3 shadowBounce=vec3(.001,.006,.042)*(.72+.28*green);
-      color+=shadowBounce*shady*stem;
+      vec4 world=clipToWorld*vec4(2.*tex-1.,2.*texture2D(sceneDepth,tex).r-1.,1.);
+      vec3 position=world.xyz/max(.00001,world.w);
+      float altitude=position.y-hallBase.y;
+      float leaves=1.-smoothstep(7.46,10.74,length(position.xz-treeBase.xz));
+      // Reduce the veiling of deep leaves by estimating the fog contribution in
+      // linear light from the renderer. Near masonry and the sky stay exposed.
+      float fog=1.-exp(-mist*mist*center*center);
+      float sheltered=(1.-smoothstep(.047,.167,value))*smoothstep(41.,58.,center)*nearObject;
+      float amount=min(.586,fog)*sheltered;
+      color=max(vec3(.001),color-air*amount*.67)/(1.-amount*.535);
+      float branch=smoothstep(1.61,6.,altitude);
+      float exposed=smoothstep(12.,20.,altitude);
+      vec3 shadowBounce=vec3(.001,.006,.044)*(.66+.34*green);
+      color+=shadowBounce*shady*stem*branch*leaves;
+      color+=stem*exposed*vec3(.002,.017,.046)*mix(.3,1.,green);
+      color+=stem*(1.-branch)*shady*vec3(.007,.003,.008)*leaves;
+      color*=1.-.737*(1.-leaves)*shady*stem;
+      color*=mix(vec3(1.),vec3(.925,.965,.67),stem*(1.-leaves)*shady);
       color*=mix(vec3(1.),vec3(1.09,1.027,.98),court);
       color+=bloom*(.142/12.)*nearObject;
       float farField=smoothstep(45.,70.,center)*nearObject;
-      color+=vec3(.017,.021,.024)*farField*(1.-.8*green);
-      color*=1.-.76*green*shady*farField;
+      float floorShade=(1.-smoothstep(1.,10.,altitude))*smoothstep(51.,69.,center)*nearObject;
+      color+=vec3(.013,.017,.021)*farField*(1.-.8*green)*(1.-floorShade);
+      color*=1.-.831*green*shady*farField;
+      color*=mix(vec3(1.),vec3(.48,.52,.53),floorShade*shady);
+      // Stone reflects the warm courtyard light into the recessed arcade.
+      float recess=1.-smoothstep(2.93,5.36,abs(position.z-hallBase.z));
+      float warm=farField*shady*(1.-green)*(1.-smoothstep(2.4,5.,altitude))*recess;
+      color+=vec3(.184,.108,.036)*warm;
+      float masonry=smoothstep(.01,.066,color.r-color.g)*(1.-smoothstep(.26,.5,value));
+      color*=mix(vec3(1.),vec3(.731,.623,.486),masonry*court*(1.-exposed));
+      float stoneTop=smoothstep(21.,26.,altitude)*court;
+      color+=vec3(.027,.031,.046)*stoneTop*(1.-green);
+      color*=1.-.277*(1.-smoothstep(1.56,3.,altitude))*shady*smoothstep(32.,36.,center)*(1.-smoothstep(44.,54.,center));
       float brightStone=smoothstep(.4,.78,value)*stem;
       color+=vec3(0.,.018,.043)*brightStone;
     }
@@ -233,6 +263,8 @@ export function makePortraitLens(){
   const dim=new T.Vector2(),source=new T.Vector3()
   const uniforms={
     sceneColor:{value:null},sceneDepth:{value:null},nearClip:{value:.055},farClip:{value:740},frameScale:{value:1},glare:{value:0},
+    air:{value:new T.Color()},mist:{value:0},
+    clipToWorld:{value:new T.Matrix4()},hallBase:{value:new T.Vector3()},treeBase:{value:new T.Vector3()},
     pixel:{value:new T.Vector2()},focus:{value:new T.Vector2(10.2,72)},flare:{value:new T.Vector2(.4,.96)}
   }
   const material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
@@ -256,6 +288,13 @@ export function makePortraitLens(){
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
     uniforms.glare.value=plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
+    if(plate.lens==='tree'){
+      uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
+      uniforms.hallBase.value.fromArray(plate.base)
+      uniforms.treeBase.value.fromArray(plate.tree)
+      uniforms.air.value.copy(scene.fog.color)
+      uniforms.mist.value=scene.fog.density
+    }
     if(plate.depth)uniforms.focus.value.set(...plate.depth)
     else if(uniforms.glare.value)uniforms.focus.value.set(53,37)
     else uniforms.focus.value.set(10.2,72)

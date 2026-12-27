@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url'
 import {SHOTS} from '../src/plan.js'
 const plates=Object.fromEntries(Object.entries(SHOTS).map(([k,q])=>[k,q.camera]))
 const keys=process.argv.length>2?process.argv.slice(2):Object.keys(plates)
+for(const key of keys)if(!Object.hasOwn(plates,key))throw new Error('Unknown photo key '+key)
 const run=process.env.RUN||'tmp'
 if(!/^[a-zA-Z0-9_-]+$/.test(run))throw new Error('Invalid folder')
 const dir='output/playwright/'+run
@@ -23,12 +24,12 @@ try{
     await page.setViewportSize({width,height})
     const start=performance.now()
     await page.goto(url+'#photo-'+key,{waitUntil:'load'})
-    await page.locator('body[data-ready="'+key+'"]').waitFor({state:'attached',timeout:9000})
+    await page.locator('body[data-ready="'+key+'"]').waitFor({state:'attached',timeout:32000})
     if(!(await page.locator('body[data-clean]').count()))await page.keyboard.press('h')
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
     const stats=await page.evaluate(()=>window.__ISLAND_TEST__.stats)
     const path=dir+'/'+key+'.png'
-    await page.screenshot({path,animations:'disabled',timeout:15000})
+    await page.screenshot({path,animations:'disabled',timeout:36000})
     const record={key,width,height,elapsedMs:Math.round(performance.now()-start),stats}
     console.log(record);reports.push(record)
   }
