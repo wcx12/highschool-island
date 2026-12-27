@@ -34,16 +34,16 @@ export function viewDetail(root){
     if(!counts||obj.parent.name==='江上客船')return
     g.computeBoundingBox()
     const bounds=g.boundingBox.clone().applyMatrix4(obj.matrixWorld)
-    items.push({obj,g,bounds,counts})
+    items.push({obj,g,bounds,counts,limit:obj.parent.userData.detailLimit??0})
   })
   return (camera,shortEdge)=>{
     if(shortEdge)frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-    for(const {obj,g,bounds,counts} of items){
-      const distance=shortEdge?bounds.distanceToPoint(camera.position):0
+    for(const {obj,g,bounds,counts,limit} of items){
+      const distance=shortEdge||limit?bounds.distanceToPoint(camera.position):0
       const i=bin(Math.max(0,distance-14)*shortEdge)
       // Three’s sphere test overdraws long walls and waterfront strips.
       // Leave nearby trees and buildings in the shadow pass behind the player.
-      const n=distance>(obj.castShadow?62:5)&&!frustum.intersectsBox(bounds)?0:counts[i]
+      const n=(limit&&distance>limit)||(shortEdge&&distance>(obj.castShadow?62:5)&&!frustum.intersectsBox(bounds))?0:counts[i]
       if(g.drawRange.count!==n){
         g.setDrawRange(0,n)
         obj.visible=n>0

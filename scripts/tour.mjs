@@ -12,10 +12,12 @@ const out=new URL('../output/playwright/'+(process.env.RUN||'tmp')+'/',import.me
 await mkdir(out,{recursive:true})
 const browser=await launch()
 const additions=[
+ ['drift',entranceStop(-28.25,-101.4)],['walkup',entranceStop(-27.73,-111.08,-.05)],
+ ['passage',entranceStop(-26.94,-120.37,-.136)],['walkdown',entranceStop(-24.58,-128,Math.PI-.226)],
  ['porch',classPorch],['schoolturn',entranceStop(-1.11,-102,-1.02)],['recess',entranceStop(-1,-114.78,-1.56)],['afterclass',entranceStop(23,-114.45,1.55)],['oldphoto',entranceStop(8.29,-60.3,-1.36)],
  ['origin',ORIGIN],['in',entranceStop(0,-10,Math.PI)],['turn',entranceStop(-17,-29,.051)],
  ['rise',entranceStop(-17,-49,-.121)],['slip',entranceStop(-15,-87,Math.PI)],
- ['bend',entranceStop(-23,-107,.26)],['upper',entranceStop(-28,-137,-.16)],
+ ['bend',entranceStop(-23,-107,.26)],['upper',entranceStop(-29.65,-137,-.16)],
  ['pavilionFloor',entranceStop(-48,-125,Math.PI)],['pavilionApproach',entranceStop(-48,-116,0)],
  ['arch',entranceStop(-34,-163,Math.PI+.14)],['oak',{x:80,z:-161,yaw:-Math.PI*.61}],
  ['edge',{x:-5,z:-149,yaw:Math.PI}],['bendWest',{x:-89,z:-178,yaw:Math.PI*.57}],

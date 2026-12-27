@@ -3,7 +3,8 @@ import {galleryPoint} from './promenade.js'
 import {classPorch,albumStand} from './schoolrooms-plan.js'
 import {outsideLibrary} from './library-plan.js'
 import {pavilion} from './garden-plan.js'
-import {entranceStop} from './district.js'
+import {groveView,leftBank} from './leaf-lane-plan.js'
+import {toYard,entranceStop} from './district.js'
 // A deliberately compressed walk between photographed scenes. Positions describe this game only.
 export const places=[
   {id:'gate',name:'黄花园校门',short:'校门',...entranceStop(0,3),range:7.3,photo:'gate',stamp:'入园',action:'把校名收入相册',
@@ -50,7 +51,17 @@ export const places=[
     detail:'这座小码头是岛上虚构的一站。沿着江岸望向远处，对岸还有别的岛。'}
 ]
 export const placeById=Object.freeze(Object.fromEntries(places.map(p=>[p.id,p])))
+// A detour for the same journal entry. It is not a fifteenth stamp.
+export const leafStop=Object.freeze({...placeById.avenue,...entranceStop(groveView.x,groveView.z),
+  name:'黄叶步道',short:'黄叶',action:'看看头顶的黄叶',photo:'leaves',
+  intro:'阳光从两片叶子之间漏下来。一片已经黄透，另一片的叶脉还是绿的。',
+  detail:'这幅校景的拍摄地点和日期待考。游戏把这条小路接在坡顶，和梧桐大道共用一页手记。'})
 export function nearestPlace({x,z},onlyInRange=false){
+  if(onlyInRange){
+    const {u,v}=toYard(x,z),d=groveView.z-v
+    const offset=u-groveView.x-leftBank(d)
+    if(d>=-.7&&d<34.5&&offset>-.1&&offset<4.4)return leafStop
+  }
   let best=null,d=Infinity
   for(const p of places){
     const r=Math.hypot(x-p.x,z-p.z)

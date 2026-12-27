@@ -12,7 +12,9 @@
 
 [校庆留影](https://wcx12.github.io/highschool-island/#photo-festival)和[平日的树下](https://wcx12.github.io/highschool-island/#photo-anniversary)采用同一视角。校庆布景只在专门的取景中出现。文字与花台参考[校方公开照片](https://bashu.com.cn/BsNew/9004)，金色数字为游戏重绘。
 
-在取景簿点“留影”，可以把 21 幅三维取景分别冲印成带印章的纪念照，也可以选择没有边框的净画面。想自己找角度，散步时选“更多选项 → 拍下此刻”。照片只在本机生成，不读卡片、不收集坐标。照片不会自动放入手记，请下载 PNG 或长按保存。
+[黄叶步道](https://wcx12.github.io/highschool-island/#photo-leaves)参考[校方网站的一张秋景照片](https://www.bashu.com.cn/up/img/20110414145316131897.jpg)。地点与拍摄日期待考，白墙上的水彩画是原创。进入“放学以后”选“捡一片叶”，再点“走上黄叶步道”，可以沿着弯曲的栏杆走到坡顶。它与梧桐大道共用「叶脉」章，游戏中两条路的连接为虚构。
+
+在取景簿点“留影”，可以把 22 幅三维取景分别冲印成带印章的纪念照，也可以选择没有边框的净画面。想自己找角度，散步时选“更多选项 → 拍下此刻”。照片只在本机生成，不读卡片、不收集坐标。照片不会自动放入手记，请下载 PNG 或长按保存。
 
 ## 操作
 
@@ -73,6 +75,6 @@ npm run build
 npm start
 ```
 
-打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角，用 `node scripts/sightline.mjs` 测试从校门直达链接打开、切换和离开取景。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。用 `node scripts/activities.mjs` 逐项打开活动页，检查触控范围、返回和手记标记。运行 `node scripts/lesson.mjs` 可以从教室走到窗边，擦黑板、留言、重载、下楼和借书。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/prints.mjs` 可测冲印、下载、室内外画面恢复和自由取景。设环境变量 `ALL_PRINTS=yes` 可遍历所有固定取景。运行 `node scripts/rain.mjs` 可测试开伞、天气、画质和手记之间的切换。运行 `node scripts/sailing.mjs` 可测纸船、纸星与阅读版。`node scripts/hoops.mjs` 覆盖触摸和键盘投篮、再来一局、纸上球场和重载。运行 `node scripts/transfer.mjs` 可使用虚构示例卡，从本地构建跳到大学岛公开手记，测试下载、取消、收信、重载和去重。该项需要网络，使用独立浏览器环境。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
+打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角，用 `node scripts/sightline.mjs` 测试从校门直达链接打开、切换和离开取景。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。用 `node scripts/activities.mjs` 逐项打开活动页，检查触控范围、返回和手记标记。运行 `node scripts/leaf-lane.mjs` 可以检查黄叶步道的取景、冲印、实走和重载。运行 `node scripts/lesson.mjs` 可以从教室走到窗边，擦黑板、留言、重载、下楼和借书。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/prints.mjs` 可测冲印、下载、室内外画面恢复和自由取景。设环境变量 `ALL_PRINTS=yes` 可遍历所有固定取景。运行 `node scripts/rain.mjs` 可测试开伞、天气、画质和手记之间的切换。运行 `node scripts/sailing.mjs` 可测纸船、纸星与阅读版。`node scripts/hoops.mjs` 覆盖触摸和键盘投篮、再来一局、纸上球场和重载。运行 `node scripts/transfer.mjs` 可使用虚构示例卡，从本地构建跳到大学岛公开手记，测试下载、取消、收信、重载和去重。该项需要网络，使用独立浏览器环境。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。

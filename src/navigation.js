@@ -7,6 +7,7 @@ import {libraryLawn,libraryWalls} from './library-plan.js'
 import {promenadeWalls} from './promenade.js'
 import {courtWalls,courtStems} from './jingyuan-plan.js'
 import {pavilionHit,gardenWalls} from './garden-plan.js'
+import {leafWalls,laneTrunks} from './leaf-lane-plan.js'
 import {slopeWalls,slopeStems} from './slope-plan.js'
 // The two game districts each have their own frame, sharing the same collision checks.
 export const lawns=[
@@ -30,14 +31,14 @@ export const barriers=[
   [-103,-16,-211,-207.23],[-16,-10,-211,-205.86],[-10,5,-211,-202.71],[5,21,-211,-195.75]
 ]
 const arrivalWalls=[
-  ...slopeWalls,...gardenWalls,...libraryWalls,...studyWalls,
+  ...leafWalls,...slopeWalls,...gardenWalls,...libraryWalls,...studyWalls,
   [-41.55,-38.42,30.69,31.49,1.07],[-31.8,-28.69,30.66,31.56,1.07],[-43.3,-40.76,39.91,42.4,1.44],[-25.58,-23.18,39.92,42.42,1.44],
   [-13.9,-8.08,-2.74,2.1],[8.08,13.9,-2.74,2.1],[-36,-11,-.7,.5],[11,36,-.7,.5],
   [-2.96,17.18,-37.5,-28.69],[-15.51,-2.62,-43.74,-32.04],[16.1,22.52,-40.69,-32.14],
   [15.3,28,-33,-.76],[-28,-14.38,-23.82,-.76]
 ]
 export const rounds=[...trunkCircles,...courtStems,[50,-188.1,1],[68,-188.1,1],...goalPosts]
-const arrivalPosts=[...slopeStems,...studyStems,...gatePotBounds,...[-1,1].flatMap(s=>[[s*5.47,-.43,.659],[s*6.065,-2.623,.668],[s<0?-12.5:12.79,s<0?-5:-6,.34]])]
+const arrivalPosts=[...laneTrunks,...slopeStems,...studyStems,...gatePotBounds,...[-1,1].flatMap(s=>[[s*5.47,-.43,.659],[s*6.065,-2.623,.668],[s<0?-12.5:12.79,s<0?-5:-6,.34]])]
 export const playerRadius=.34
 function contains(x,z,rects,r=0,ht=-1){
   for(const a of rects){

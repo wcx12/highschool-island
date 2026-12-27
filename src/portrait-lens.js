@@ -27,6 +27,46 @@ void main(){
   float radius=coc(center);
   vec3 color=texture2D(sceneColor,tex).rgb;
   vec2 size=pixel/pixel.y*frameScale;
+  if(glare>4.5){
+    // White masonry seen through backlit leaves. The glow follows a 3D light,
+    // while the foreground branch and background have different blur circles.
+    float curve=noise(gl_FragCoord.xy)*6.28319;
+    vec2 v=vec2(cos(curve),sin(curve));
+    mat2 turn=mat2(-.73737,.67549,-.67549,-.73737);
+    vec3 diffuse=vec3(0.),halo=vec3(0.);
+    float focusBlur=.87+smoothstep(6.,18.,center)*1.37;
+    for(int i=0;i<13;i++){
+      float off=pow((.63+float(i))/13.,.7);
+      v=turn*v;
+      diffuse+=texture2D(sceneColor,tex+v*size*off*focusBlur/1080.).rgb;
+      halo+=max(vec3(0.),texture2D(sceneColor,tex+v*size*off*.012).rgb-.32);
+    }
+    color=mix(color,diffuse/13.,.73);
+    vec2 q=(tex-flare)/size;
+    float front=1.-smoothstep(7.,11.,center);
+    float leaf=smoothstep(.031,.146,color.g-color.r);
+    float lightStone=smoothstep(.21,.47,min(color.g,color.r))*(1.-front);
+    float luminance=dot(color,vec3(.2126,.7152,.0722));
+    float black=1.-smoothstep(.021,.117,luminance);
+    color*=mix(vec3(.51,.68,.54),vec3(1.08,1.048,.974),1.-black);
+    color*=mix(vec3(1.),vec3(1.27,1.61,1.15),leaf);
+    color+=halo*mix(.008,.015,front);
+    float slab=smoothstep(16.,25.,center);
+    color*=mix(vec3(1.),vec3(1.23,1.33,1.57),lightStone*(1.-.97*slab));
+    color*=1.-slab*.176;
+    // Counter the glare of the pale, nearly horizontal paving with the local depth gradient.
+    float ground=abs(dFdy(center))/max(center*pixel.y,.000001);
+    float white=smoothstep(.34,.83,min(color.r,color.g));
+    color*=mix(vec3(1.),vec3(.58,.63,.802),white*smoothstep(3.,8.,ground));
+
+    color*=mix(vec3(1.),vec3(.87,1.038,1.16),front*smoothstep(.043,.238,color.r-color.b));
+    color+=vec3(.73,.68,.426)*(.17*exp(-dot(q,q)*44.)+.20*exp(-dot(q,q)*237.));
+    color+=vec3(.012)*(noise(gl_FragCoord.yx)-.5);
+    gl_FragColor=vec4(max(color,vec3(.0006)),1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    return;
+  }
   if(glare>2.5){
     // Two exterior lenses. Defocus follows eye-space depth, and the shade
     // uses incident colour and distance. No image-plane masks or photographs.
@@ -215,7 +255,7 @@ export function makePortraitLens(){
       uniforms.sceneDepth.value=target.depthTexture
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
-    uniforms.glare.value=plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
+    uniforms.glare.value=plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
     if(plate.depth)uniforms.focus.value.set(...plate.depth)
     else if(uniforms.glare.value)uniforms.focus.value.set(53,37)
     else uniforms.focus.value.set(10.2,72)

@@ -6,7 +6,7 @@ import {caption,takePicture,darkroom} from './prints.js'
 import {makePortraitLens} from './portrait-lens.js'
 import {SHOTS,setPlate} from './plan.js'
 import {SKIES} from './light.js'
-import {places,placeById,ORIGIN} from './places.js'
+import {places,placeById,ORIGIN,leafStop} from './places.js'
 import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
@@ -160,7 +160,7 @@ function photo(key){
     festival.visible=true
   }
   $('shotTitle').textContent=SHOTS[key].label
-  $('lens').textContent=(key==='zhengxin'?'校方旧照  /  2019 · ':key==='festival'?'临时布景  /  2023 · ':'黄花园  /  取景 ')+String(Object.keys(SHOTS).indexOf(key)+1).padStart(2,'0')
+  $('lens').textContent=(key==='leaves'?'校景习作  /  地点待考 · ':key==='zhengxin'?'校方旧照  /  2019 · ':key==='festival'?'临时布景  /  2023 · ':'黄花园  /  取景 ')+String(Object.keys(SHOTS).indexOf(key)+1).padStart(2,'0')
   for(const b of $('strip').children)b.setAttribute('aria-current',String(b.dataset.key===key))
   size();body.dataset.ready=key
 }
@@ -185,7 +185,7 @@ function go(p){
   if(!has3D||reading){place(p);return}
   if(mode!=='walk')begin()
   close()
-  if(walk.near?.id===p.id)place(p)
+  if(walk.near===p)place(p)
   else walk.goTo(p)
 }
 function drawStars(){
@@ -453,6 +453,7 @@ function place(p){
     rainAction.hidden=state.wishes.hall!=='umbrella'
     rainAction.id='takeUmbrella'
   }
+  if(p===placeById.avenue&&has3D&&!reading)button(row(),'走上黄叶步道',()=>jumpTo(leafStop),'solid','walker')
   if(p.id==='bodhi'&&has3D&&!reading)button(row(),'回到 2023 · 校庆留影',()=>photo('festival'),'line','camera')
   if(p.id==='clock'){
     nightMark(paper,state.wishes.stars)
@@ -479,7 +480,7 @@ function place(p){
   if(p.photo&&has3D&&p.id!=='album')button(actions,'取景',()=>photo(p.photo),'line','camera')
   if(has3D&&walk.near!==p)button(actions,'到这里',()=>jumpTo(p),'line','point')
   if(p.id==='quay')graduationOption()
-  const next=places[(places.indexOf(p)+1)%places.length]
+  const next=places[(places.indexOf(placeById[p.id])+1)%places.length]
   option('下一站 · '+next.name,reading?'阅读下一页':'跟随路线上路','route',()=>go(next))
   button(row(),reading?'回到手记':'继续散步',reading?readBook:close,'line','back')
 }
@@ -568,6 +569,7 @@ function about(){
   paragraph('取景自重庆市巴蜀中学校黄花园校区。校门、至善楼与菩提树以学校公开照片为主要参考，按多个角度估计可见的比例。')
   paragraph('尺度、高差、未见立面与连接各处的道路经过艺术处理。这里的同学、情节和对话都是虚构的。','muted')
   paragraph('取景簿里的正心楼来自学校 2019 年旧照，校区归属与原址还有待核实。在岛上散步时，它只出现在展台模型里。','muted')
+  paragraph('黄叶步道是另一幅校景习作，叶色、白墙和栏杆参考校方公开照片。具体位置和拍摄日期待考，坡顶的连接为游戏虚构。','muted')
   paragraph('游戏可离线运行。进度只保存在本浏览器，和其他站点、设备之间不会自动同步。','muted')
   paragraph('高中岛　·　'+document.querySelector('meta[name="island-release"]').content,'muted')
   button(row(),'返回',reading?journal:close,'solid','back')

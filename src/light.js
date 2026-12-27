@@ -74,6 +74,7 @@ export const SKIES={
   sunLibrary:{label:'书窗 · 晴天',zenith:'#739bc2',horizon:'#faf0e6',sky:'#ecf0fe',ground:'#efdbcc',ambient:1.02,beam:'#fff6ec',brightness:4.23,glow:'#ffeece',sun:[.53,.79,.91],mist:'#dde5f4',density:.0033,cloud:.2,stars:0},
   haze:{label:'晴天 · 树梢',zenith:'#efeff0',horizon:'#ffffff',sky:'#f1f5ff',ground:'#f6f4f0',ambient:2.89,beam:'#fffde1',brightness:3.45,glow:'#ffffe7',sun:[-.79,.83,-.42],mist:'#ecf2fa',density:.0066,cloud:.18,stars:0},
   square:{label:'庭院 · 下午',zenith:'#83a8d9',horizon:'#f3f7fe',sky:'#eff6ff',ground:'#eddfcd',ambient:1.51,beam:'#fff2dd',brightness:3.82,glow:'#ffe9ba',sun:[-.79,.61,.87],mist:'#d5e2f1',density:.0037,cloud:.12,stars:0},
+  grove:{label:'树隙 · 午后',zenith:'#7cb2e5',horizon:'#fffaee',sky:'#e3f2ff',ground:'#ffe5c8',ambient:2.63,beam:'#fff8ce',brightness:4.54,glow:'#fffce3',sun:[-.12,1.21,.8],mist:'#c9daed',density:.0048,cloud:.12,stars:0},
   garden:{label:'亭前 · 绿荫',zenith:'#b8d9f2',horizon:'#f8f6ed',sky:'#f1f4ff',ground:'#ffeade',ambient:2.91,beam:'#fffae7',brightness:3.43,glow:'#fffcd9',sun:[.79,.953,.85],mist:'#e7f6fa',density:.00815,cloud:.27,stars:0},
   reverse:{label:'北区路 · 回望',zenith:'#76afda',horizon:'#eee9e4',sky:'#e2eeff',ground:'#e5d1b9',ambient:1.83,beam:'#ffedce',brightness:2.92,glow:'#ffe6bc',sun:[-.29,.91,-.76],mist:'#c9dfed',density:.00394,cloud:.061,stars:0},
   autumn:{label:'长廊 · 秋',zenith:'#e4ebff',horizon:'#fffefd',sky:'#f7fbff',ground:'#e1ded5',ambient:3.06,beam:'#fff9e9',brightness:2.26,glow:'#fff8ea',sun:[.63,1.29,.42],mist:'#e0e4fa',density:.00966,cloud:.28,stars:0},

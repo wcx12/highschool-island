@@ -1,6 +1,7 @@
 import study from './study.json' with {type:'json'}
 import curve from './curve.json' with {type:'json'}
 import straight from './field.json' with {type:'json'}
+import {leafLens} from './leaf-lane-plan.js'
 import {RAD} from './math.js'
 import swimming from './pool.json' with {type:'json'}
 import inside from './reading.json' with {type:'json'}
@@ -38,6 +39,7 @@ export const SHOTS={
   ...libraryShots,...studyShots,
   pool:{title:'天花板下的水光',label:'游泳馆',camera:swimming.camera,base:[0,0,0],interior:true},
   readingHall:{title:'留到一百零三页',label:'阅览室',camera:inside.view,base:[0,0,0],interior:true},
+  leaves:{title:'树荫深处 · 校景习作',label:'黄叶步道',camera:{...leafLens,y:leafLens.eye+high},base:GATE,arrival:true,focus:yardFocus(-28.25,high+2.8,-119,24),sky:'grove',lens:'leaves',glow:yardVector(-28.487,high+4.794,-111.35)},
   festival:{title:'九十周年 · 临时布景',label:'校庆留影',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[57,7,-168,23],sky:'sun'}
 }
 export function setPlate(cam,shot,w,h){
