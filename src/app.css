@@ -217,7 +217,7 @@ body[data-lap] #center{bottom:calc(var(--bottom) + 86px)}
 /* A single strip leaves the photograph unobscured on a wide screen.
    Keyboard, touch and mouse all have a way to move between frames. */
 #studies{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px 10px}
-#studies h2{font:700 clamp(20px,2.2vw,34px) var(--serif);letter-spacing:.045em}
+#shotTitle{font:700 clamp(20px,2.2vw,34px) var(--serif);letter-spacing:.045em}
 .plate-heading{filter:drop-shadow(0 2px 5px #0e211ca0)}
 #lens{font-size:12px;letter-spacing:.075em;margin:0 0 5px;font-variant-numeric:tabular-nums}
 #enterShot{background:var(--paper);color:var(--ink);font-weight:600}
@@ -243,7 +243,7 @@ body[data-mode=photo] #vignette{background:linear-gradient(#162f385c,transparent
   #enterShot{padding:0 10px;gap:5px;font-size:14px}
   .frameLine{gap:5px}
   #strip button{padding:0 13px}
-  #studies h2{font-size:clamp(18px,5.1vw,23px)}
+  #shotTitle{font-size:clamp(18px,5.1vw,23px)}
   #lens{font-size:11px;letter-spacing:.025em}
 }
 @media(max-width:359px){
@@ -253,7 +253,44 @@ body[data-mode=photo] #vignette{background:linear-gradient(#162f385c,transparent
 }
 @media(max-height:510px){
   #studies{gap:5px 8px}
-  #studies h2{font-size:19px}
+  #shotTitle{font-size:19px}
   #lens{margin:0;font-size:11px}
   body[data-mode=photo] #vignette{background:linear-gradient(#12303163,transparent 24%,transparent 46%,#102d31d1)}
+}
+/* Treat the caption as a single generous target, including its info glyph. */
+#readSource{flex-direction:column;align-items:flex-start;gap:0;min-height:45px;justify-self:start;max-width:100%;text-align:left;border-radius:5px}
+.study-name,.study-info{display:inline-flex;align-items:center}
+.study-name{margin-bottom:4px}
+.study-name #lens{margin:0}
+@media(max-height:510px){.study-name{margin-bottom:1px}}
+.study-info{font-size:12px;font-weight:500;letter-spacing:.06em;line-height:1;gap:4px;margin-left:10px;color:#fff2d1}
+.study-info i{display:inline-flex}
+#readSource:focus-visible .study-info{color:white}
+@media(hover:hover){#readSource:hover .study-info{text-decoration:underline;text-underline-offset:4px;color:white}}
+@media(max-width:560px){
+  .study-info{margin-left:7px;gap:3px;font-size:11px;letter-spacing:0}
+  .study-info svg{width:14px;height:14px}
+}
+@media(max-width:384px){
+  .study-info{margin-left:5px}
+  .study-info span{display:none}
+}
+@media(max-width:359px){
+  .study-name #lens{font-size:10px}
+}
+#paper .source-view{font-family:var(--serif);font-size:18px;line-height:1.83;letter-spacing:.018em}
+#paper .source-limit{font-size:14px;padding-left:13px;border-left:2px solid #ca9d6c;color:var(--ink2)}
+.source-credit{margin:17px 0 3px;padding:14px 15px 0;background:#eeeada;border-radius:11px;font-size:14px;line-height:1.62}
+#paper .source-credit p{margin:4px 0 0;font-size:13px;color:var(--ink2)}
+.source-credit>div{display:flex;align-items:center;gap:0 17px;flex-wrap:wrap}
+.source-credit a{display:inline-flex;align-items:center;gap:4px;color:var(--stamp);text-decoration:underline;text-underline-offset:3px;min-height:45px;font-weight:500;white-space:nowrap}
+#sheet[data-kind=source] .row button{font-size:14px;padding:9px 15px}
+@media(max-width:360px){
+  #sheet[data-kind=source] .row button{font-size:14px;padding:8px 12px}
+  #paper .source-view{font-size:16px}
+  .source-credit{padding:11px 12px 0}
+}
+@media(max-height:510px){
+  #sheet[data-kind=source] .row{margin-top:12px}
+  #paper .source-view{font-size:16px}
 }

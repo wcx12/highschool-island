@@ -1,10 +1,28 @@
 # 高中岛 · 黄花园
 
-[进入校园](https://wcx12.github.io/highschool-island/)　·　[打开阅读版](https://wcx12.github.io/highschool-island/#read)
+一款以重庆市巴蜀中学校黄花园校区为原型的三维散步游戏。可以在校门回头看一眼，捡一片梧桐叶，去操场跑一圈，再到菩提树下等钟响。
+
+[进入校园](https://wcx12.github.io/highschool-island/)　·　[打开阅读版](https://wcx12.github.io/highschool-island/#read)　·　[查取景出处](https://wcx12.github.io/highschool-island/#sources)　·　[给大学的自己寄卡片](#毕业日与大学来信)
 
 [放学后去哪？](https://wcx12.github.io/highschool-island/#play) 可以直接进教室、投三球、放纸船、折飞机、画画、借书、画星图、拾叶、到亭子里坐一会儿、跑一圈、拍校庆照或写明信片。首页点“课后活动”，散步时从手记或更多选项打开，电脑还可以按 T。阅读版提供十项，跑圈和校庆取景需要三维校园。
 
-一款以重庆市巴蜀中学校黄花园校区为原型的三维散步游戏。可以在校门回头看一眼，捡一片梧桐叶，去操场跑一圈，再到菩提树下等钟响。
+## 操作
+
+- 手机按住左下角摇杆行走，推到底跑步。拖动屏幕环顾，双指缩放。地图可以沿路走或直接到达。
+- 在鹿鸣广场选一个字，梧桐道挑一片叶子，在钟楼下把表拨到五点。手记会留住这些选择。图中的江边小站是为游戏创作的观景点。
+- 电脑用 WASD 或方向键移动，按住 Shift 跑步。鼠标拖动环顾，E 互动，M 导览，B 手记，T 课后活动，P 第一人称，G 俯视，C 镜头回正。
+- “更多选项 → 画面与耗电”可以选择自动、省电或清晰。在手机上若发现发热，可以试试省电模式。静止和打开面板时会减少绘制。
+- 进度存在浏览器本地，不会自动在不同浏览器或设备间同步。无 WebGL 2 时可从手记阅读各站。
+
+## 从一张照片出发
+
+取景簿下方的箭头可以翻页，电脑也可以按左右方向键。从取景直达链接打开时，翻页会同步更改网址末尾的画面名称。点右下方浅色按钮就能从这张照片出发。比如在[校门前](https://wcx12.github.io/highschool-island/#photo-gate)点“走去校门”，或者在[黄叶步道](https://wcx12.github.io/highschool-island/#photo-leaves)点“走上步道”。途中用摇杆、方向键或点上方的停止按钮就能自己走。观看、翻页、走到一处均不会自动盖章。
+
+夜景可以画星图，游泳馆可以放纸船，阅览室可以借书。正心楼旧影回到展台模型，九十周年临时布景回到平常的树下。外景从画面所在位置的地面出发，散步使用当前天气和视角。
+
+取景时点左下角的标题或 ⓘ，能查照片由谁提供、何时刊出、哪些部分能从照片里看到、哪些细节由游戏补画。点“换个角度看”，会切到另一个相关视角。也可从[取景出处目录](https://wcx12.github.io/highschool-island/#sources)一次查看 22 幅笔记，低性能设备无需加载三维画面。笔记可离线阅读，点原图、报道或图集链接时才打开外部网页。
+
+在取景簿点“留影”，可以把 22 幅三维取景分别冲印成带印章的纪念照，也可以选择没有边框的净画面。想自己找角度，散步时选“更多选项 → 拍下此刻”。照片只在本机生成，不读卡片、不收集坐标。照片不会自动放入手记，请下载 PNG 或长按保存。
 
 先在[校门](https://wcx12.github.io/highschool-island/#photo-gate)看一眼门洞里的小钟楼，再沿着坡道去[菩提树下](https://wcx12.github.io/highschool-island/#photo-bodhi)，从[另一侧](https://wcx12.github.io/highschool-island/#photo-other)回望。三个角度共用一座钟楼。也可以在[校内回望北区路](https://wcx12.github.io/highschool-island/#photo-reverse)，沿着嵌有小方石的地面，绕过修剪成层的老树和花池。[学校公开组图](https://bashu.com.cn/BsNew/8988)第三幅是这张取景的外观参照，枝干背面、街景和无号牌的车由游戏虚构。至善楼旁细干树和长方形树池的位置参考[学校刊发的斜侧照片](https://bashu.com.cn/BsNew/9004)与[校方供图的校庆报道](https://cq.cnr.cn/cqjy/2021jyyw/20230912/t20230912_526417442.shtml)。知行楼前的树下长凳为游戏创作。
 
@@ -18,21 +36,9 @@
 
 [黄叶步道](https://wcx12.github.io/highschool-island/#photo-leaves)参考[校方网站的一张秋景照片](https://www.bashu.com.cn/up/img/20110414145316131897.jpg)。地点与拍摄日期待考，白墙上的水彩画是原创。进入“放学以后”选“捡一片叶”，再点“走上黄叶步道”，可以沿着弯曲的栏杆走到坡顶。它与梧桐大道共用「叶脉」章，游戏中两条路的连接为虚构。
 
-取景簿下方的箭头可以翻页，电脑也可以按左右方向键。从取景直达链接打开时，翻页会同步更改网址末尾的画面名称。点右下方浅色按钮就能从这张照片出发。比如在[校门前](https://wcx12.github.io/highschool-island/#photo-gate)点“走去校门”，或者在[黄叶步道](https://wcx12.github.io/highschool-island/#photo-leaves)点“走上步道”。途中用摇杆、方向键或点上方的停止按钮就能自己走。观看、翻页、走到一处均不会自动盖章。
-
-夜景可以画星图，游泳馆可以放纸船，阅览室可以借书。正心楼旧影回到展台模型，九十周年临时布景回到平常的树下。外景从画面所在位置的地面出发，散步使用当前天气和视角。
+## 在岛上过一个下午
 
 沿梧桐大道或黄叶步道往前走，鞋边的干叶会翻起来，跑步时飞得稍高。雨天、低性能档、省电或开启“减少动态效果”时，路面仍有静止的落叶。固定取景簿里的照片不受脚步影响。
-
-在取景簿点“留影”，可以把 22 幅三维取景分别冲印成带印章的纪念照，也可以选择没有边框的净画面。想自己找角度，散步时选“更多选项 → 拍下此刻”。照片只在本机生成，不读卡片、不收集坐标。照片不会自动放入手记，请下载 PNG 或长按保存。
-
-## 操作
-
-- 手机按住左下角摇杆行走，推到底跑步。拖动屏幕环顾，双指缩放。地图可以沿路走或直接到达。
-- 在鹿鸣广场选一个字，梧桐道挑一片叶子，在钟楼下把表拨到五点。手记会留住这些选择。图中的江边小站是为游戏创作的观景点。
-- 电脑用 WASD 或方向键移动，按住 Shift 跑步。鼠标拖动环顾，E 互动，M 导览，B 手记，T 课后活动，P 第一人称，G 俯视，C 镜头回正。
-- “更多选项 → 画面与耗电”可以选择自动、省电或清晰。在手机上若发现发热，可以试试省电模式。静止和打开面板时会减少绘制。
-- 进度存在浏览器本地，不会自动在不同浏览器或设备间同步。无 WebGL 2 时可从手记阅读各站。
 
 在“更多选项 → 时光与天气”中，选择“黄花园小雨”撑伞看雨，或用“雨过山城”看积水里的校门。在至善楼打开“带伞”纸条也能换到小雨。省电模式和低内存档省去实时镜面，减少动态效果可隐藏雨丝和水圈。
 
@@ -40,9 +46,15 @@
 
 午休可以到[勖艾亭](https://wcx12.github.io/highschool-island/#photo-pavilion)看飞檐，沿台阶坐进亭子，等同桌来分一盒饭。
 
+### 教室和图书馆
+
+在[最后一节课](https://wcx12.github.io/highschool-island/#classroom)从后排走到窗边，或者在地图到“至善楼”，点“走进教室”。窗外能看到同一棵菩提树。点桌面拆纸条，可以直接去投篮、还书或撑伞下楼。点黑板或“值日”，用手擦去粉笔字，留下“明天见”等三种留言中的一句。阅读版从至善楼也能值日。教室是想象空间，座位、黑板内容、窗景方位与人物故事均为创作。电脑按 C 换位置，E 拆纸条，F 值日，Esc 回楼下。
+
 [静远楼甲](https://wcx12.github.io/highschool-island/#photo-jia)和[静远楼乙](https://wcx12.github.io/highschool-island/#photo-yi)的外观分别参考[校方两幅照片](https://bashu.com.cn/BsNew/8992)。在地图选择“静远”可给写生簿上色。画好以后点击“夹进手记”，下次可以在手记里重看、改色或保存为 PNG。庭院布置与楼间关系为游戏创作。
 
 从地图点“借书”，可以在[图书馆](https://wcx12.github.io/highschool-island/#photo-bookFront)外散步，也能走进[阅览室](https://wcx12.github.io/highschool-island/#photo-readingHall)。轻点书架或桌面，借一本游戏里的书。到至善楼打开“还书”纸条，会读到同桌留在第 103 页的铅笔印。三本书与这段故事均为虚构。场景按[学校公开图片](https://bashu.com.cn/BsNew/9000)取材，室内是独立的想象空间。
+
+### 钟楼、画板和纸飞机
 
 [冬夜仰望钟楼](https://wcx12.github.io/highschool-island/#photo-nocturne)取景参考[校方钟楼图组](https://bashu.com.cn/BsNew/9002)。在手记或地图到“钟楼”，选“到钟楼下画星图”。从亮圈出发，点相邻的星星，一笔连完纸船、信封或纸飞机。电脑也能按数字键，退格键撤销，H 提示。星图和灯光演出为游戏创作。
 
@@ -50,11 +62,11 @@
 
 “旧照”是岛上虚构的展台。可以放大[正心楼旧影](https://wcx12.github.io/highschool-island/#photo-zhengxin)，观察校方 [2019 年照片](https://bashu.com.cn/BsNew/9005)中的转角和挑台。原址与校区归属仍待核实。知行楼正面参考[校方照片](https://bashu.com.cn/BsNew/9003)，花架和投掷游戏是自行创作的。
 
+### 水面和球场
+
 从“跑道”到[游泳馆](https://wcx12.github.io/highschool-island/#photo-pool)看水中的灯带，也可以直接[放一只纸船](https://wcx12.github.io/highschool-island/#boat)。点左、中、右侧的水面推船，碰到纸星就可以带走。键盘用 A、空格、D，按 F 可以顺流漂。阅读版也能走这段航程。手记里会记住星星最多的一次。画面取材于[学校公开的室内运动场照片](https://bashu.com.cn/BsNew/8993)。泳池按照片可见范围建成独立场景，玩法、距离和通往场馆的连接为游戏创作。
 
 想和同桌一起[投三球](https://wcx12.github.io/highschool-island/#hoops)，可以在至善楼纸条选“打球”，也可以从跑道开始。点篮圈出手，或者拖动瞄准，松手投球。电脑用方向键和空格，按 F 可以帮投。三球投完后去手记看成绩，重新挑战会保留最好的一回。阅读版也可以在纸上球场投球。校方曾[记述篮球活动](https://bashu.com.cn/BsNew/9075)，画面中的临时球架、位置和课间故事均为游戏创作。
-
-在[最后一节课](https://wcx12.github.io/highschool-island/#classroom)从后排走到窗边，或者在地图到“至善楼”，点“走进教室”。窗外能看到同一棵菩提树。点桌面拆纸条，可以直接去投篮、还书或撑伞下楼。点黑板或“值日”，用手擦去粉笔字，留下“明天见”等三种留言中的一句。阅读版从至善楼也能值日。教室是想象空间，座位、黑板内容、窗景方位与人物故事均为创作。电脑按 C 换位置，E 拆纸条，F 值日，Esc 回楼下。
 
 ## 毕业日与大学来信
 
@@ -85,6 +97,31 @@ npm run build
 npm start
 ```
 
-打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright，可先运行 `npx playwright install chromium`，再运行 `npm run test:pages` 与 `npm run smoke`。运行 `npm run test:cards` 可测试导出和导入。运行 `npm run capture` 可以重拍模型的固定视角，用 `node scripts/sightline.mjs` 测试从校门直达链接打开、切换和离开取景。用 `node scripts/study-turn.mjs` 核验五个取景来回翻页、同一画面的再现与树池旁老存档的恢复。用 `node scripts/forecourt.mjs` 测试从校内回望出发与旧存档落点修正。用 `node scripts/photo-walk.mjs` 验证取景出发、翻页、沿路走与停止。环境变量 `ALL_PATHS=yes` 会走完全部 22 个入口。用 `node scripts/display.mjs` 验证支持 WebGL_lose_context 的浏览器能否恢复，`node scripts/bench.mjs` 记录转镜时的渲染数据。用 `node scripts/activities.mjs` 逐项打开活动页，检查触控范围、返回和手记标记。运行 `node scripts/breeze.mjs` 可以验证两条路上的落叶、天气、低动态和省电切换。运行 `node scripts/leaf-lane.mjs` 可以检查黄叶步道的取景、冲印、实走和重载。运行 `node scripts/lesson.mjs` 可以从教室走到窗边，擦黑板、留言、重载、下楼和借书。运行 `node scripts/library.mjs` 可测试借书与换书，`node scripts/sketch.mjs` 可测试写生簿。运行 `node scripts/stars.mjs` 可测试连续拖动、提示和星图记忆。运行 `node scripts/flight.mjs` 可测试展台、纸飞机、重读和减弱动画。运行 `node scripts/prints.mjs` 可测冲印、下载、室内外画面恢复和自由取景。设环境变量 `ALL_PRINTS=yes` 可遍历所有固定取景。运行 `node scripts/rain.mjs` 可测试开伞、天气、画质和手记之间的切换。运行 `node scripts/sailing.mjs` 可测纸船、纸星与阅读版。`node scripts/hoops.mjs` 覆盖触摸和键盘投篮、再来一局、纸上球场和重载。运行 `node scripts/transfer.mjs` 可使用虚构示例卡，从本地构建跳到大学岛公开手记，测试下载、取消、收信、重载和去重。该项需要网络，使用独立浏览器环境。运行 `node scripts/friends.mjs` 可测试对话、动作和取景清场。触屏窗口和硬件参数模拟不能替代手机实测。
+打开终端显示的本机地址，也可以直接打开构建生成的 `高中岛.html`。浏览器回归使用 Playwright。首次运行前安装 Chromium。触屏与视口模拟不能替代手机实测。
+
+```sh
+npx playwright install chromium
+npm run test:pages
+npm run smoke
+npm run test:cards
+```
+
+### 专项回归
+
+下面的脚本均可用 `node scripts/脚本名.mjs` 逐个运行。例子是 `node scripts/source-notes.mjs touch desktop`。
+
+| 要检查的内容 | 脚本名 |
+| --- | --- |
+| 校门直达、取景笔记的 22 个出处、按图走到现场 | `sightline`、`source-notes`、`photo-walk` |
+| 树冠换季后还原、旧存档避开新增树池、校内回望 | `study-turn`、`forecourt` |
+| 固定机位回拍、相纸下载、室内外和自由取景 | `capture`、`prints` |
+| 画质、上下文恢复和转镜时的性能 | `display`、`bench` |
+| 活动页、印章、虚构同学、亭子休息 | `activities`、`keepsakes`、`friends`、`quiet` |
+| 落叶、黄叶路、雨伞和低动态设置 | `breeze`、`leaf-lane`、`rain` |
+| 黑板值日、借阅、写生和星图 | `lesson`、`library`、`sketch`、`stars` |
+| 纸飞机、纸船、投篮和跑圈 | `flight`、`sailing`、`hoops`、`lap` |
+| 下载虚构示例卡，跳到大学岛正式手记，预览、取消、确认、重载和去重 | `transfer`（需要联网，使用独立的浏览器环境） |
+
+运行 `photo-walk` 时设置环境变量 `ALL_PATHS=yes`，或运行 `prints` 时设置 `ALL_PRINTS=yes`，可遍历全部 22 幅取景。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。

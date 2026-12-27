@@ -6,6 +6,7 @@ import {caption,takePicture,darkroom} from './prints.js'
 import {makePortraitLens} from './portrait-lens.js'
 import {fromPhoto,stepPhoto} from './after-photo.js'
 import {SHOTS,setPlate} from './plan.js'
+import {photoNotes} from './photo-notes.js'
 import {SKIES} from './light.js'
 import {places,placeById,ORIGIN,leafStop} from './places.js'
 import {makeWalk} from './walk.js'
@@ -167,6 +168,7 @@ function photo(key){
     festival.visible=true
   }
   $('shotTitle').textContent=SHOTS[key].label
+  $('readSource').setAttribute('aria-label','查看'+SHOTS[key].label+'的取景出处')
   const order=Object.keys(SHOTS)
   const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
   $('lens').textContent=prefix+'　'+String(order.indexOf(key)+1).padStart(2,'0')+' / '+order.length
@@ -598,12 +600,67 @@ function map(){
   const pick=paperMap(paper,walk,state,(p,quick)=>quick?jumpTo(p):go(p))
   for(const p of places)option(p.name,walk.near===p?'就在这里':p.action,'point',()=>pick(p),walk.near===p?'book':'route')
 }
+// Notes stay local. Only deliberate visits to the cited source open a new tab.
+function photoIndex(back=journal,selected=null){
+  panel('高中岛　/　看图笔记','取景出处','sources')
+  paragraph('从哪一侧看，能认出哪些细节？点一幅读笔记。网页日期与照片拍摄日可能相差多年。','muted')
+  button(row(),reading?'回到手记':'返回',back,'line','back')
+  let previous
+  for(const [key,shot] of Object.entries(SHOTS)){
+    const entry=option(shot.label,photoNotes[key].author,'book',()=>sourceNote(key,back))
+    entry.dataset.note=key
+    if(key===selected)previous=entry
+  }
+  if(previous){
+    previous.scrollIntoView({block:'center',behavior:'instant'})
+    previous.focus({preventScroll:true})
+  }
+}
+function sourceNote(key,back=null){
+  const shot=SHOTS[key],n=photoNotes[key]
+  const order=Object.keys(SHOTS)
+  panel('取景出处　/　'+String(order.indexOf(key)+1).padStart(2,'0'),shot.label,'source')
+  paragraph(n.seen,'source-view')
+  paragraph(n.limit,'source-limit')
+  const credit=document.createElement('section')
+  credit.className='source-credit'
+  const title=document.createElement('strong')
+  title.textContent=n.author
+  const when=document.createElement('p')
+  when.textContent=n.when
+  const links=document.createElement('div')
+  const cite=(label,href)=>{
+    const a=document.createElement('a')
+    a.setAttribute('href',href)
+    a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer'
+    a.innerHTML=icon('external',15)
+    a.prepend(label)
+    a.setAttribute('aria-label',label+'，在新窗口打开')
+    links.append(a)
+  }
+  cite(n.href.endsWith('.jpg')?'打开原图':n.href.includes('91goodschool.com')?'查看转载图集':'查看校方图集',n.href)
+  if(n.source)cite('查看报道',n.source)
+  credit.append(title,when,links);paper.append(credit)
+  const other=SHOTS[n.related].label
+  if(back){
+    option(other,'读另一幅笔记','book',()=>sourceNote(n.related,back))
+    const controls=row()
+    button(controls,'回到目录',()=>photoIndex(back,key),'line','back')
+    if(!reading&&has3D&&!lost)button(controls,'看这幅景',()=>photo(key),'solid','camera')
+  }else{
+    option(other,'换个角度看','photos',()=>photo(n.related))
+    const controls=row()
+    button(controls,'回到取景',dismissSheet,'solid','back')
+    button(controls,'全部出处',()=>photoIndex(dismissSheet,key),'line','book')
+  }
+}
 function about(){
   panel('高中岛　/　取景说明','北区路五十一号','about')
   paragraph('取景自重庆市巴蜀中学校黄花园校区。校门、至善楼与菩提树以学校公开照片为主要参考，按多个角度估计可见的比例。')
   paragraph('尺度、高差、未见立面与连接各处的道路经过艺术处理。这里的同学、情节和对话都是虚构的。','muted')
   paragraph('取景簿里的正心楼来自学校 2019 年旧照，校区归属与原址还有待核实。在岛上散步时，它只出现在展台模型里。','muted')
   paragraph('黄叶步道是另一幅校景习作，叶色、白墙和栏杆参考校方公开照片。具体位置和拍摄日期待考，坡顶的连接为游戏虚构。','muted')
+  option('取景出处','查看每幅图的来源和拍摄时间线索','book',()=>photoIndex(reading?journal:about))
   paragraph('游戏可离线运行。进度只保存在本浏览器，和其他站点、设备之间不会自动同步。','muted')
   paragraph('高中岛　·　'+document.querySelector('meta[name="island-release"]').content,'muted')
   button(row(),'返回',reading?journal:close,'solid','back')
@@ -664,8 +721,9 @@ function printView(){
 }
 function album(){
   panel('高中岛　/　取景簿','沿着照片看校园','photos')
-  paragraph('这里的景色在三维校园里实时绘制。点“留影”可以保存照片。点“净画面”隐藏界面，轻点画面即可恢复。用左右箭头翻页，也可以从照片出发走到画里的地方。','muted')
+  paragraph('这里的景色在三维校园里实时绘制。点左下角的标题看取景出处。点“留影”可以保存照片。点“净画面”隐藏界面，轻点画面即可恢复。用左右箭头翻页，也可以从照片出发走到画里的地方。','muted')
   for(const k of Object.keys(SHOTS))option(SHOTS[k].label,SHOTS[k].title,'camera',()=>photo(k))
+  button(row(),'取景出处',()=>photoIndex(album),'line','book')
 }
 
 function buffer(reset=false){
@@ -846,9 +904,10 @@ function restoredContext(){
   if(!dialog.open)canvas.focus({preventScroll:true})
 }
 function init(launchWalk=false){
-  if(!launchWalk&&['#desk','#desk-read','#read'].includes(location.hash)){
+  if(!launchWalk&&['#desk','#desk-read','#read','#sources'].includes(location.hash)){
     deferred=true
     if(location.hash==='#read')readBook()
+    else if(location.hash==='#sources'){readBook();photoIndex()}
     else visitRoom(location.hash==='#desk-read')
     return
   }
@@ -965,6 +1024,7 @@ $('printPicture').onclick=printView
 $('priorFrame').onclick=()=>turnPhoto(-1)
 $('nextFrame').onclick=()=>turnPhoto(1)
 $('enterShot').onclick=enterPhoto
+$('readSource').onclick=()=>sourceNote(shotKey)
 $('stop').onclick=()=>walk.stopAuto()
 $('pauseLap').onclick=pauseLap
 $('center').onclick=()=>walk.center()
@@ -974,6 +1034,14 @@ $('more').onclick=()=>reading?journal():settings()
 $('hide').onclick=()=>body.setAttribute('data-clean','')
 canvas.addEventListener('click',()=>{if(mode==='photo'&&body.hasAttribute('data-clean'))body.removeAttribute('data-clean')})
 function dismissSheet(){
+  if(['source','sources'].includes(dialog.dataset.kind)){
+    if(reading)journal()
+    else {
+      close()
+      if(mode==='photo')$('readSource').focus({preventScroll:true})
+    }
+    return
+  }
   if(reading&&dialog.dataset.kind==='activities'){journal();return}
   if(reading){if(has3D&&!lost)intro();else journal()}
   else close()
@@ -984,7 +1052,7 @@ dialog.addEventListener('cancel',e=>{
   dismissSheet()
 })
 dialog.addEventListener('click',e=>{
-  if(e.target===dialog&&!reading)close()
+  if(e.target===dialog&&!reading)dismissSheet()
 })
 window.addEventListener('keydown',e=>{
   if(!body.dataset.ready||lost||dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
@@ -1048,6 +1116,7 @@ window.addEventListener('hashchange',()=>{
   const key=location.hash.slice(7)
   if(location.hash==='#desk'||location.hash==='#desk-read')visitRoom(location.hash==='#desk-read')
   else if(location.hash==='#read')readBook()
+  else if(location.hash==='#sources'){readBook();photoIndex()}
   else if(location.hash==='#walk'){
     if(deferred)init(true)
     else begin()
@@ -1083,8 +1152,8 @@ function openCampus(){
   init()
 }
 // Let the loading illustration reach the screen before generating the meshes.
-// The three text and room entries can start immediately without allocating WebGL.
-if(['#read','#desk','#desk-read'].includes(location.hash))openCampus()
+// Text and room entries can start immediately without allocating WebGL.
+if(['#read','#sources','#desk','#desk-read'].includes(location.hash))openCampus()
 else{
   $('hud').inert=true
   requestAnimationFrame(()=>requestAnimationFrame(openCampus))
