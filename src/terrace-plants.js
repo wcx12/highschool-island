@@ -4,6 +4,7 @@ import {HALL} from './plan.js'
 // Generate placements once. Drawing and walking use the same centres.
 // Entrance pots in courtyard coordinates. Use the same footprint for walking.
 export const gatePlanters=[[-8.98,3.614,1.084],[8.528,4.371,1.051]]
+export const gatePotBounds=gatePlanters.map(([x,z,s])=>[x,z,.781*s,2.54*s])
 const r=rng(1872)
 export const smallShrubs=Array.from({length:9},()=>[r(-2.18,2.12),r(-1.03,1.12)])
 export const secondBed={x:-23.76,z:11.349,w:6.17,d:3.26}

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {free,route,canCross,moveBody} from '../src/navigation.js'
 import {places,ORIGIN} from '../src/places.js'
 import {dist} from '../src/math.js'
+import {normalize} from '../src/state.js'
 import {gatePlanters} from '../src/terrace-plants.js'
 import {toCampus,toYard} from '../src/district.js'
 
@@ -39,6 +40,20 @@ test('Both forecourt palms obstruct walking while the approach under the arch st
     assert.ok(free(side.x,side.z))
     assert.ok(!canCross(toCampus(x+1.69,z),toCampus(x-1.69,z)))
     assert.ok(canCross(toCampus(0,z+1.66),toCampus(0,z-6.24)))
+  }
+})
+test('A former position beside either pot keeps its heading and prior journal when the footprint moves',()=>{
+  for(const [x,z] of gatePlanters){
+    // Just outside the former footprint and inside the newer one.
+    const last={...toCampus(x,z+.64),yaw:1.98}
+    assert.ok(Math.hypot(Math.abs(x)-9.46,z+.64-2.69)>.94+.34)
+    assert.equal(free(last.x,last.z),false)
+    const save=normalize({version:1,last,stamps:['avenue'],wishes:{avenue:'gold'}})
+    assert.ok(save.last&&free(save.last.x,save.last.z))
+    assert.ok(dist(last,save.last)<1.59)
+    assert.equal(last.yaw,save.last.yaw)
+    assert.deepEqual(save.stamps,['avenue'])
+    assert.equal(save.wishes.avenue,'gold')
   }
 })
 test('Invalid destinations and non-numeric values never leak into movement',()=>{

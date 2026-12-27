@@ -1,7 +1,7 @@
 import {placeById} from './places.js'
-import {newTrunks,smallBedWall} from './terrace-plants.js'
+import {newTrunks,smallBedWall,gatePotBounds} from './terrace-plants.js'
 import {toYard} from './district.js'
-import {free,nearby} from './navigation.js'
+import {free,nearby,playerRadius} from './navigation.js'
 import {cleanFragments} from './memory.js'
 export const SAVE_KEY='island.huanghuayuan.progress.v1'
 export const SKIES_ALLOWED=['sun','gold','blue','rain','shower']
@@ -26,10 +26,11 @@ export function normalize(data) {
     // stopping point. Find the closest edge on the same level, retaining yaw.
     const nearGarden=u>=-1.5&&u<=24.1&&v>=-131&&v<=-95.8
     const nearGate=(Math.hypot(u+12.5,v+5)<=.69||Math.hypot(u-12.79,v+6)<=.69)
+    const nearPot=gatePotBounds.some(([x,z,r])=>Math.hypot(u-x,v-z)<r+playerRadius)
     const [l,r,lo,hi]=smallBedWall
     const nearTreeBed=pos.x>=l-.34&&pos.x<=r+.34&&pos.z>=lo-.34&&pos.z<=hi+.34
-    if(nearGarden||nearGate||nearTreeBed){
-      const next=nearby(pos,nearGate?1.2:5.1)
+    if(nearGarden||nearGate||nearTreeBed||nearPot){
+      const next=nearby(pos,nearPot?1.6:nearGate?1.2:5.1)
       if(next)valid.last={...next,yaw:pos.yaw}
     }
     for(const [x,z,r] of newTrunks){

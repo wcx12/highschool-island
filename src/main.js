@@ -10,6 +10,7 @@ import {places,placeById,ORIGIN} from './places.js'
 import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
+import {activities} from './after-school.js'
 import {makeGraduation} from './graduation.js'
 import {flightPage} from './flight-page.js'
 import {makeStars,nightMark} from './stargaze.js'
@@ -501,11 +502,41 @@ function visitRoom(reader){
 }
 const graduation=makeGraduation({paper,panel,option,button,row,paragraph,journal,storage,desk:toRoom,
   walkBack:actions=>{if(has3D)button(actions,'继续散步',()=>begin(),'line','walker')}})
+function activityLink(){
+  const b=option('课后活动','直接去玩，也可以随时回来','plane',showActivities)
+  b.dataset.open='activities'
+}
+function showActivities(){
+  const isPaper=reading||!has3D||lost
+  if(isPaper&&!reading)readBook()
+  panel(isPaper?'阅读版　/　课后活动':'黄花园　/　课后活动','放学后去哪？','activities')
+  activities(paper,state,isPaper,(key,stop)=>{
+    if(lost&&!isPaper){readBook();showActivities();return}
+    if(key==='letter'){graduation();return}
+    if(key==='festival'){photo('festival');return}
+    const p=placeById[stop]
+    if(isPaper){
+      if(key==='classroom'){duty();return}
+      if(!['boat','hoops','stars'].includes(key)){place(p);return}
+    }else{
+      if(key==='lap'){startLap();return}
+      if(['plane','sketch','leaf','stars'].includes(key))begin(p)
+      if(key==='classroom'){enterClass();return}
+      if(key==='quiet'){breakTime();return}
+      if(key==='loan'){enterLibrary();return}
+    }
+    if(key==='boat')enterPool()
+    else if(key==='hoops')enterCourt()
+    else if(key==='stars')drawStars()
+    else place(p)
+  })
+}
 function journal(){
   panel('高中岛　/　放学手记','沿途的印章','journal')
   paragraph((state.stamps.length?'已经留下 '+state.stamps.length+' 枚印章。':'走近一个地点，随时可以盖章。')+' 想去哪一页，就从哪里开始。','muted')
   sealStrip(paper,places,state,place)
   graduationOption()
+  activityLink()
   for(const p of places)option(p.name,fragment(state,p.id)?.[2]||(state.stamps.includes(p.id)?'已收集 · '+p.stamp:p.action),
     state.stamps.includes(p.id)?'check':'point',()=>place(p))
   if(storage.status!=='ok')paragraph('当前使用临时记录，关闭页面后不会写入。','muted')
@@ -544,6 +575,7 @@ function about(){
 function settings(){
   panel('高中岛　/　偏好','散步选项','settings')
   if(mode==='walk')option('拍下此刻','按现在的视角，保存一张校园照','camera',printView)
+  activityLink()
   option('时光与天气',SKIES[state.sky].label,'sun',weather)
   option('画面与耗电',displayOptions[display.choice][0],'camera',qualityMenu)
   if(walk)option('路上的同学',walk.friends.enabled?'显示中 · 可点同学打招呼':'已隐藏 · 点此重新显示','walker',()=>{
@@ -819,6 +851,7 @@ function init(launchWalk=false){
     const hash=location.hash.slice(1)
     if(launchWalk)begin()
     else if(hash.startsWith('photo-')&&Object.hasOwn(SHOTS,hash.slice(6)))photo(hash.slice(6))
+    else if(hash==='play'){intro();showActivities()}
     else if(hash==='classroom')enterClass()
     else if(hash==='hoops')enterCourt()
     else if(hash==='boat')enterPool()
@@ -855,7 +888,8 @@ function init(launchWalk=false){
     console.warn('三维场景未能启动，切换到阅读版。',e.message)
     has3D=false
     $('gallery').hidden=true
-    if(location.hash==='#boat')enterPool()
+    if(location.hash==='#play')showActivities()
+    else if(location.hash==='#boat')enterPool()
     else if(location.hash==='#classroom')enterClass()
     else if(location.hash==='#hoops')enterCourt()
     else readBook()
@@ -879,6 +913,7 @@ $('leaveLibrary').onclick=leaveLibrary
 $('quietChoice').onclick=()=>{quiet.nextChoice();requestDraw(true)}
 $('quietAngle').onclick=()=>{quiet.cycle();requestDraw(true)}
 $('start').onclick=()=>begin()
+$('activities').onclick=showActivities
 $('brand').onclick=intro
 $('map').onclick=map
 $('diary').onclick=journal
@@ -894,11 +929,15 @@ $('prompt').onclick=()=>place(walk.near)
 $('more').onclick=()=>reading?journal():settings()
 $('hide').onclick=()=>body.setAttribute('data-clean','')
 canvas.addEventListener('click',()=>{if(mode==='photo'&&body.hasAttribute('data-clean'))body.removeAttribute('data-clean')})
-$('close').onclick=()=>reading?(has3D?intro():journal()):close()
+function dismissSheet(){
+  if(reading&&dialog.dataset.kind==='activities'){journal();return}
+  if(reading){if(has3D&&!lost)intro();else journal()}
+  else close()
+}
+$('close').onclick=dismissSheet
 dialog.addEventListener('cancel',e=>{
   e.preventDefault()
-  if(reading){if(has3D)intro();else journal()}
-  else close()
+  dismissSheet()
 })
 dialog.addEventListener('click',e=>{
   if(e.target===dialog&&!reading)close()
@@ -941,6 +980,9 @@ window.addEventListener('keydown',e=>{
     if(e.code==='Escape')leavePhoto()
     return
   }
+  if(e.code==='KeyT'&&!e.repeat&&(mode==='welcome'||mode==='walk'&&!walk.lap)){
+    e.preventDefault();showActivities();return
+  }
   if(mode==='welcome'&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.code)){
     if(e.code==='Enter'&&e.target.closest('button'))return
     e.preventDefault();begin()
@@ -958,6 +1000,13 @@ window.addEventListener('hashchange',()=>{
   const key=location.hash.slice(7)
   if(location.hash==='#desk'||location.hash==='#desk-read')visitRoom(location.hash==='#desk-read')
   else if(location.hash==='#read')readBook()
+  else if(location.hash==='#play'){
+    if(deferred)init()
+    else {
+      if(mode!=='welcome'&&mode!=='walk'&&has3D&&!lost)intro()
+      showActivities()
+    }
+  }
   else if(location.hash==='#classroom'){
     if(deferred)init()
     else enterClass()

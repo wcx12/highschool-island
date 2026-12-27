@@ -1,4 +1,4 @@
-import {trunkCircles,smallBedWall,gatePlanters} from './terrace-plants.js'
+import {trunkCircles,smallBedWall,gatePotBounds} from './terrace-plants.js'
 import {clamp,dist} from './math.js'
 import {goalPosts} from './oval.js'
 import {toYard} from './district.js'
@@ -37,7 +37,7 @@ const arrivalWalls=[
   [15.3,28,-33,-.76],[-28,-14.38,-23.82,-.76]
 ]
 export const rounds=[...trunkCircles,...courtStems,[50,-188.1,1],[68,-188.1,1],...goalPosts]
-const arrivalPosts=[...slopeStems,...studyStems,...gatePlanters.map(([x,z,s])=>[x,z,.781*s,2.54*s]),...[-1,1].flatMap(s=>[[s*5.47,-.43,.659],[s*6.065,-2.623,.668],[s<0?-12.5:12.79,s<0?-5:-6,.34]])]
+const arrivalPosts=[...slopeStems,...studyStems,...gatePotBounds,...[-1,1].flatMap(s=>[[s*5.47,-.43,.659],[s*6.065,-2.623,.668],[s<0?-12.5:12.79,s<0?-5:-6,.34]])]
 export const playerRadius=.34
 function contains(x,z,rects,r=0,ht=-1){
   for(const a of rects){
