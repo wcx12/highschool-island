@@ -34,7 +34,12 @@ try{
     await tap('#start')
     const results=[]
     for(const key of points){
-      await tap('#map');await tap('[data-quick=true]');await tap('[data-stop='+key+']')
+      const stop=key==='leaves'?'avenue':key
+      await tap('#map');await tap('[data-quick=true]');await tap('[data-stop='+stop+']')
+      if(key==='leaves'){
+        await tap('#prompt')
+        await tap('#sheet button:has-text("走上黄叶步道")')
+      }
       await page.keyboard.down('l')
       const result=await page.evaluate(frames=>new Promise(resolve=>{
         const metric=window.__ISLAND_TEST__,delays=[],start=metric.inspect(),weather=metric.rain
@@ -59,7 +64,7 @@ try{
             callsPerFrame:Math.round((wet.extraCalls-weather.extraCalls)/frames),
             trianglesPerFrame:Math.round((wet.extraFaces-weather.extraFaces)/frames)
           }
-          resolve({frames,reflection,median:pct(.5),p95:pct(.95),meanFps:Math.round(1000*frames/total*10)/10,calls:Math.round(calls/frames),triangles:Math.round(tris/frames),peak,start})
+          resolve({frames,leaves:metric.leaves,reflection,median:pct(.5),p95:pct(.95),meanFps:Math.round(1000*frames/total*10)/10,calls:Math.round(calls/frames),triangles:Math.round(tris/frames),peak,start})
         }
         requestAnimationFrame(tick)
       }),+(process.env.FRAMES||40))

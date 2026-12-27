@@ -25,6 +25,7 @@ import {basketNotes} from './hoops.js'
 import {makeCourt} from './practice-court.js'
 import {makeSailing} from './sailing.js'
 import {waterNotes} from './boat.js'
+import {breeze} from './breeze.js'
 import {makeRain} from './after-rain.js'
 import {makePool} from './pool-scene.js'
 import {makeReadingHall} from './reading-hall.js'
@@ -41,7 +42,7 @@ import {formatSeconds,lapNotes} from './lap.js'
 const $=id=>document.getElementById(id)
 const canvas=$('campus'),dialog=$('sheet'),paper=$('paper'),body=document.body
 const storage=createSave(),state=storage.state
-let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader,pool,showers
+let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader,pool,showers,leaves
 let lost=false,wasBusy=false,starBook=null,starsRead=false,sailing=null,boatRead=false
 let classroom=null,studentView=null
 let festival=null,court=null,practice=null,courtRead=false
@@ -107,7 +108,7 @@ function updateUI(){
   $('start').querySelector('span').textContent=state.last?'继续散步':'走进校园'
 }
 function setMode(value){
-  if(mode==='walk'&&value!=='walk')showers?.clear()
+  if(mode==='walk'&&value!=='walk'){showers?.clear();leaves?.clear()}
   if(mode==='photo'&&shotKey==='pool'||mode==='boat')pool?.release()
   if(festival)festival.visible=false
   if(mode==='hoops')practice?.leave()
@@ -645,7 +646,7 @@ function help(){
   panel('高中岛　/　操作','怎么散步','help')
   paragraph('用 WASD 或方向键行走，按住 Shift 跑步，按 R 切换。也可以点路面前往，手机左下角摇杆推到底会加速。')
   paragraph('拖动画面或用 I J K L 环顾，滚轮或双指缩放。C 回正，P 第一人称，G 俯视，H 挥手。遇到同学时，轻点同学或右下角的挥手图案，听听回应。')
-  paragraph('M 选地点，E 或 F 互动，J 和 L 可左右看。Esc 关面板或停下。取景时按 H 隐藏界面，再按一次恢复。取景时按 S 保存照片。')
+  paragraph('M 选地点，E 或 F 互动，J 和 L 可左右看。Esc 关面板或停下。取景时用左右方向键翻页，按 H 隐藏或恢复界面，按 S 保存照片。')
   button(row(),'知道了',close,'solid','check')
 }
 function printView(){
@@ -761,6 +762,10 @@ function draw(){
   world.librarySign(mode==='photo'&&shotKey==='bookSide')
   world.detail(camera,mode==='photo'||mode==='welcome'||mode==='stars'?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight)
   world.update(mode==='photo'||mode==='stars'||reduced?0:clock)
+  if(mode==='walk'&&!walk.lap&&!reduced&&display.choice!=='save'&&display.level<2&&tier!=='low'&&['sun','gold','blue'].includes(state.sky)){
+    leaves??=breeze(world.scene,world.palette)
+    leaves.paint(walk.position,clock)
+  }else leaves?.clear()
   if(mode==='walk'&&['rain','shower'].includes(state.sky)){
     showers??=makeRain(world.scene,world.palette)
     showers.apply(renderer,camera,walk,state.sky,clock,reduced,display.choice==='save'||display.level>1)
@@ -916,6 +921,7 @@ function init(launchWalk=false){
         })
         return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
       },
+      get leaves(){return leaves?.info()||{active:false,draws:0}},
       get rain(){return {...showers?.info(),canopy:!!walk.hero.model.getObjectByName('放学的伞')?.visible}},get lesson(){return studentView?{...studentView.position,windowVisible:classroom.windowVisible}:null},get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}
     }
