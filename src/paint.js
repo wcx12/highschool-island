@@ -52,6 +52,43 @@ export function stoneTex({cols=5,rows=5,stagger=0,seam=1.6,noise=7,shift=7,wash=
     grain(g,w,h,noise)
   },true)
 }
+// Cracked lime and the dark green, knotted bark at the first fork share one
+// seamless scale. The texture is generated from a seed and repeats around the
+// actual flutes of the tree. The lower, whitewashed part is tinted separately.
+export function oldBark(low=false){
+  const side=low?256:512
+  return canvasTexture(side,side,(g,w,h)=>{
+    g.scale(w/512,h/512)
+    const r=rng(59373)
+    g.fillStyle='#cdc8b5'
+    g.fillRect(0,0,512,512)
+    for(let j=0;j<77;j++){
+      const x=r(-16,528),y=r(-70,490),dx=r(-18,18),dy=r(60,280)
+      const width=r(5,22)
+      for(const [off,ink] of [[-2,'#fff5cb7d'],[2,'#36241f72'],[0,'#6e665052']]){
+        g.strokeStyle=ink;g.lineWidth=width*.61;g.beginPath()
+        g.moveTo(x+off,y);g.bezierCurveTo(x+off+dx,y+dy*.29,x+off-dx,y+dy*.84,x+off,y+dy);g.stroke()
+      }
+    }
+    for(let j=0;j<105;j++){
+      const x=r(-50,550),y=r(-10,522),a=r(.3,1)
+      g.fillStyle=['#6d7f3764','#797a4851','#2934226b','#ebe4b552','#33241784'][j%5]
+      for(let i=0;i<23;i++){
+        g.beginPath()
+        g.ellipse(x+r(-16,16)*a,y+r(-23,23)*a,r(1.3,11)*a,r(2,19)*a,r(-.66,.66),0,TAU)
+        g.fill()
+      }
+    }
+    for(let j=0;j<1240;j++){
+      const x=r(0,512),y=r(-51,521),l=r(4,76),a=r(-5.5,5.5)
+      g.lineWidth=r(.7,3)
+      g.strokeStyle=['#44393366','#fff8db8c','#ffe4c060','#15172166'][j%4]
+      g.beginPath();g.moveTo(x,y);g.lineTo(x+a,y+l*.55);g.lineTo(x+a*.54,y+l)
+      g.stroke()
+    }
+    grain(g,w,h,37,23496)
+  },true)
+}
 function barkTex(){
   return canvasTexture(256,512,(g,w,h)=>{
     const r=rng(212)

@@ -17,7 +17,12 @@ await exercise('study-turn',async({open,p,shot,tap,state})=>{
   await plate('bodhi')
   const empty=await state()
   const seen={},frames=[]
-  for(const key of ['bodhi','jia','nocturne','other','overlook','jia','bodhi','nocturne','bodhi']){
+  // Include the temporary flower display, both clock faces and the patterned
+  // avenue glass. Compare repeat visits at the screen's own aspect ratio.
+  const sequence=['bodhi','jia','nocturne','other','overlook','anniversary','festival',
+    'avenue','bookSide','curve','jia','festival','other','curve','avenue','bookSide',
+    'anniversary','nocturne','overlook','bodhi']
+  for(const key of sequence){
     if(frames.length){
       await tap('#strip [data-key="'+key+'"]')
       await plate(key)

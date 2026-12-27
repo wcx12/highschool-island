@@ -77,6 +77,13 @@ export function gatewayGarden(root){
 export function terraceGarden(root){
   const b=root.fork('钟楼前庭',HALL)
   secondTree(b)
+  // A distant stand past the walkable edge of the library lawn. Only the
+  // canopy shape is suggested by the photographs. No campus map is inferred.
+  const highTrees=root.fork('远坡 · 树影',HALL)
+  tree(highTrees,96.42,0,26.02,34.014,21.54,'fresh',24671,1)
+  tree(highTrees,99.06,0,34.31,35.08,22.31,'banyan',1476,1)
+  tree(highTrees,96.76,0,41.16,32.61,19.21,'fresh',17292,1)
+  tree(highTrees,91.71,0,22.51,19.71,14.27,'banyan',9073,0)
   shadowGarden(root)
   for(let j=0;j<2;j++)palm(b,j===0?-9.08:9.04,0,1.83,.78)
   for(const [x,z,height,width,species,seed] of grove)tree(b,x,0,z,height,width,species,seed,1)

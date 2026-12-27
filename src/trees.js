@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {PI,TAU,add,mul,mix3,unit,rng,seedOf,clamp,lerp,cross} from './math.js'
 import {shade,blend} from './mesh.js'
+import {oldBark} from './paint.js'
 import {TREE} from './plan.js'
 import study from './study.json' with {type:'json'}
 
@@ -135,7 +136,7 @@ function stem(b,path,widths,ink,segments=9){
 }
 export function ribbedRoot(b,profile,widths,color,white=false) {
   const curve=new T.CatmullRomCurve3(profile.map(p=>new T.Vector3(...p)))
-  const segments=12,steps=b.palette.low?12:19
+  const segments=white&&!b.palette.low?16:12,steps=white?(b.palette.low?18:32):(b.palette.low?12:19)
   const ring=(s,i)=>{
     const t=s/steps
     const o=curve.getPoint(t),d=curve.getTangent(t)
@@ -154,8 +155,14 @@ export function ribbedRoot(b,profile,widths,color,white=false) {
     const next=Array.from({length:segments},(_,i)=>ring(s,i))
     for(let i=0;i<segments;i++){
       const k=(i+1)%segments,L=prev[i],R=prev[k],A=next[i],B=next[k]
-      const ink=shade(white&&s<=Math.round(steps*.423)+(i%4===0?1:0)?'#a6c6fa':color,.88+.15*Math.sin(i*4+s*.29))
-      b.quad(L[0],R[0],B[0],A[0],ink,'bark',[i/segments,s*.27,(i+1)/segments,s*.27,(i+1)/segments,(s+1)*.27,i/segments,(s+1)*.27],[L[1],R[1],B[1],A[1]])
+      const level=(A[0][1]+B[0][1]+L[0][1]+R[0][1])*.25
+      const washed=white&&level<=2.764+.049*Math.cos(3.4*i+profile[1][2]*12)
+      const flicker=.88+.15*Math.sin(i*4+s*.29)
+      const ink=shade(washed?'#bdd1fd':color,flicker*(white?(washed?1.22:1.57):1))
+      const material=white?(washed?'limewash':'crotch'):'bark'
+      const start=white?profile[1][2]:0
+      const v=white?(6.138+start*.542)/steps:.27,yr=white?profile[0][0]*.593+start*.446:0
+      b.quad(L[0],R[0],B[0],A[0],ink,material,[i/segments+start,s*v+yr,(i+1)/segments+start,s*v+yr,(i+1)/segments+start,(s+1)*v+yr,i/segments+start,(s+1)*v+yr],[L[1],R[1],B[1],A[1]])
     }
     prev=next
   }
@@ -225,9 +232,68 @@ export function palm(b,x,y,z,size=1){
     }
   }
 }
+// In the front view the flower bed and a skirt of low foliage frame the
+// bleached trunk. Treat the visible arrangement as a separate seasonal state.
+function festivalGrowth(root){
+  const b=root.fork('树下 · 校庆时节'),pick=rng(6901)
+  const gold=['#18320d','#395817','#638d22','#a5cf52']
+  for(const side of [-1,1]){
+    for(let k=0;k<5;k++){
+      const x=side*pick(1.29,4.23),y=pick(4.96,5.81),z=pick(-.66,1.126)
+      const start=[pick(-.32,.32),pick(4.14,4.88),pick(-.14,.32)]
+      const elbow=[x*.62,y+pick(.124,.51),z*.62],end=[x,y+.58,z]
+      stem(b,[start,elbow,end],[.115,.052,.016],'#544133',6)
+      for(let j=0;j<3;j++){
+        const t=[x+pick(-.63,.69),y+pick(-.18,.53),z+pick(-.76,.85)]
+        b.tube(elbow,t,.03,.007,'#43322b','bark',5)
+        leaves(b,...t,.708,pick(.465,.764),.67,pick,gold,34,pick(-.24,.1),'leaf',.569)
+      }
+    }
+    const x=side*.71
+    stem(b,[[x*.49,1.86,.351],[x,2.86,.45],[x*.87,3.72,.36],[x*1.37,4.29,.55],[x*1.83,5.8,.201]],
+      [.157,.153,.13,.1,.083],'#68563a',9)
+  }
+  for(let j=0;j<9;j++){
+    const x=(j-4)*.44
+    shrub(b,x,1.205,2.031,.467,.336,.74,'#1f4e1c',6971+j,24)
+    for(let i=0;i<31;i++){
+      const o=[x+pick(-.28,.29),pick(1.394,1.637),pick(2.26,2.79)]
+      spray(b,o,pick(.132,.212),['#c9183d','#e0172d','#b51739','#f7444d'][i%4],pick,'flower')
+    }
+  }
+  // Anchor a handful of sinuous secondary stems in the thickened lower trunk.
+  // Use the same curved surface builder as the other stems so no cut cylinder
+  // can end above the root.
+  const hair=rng(580312)
+  for(let j=0;j<8;j++){
+    const x=-.845+.232*j,h=hair(3.07,3.46),z=.63+.419*Math.cos(x*1.67)
+    const ink=['#846942','#392f21','#484229','#946b4a','#534438','#9e785a','#473522','#735834'][j]
+    const lead=x<-.21?-1:1
+    const foot=[x*.71,2.69,z*.48],graft=[x*.825,2.883,z*.903]
+    const knuckle=[x*.965,h,z*1.047]
+    const mid=[x+lead*hair(-.069,.235),h+.428,z+hair(-.127,.108)]
+    const end=[mid[0]+lead*hair(.022,.364),hair(4.54,5.29),mid[2]+hair(-.475,.293)]
+    const tip=[end[0]+lead*hair(-.103,.422),6.28,end[2]-.172]
+    const w=hair(.058,.15)
+    ribbedRoot(b,[foot,graft,knuckle,mid,end,tip],[w*1.174,w*1.206,w*.981,w*.807,w*.649,.036],ink)
+    if(j%2===1)b.orb(...knuckle,w*1.336,w*1.645,w*1.374,'#655339','crotch',8,6,.147)
+    for(let i=0;i<2;i++){
+      const cn=[x*.76-.077+i*.14,h-.086,z*.952],fork=[mid[0]-.066+.131*i,h+.116,z*.98]
+      ribbedRoot(b,[graft,cn,fork,mid],[.036,.058,.052,.021],i?'#463224':'#817355')
+    }
+  }
+  b.group.visible=false
+  return b.group
+}
 export function heroTree(root){
   const b=root.fork('菩提树',TREE),p=study.zhishan.dim,r=rng(122),H=p.plantH
   const W=p.bedW,D=p.bedD
+  const woodMap=oldBark(b.palette.low)
+  b.palette.tile('crotch',woodMap,1,1.94)
+  const lime=b.palette.get('crotch').clone()
+  b.palette.define('limewash',lime)
+  const archive=festivalGrowth(b)
+  const timber=b.fork('菩提树 · 斜撑')
   b.box(0,.25,0,W,.5,D,'#545853','base')
   b.box(0,.497,0,W+.106,.098,D+.094,'#78737a','grain')
   b.box(0,.579,0,W-.49,.157,D-.49,'#46362a','grain')
@@ -244,8 +310,8 @@ export function heroTree(root){
     spray(b,[Math.cos(a)*3.03,.81,Math.sin(a)*3.03],.275,i%5?'#4c612c':'#97702d',r,'flower')
   }
   for(const [x,z] of [[1,1],[-1,1],[-1,-1],[1,-1]]){
-    b.tube([x*3.21,.565,z*3.22],[x*.59,6.6,z*.48],.07,.053,'#494640','bark',8)
-    b.tube([x*2.781,1.419,z*2.821],[x*.72,6.63,z*.596],.048,.042,'#99795b','bark',7)
+    timber.tube([x*3.21,.565,z*3.22],[x*.59,6.6,z*.48],.07,.053,'#494640','bark',8)
+    timber.tube([x*2.781,1.419,z*2.821],[x*.72,6.63,z*.596],.048,.042,'#99795b','bark',7)
   }
   for(let i=-4;i<=4;i++)for(const side of [-1,1]){
     const x=i*.706
@@ -357,5 +423,5 @@ export function heroTree(root){
       leaves(b,...p,rx*.61,ry*.84,rx*.68,r,species.bodhi,13,.32-z*.045,'leaf',.49)
     }
   }
-  return b
+  return front=>{archive.visible=front;timber.group.visible=!front}
 }

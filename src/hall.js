@@ -47,9 +47,15 @@ function lamp(b,x,y,z,size=1){
 }
 export function frontage(b,x,y,z,w,h,door=false,lit=false){
   const recessed=z< -1
-  const mat=lit?'lantern':recessed?'grain':'window'
+  const mat=lit?'lantern':recessed?'hall-window-panes':'window'
   b.box(x,y+h*.5,z,w,h,.128,windowFrame,'plain',{mask:31})
-  b.panel(x,y+h*.5,z+.071,w-.17,h-.16,lit?'#d1975c':recessed?'#49372c':'#7190a0',mat)
+  b.panel(x,y+h*.5,z+.071,w-.17,h-.16,lit?'#d1975c':recessed?(door?'#40484d':'#666e71'):'#7190a0',mat)
+  if(recessed&&!lit){
+    // A light stone sill and a narrow transom recess remain readable from the tree.
+    b.box(x,y+.047,z+.096,w+.085,.092,.142,'#9b9384','grain')
+    b.box(x,y+h+.024,z+.057,w+.079,.064,.118,'#918774','grain')
+    for(const s of [-1,1])b.box(x+s*(w/2+.03),y+h/2,z+.031,.056,h,.084,'#988d80','grain')
+  }
   const n=door?2:Math.max(2,Math.round(w/.8))
   for(let i=1;i<n;i++){
     const u=x+(i/n-.5)*w
@@ -90,6 +96,11 @@ function rooftopBed(b,mid,y,random){
 }
 function gallery(b){
   const plants=rng(1031),rooms=[]
+  const galleryGlass=b.palette.get('window').clone()
+  galleryGlass.metalness=.082
+  galleryGlass.roughness=.63
+  galleryGlass.emissive.set('#0b1115')
+  b.palette.define('hall-window-panes',galleryGlass,{casts:false})
   // Deep covered galleries. Front, soffit, wall and railings are independent surfaces.
   b.box(0,12.01,-9.3,W+1.2,24.02,12.9,'#c7b196','stone')
   for(let k=1;k<=5;k++)floorLine(b,floors[k],k-1)
@@ -98,8 +109,8 @@ function gallery(b){
     for(let k=0;k<=5;k++){
       const y=floors[k]
       const atrium=k<=2&&i>=3&&i<8
-      const glaze=k===5?'#353535':atrium?'#66503c':k===0?'#bba167':'#c3a580'
-      b.panel(mid,y+1.75,-2.831,p.bay,3.62,glaze,'grain',0,rectUV(p.bay,3.62),[.55,.55,.35,.35])
+      const glaze=k===5?'#353535':atrium?'#8a8072':k===0?'#b4a28f':'#cabda7'
+      b.panel(mid,y+1.75,-2.831,p.bay,3.62,glaze,'grain',0,rectUV(p.bay,3.62),[.665,.665,.412,.412])
       const door=(!outside||i%3===0)&&k<5
       const glass=door?
         [[mid-1.68,y+.05,-2.746,1.48,2.91,true],[mid+.749,y+.95,-2.746,2.82,2.01]]:
@@ -258,6 +269,7 @@ function tower(b) {
   }
   const dial=clockSurface(b.palette)
   const dayMap=b.palette.get(dial).map,nightMap=b.palette.get(clockSurface(b.palette,true)).map
+  const shaded=b.palette.define('shaded-clock',b.palette.get(dial).clone(),{casts:false})
   const glass=b.palette.get('window').clone()
   glass.roughness=.76
   glass.metalness=.23
@@ -268,7 +280,7 @@ function tower(b) {
     const h=high-p.clockDrop,diameter=3.36
     q.box(0,(h1+high)/2,-.081,width-.23,high-h1-.26,.123,'#947d77','base')
     q.box(0,h,-.023,diameter+.364,diameter+.46,.22,'#685250','metal')
-    q.panel(0,h,.111,diameter,diameter,'#ffffff',dial)
+    q.panel(0,h,.111,diameter,diameter,'#ffffff',side==='跑道面'?shaded:dial)
     if(side==='跑道面'){
       const edge=diameter/2
       for(const s of [-1,1]){
@@ -288,7 +300,27 @@ function tower(b) {
     }
     q.panel(0,h0+2.42,.064,width-3.67,3.84,side==='跑道面'?'#463733':'#816863',side==='跑道面'?'tower-glass':'window')
     for(let i=-1;i<=1;i++)q.box(i*(width-3.67)/3,h0+2.42,.087,.091,3.91,.116,'#241f27','metal')
-    q.panel(0,h0-5.47,.155,1.814,6.04,'#ffffff',q.palette.label('至善楼',{orientation:'vertical',spacing:.41,ink:'#2a2020',weight:400,shadow:false}))
+    // The track-facing side has a narrow inset for the vertical inscription.
+    // Angled outer pilasters cast two stripes along its western edge.
+    if(side==='跑道面'){
+      const height=h0-first,mid=(first+h0)/2
+      for(const [x,width,thick,ink] of [[-2.61,.19,.456,'#443c3b'],[-2.031,.71,.36,'#ebd7bb'],[-1.64,.144,.37,'#614843'],[-1.367,.323,.27,'#a38479'],[1.257,.11,.35,'#604b49']]){
+        q.box(x,mid,.132,width,height,thick,ink,width>.22?'stone':'base')
+      }
+      for(const s of [-1,1]){
+        const offset=s*2.27
+        q.box(offset,h0+2.616,.301,1.29,4.934,.134,'#6b7279','base')
+        q.box(offset,h0+2.616,.416,.127,4.9,.13,'#2a2730','metal')
+        q.box(offset,h0+.196,.411,1.65,.416,.458,'#57606a','base')
+        q.box(offset,h1-.211,.412,1.658,.451,.54,'#474854','base')
+        q.box(offset,h1+2.23,.066,1.38,4.28,.233,'#5c606d','base')
+      }
+      q.panel(0,h0+2.51,.203,2.726,4.018,'#849ab2','tower-glass')
+      for(const x of [-1.454,0,1.452])q.box(x,h0+2.52,.273,.144,4.39,.246,'#282939','metal')
+      for(const y of [h0+.527,h0+2.678,h0+4.527])q.box(0,y,.228,2.92,.091,.176,'#292a36')
+    }
+    const track=side==='跑道面'
+    q.panel(track?-.037:0,h0-(track?7.024:5.47),.155,1.814,track?5.612:6.04,'#ffffff',q.palette.label('至善楼',{orientation:'vertical',spacing:.41,ink:'#2a2020',weight:400,shadow:false}))
   }
   display('广场面',w,[w/2,0,0],0)
   display('跑道面',d,[0,0,-d/2],-PI/2)
@@ -308,7 +340,7 @@ function tower(b) {
       q.box(x-s*.383,(h0+first)/2,.055,.226,h0-first,.156,'#9a8666','base')
     }
   }
-  return night=>{b.palette.get(dial).map=night?nightMap:dayMap}
+  return night=>{b.palette.get(dial).map=b.palette.get(shaded).map=night?nightMap:dayMap}
 }
 function endWalls(b){
   for(const s of [-1,1]){
@@ -321,6 +353,14 @@ function endWalls(b){
       // Return into the diagonal tower so that both bands of the track-facing pier remain visible.
       for(const [y,h,ink] of [[0,first,charcoal],[first,floors[5]-first+1,pale]]){
         b.box(x,y+h/2,endZ-.09,p.end+.11,h,.18,ink,'stone')
+        if(y>0){
+          b.box(x-.984,y+h/2,endZ+.011,.132,h,.157,'#725e51','base')
+          for(let k=2;k<=5;k++){
+            const yy=floors[k]
+            b.box(x,yy-.412,endZ+.062,p.end+.19,.072,.172,'#776352','grain')
+            b.box(x,yy+.092,endZ+.094,p.end+.26,.073,.149,'#f2ddc2','grain')
+          }
+        }
         b.quad([-face+p.towerX,y,p.towerZ],[x-p.end/2-.055,y,endZ-.18],[x-p.end/2-.055,y+h,endZ-.18],[-face+p.towerX,y+h,p.towerZ],ink,'both')
       }
     }

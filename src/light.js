@@ -67,7 +67,10 @@ void main(){
   #include <colorspace_fragment>
 }`
 export const SKIES={
-  curveDay:{label:'弯道 · 树荫',dial:'#716a50',zenith:'#436e98',horizon:'#d1e1ea',sky:'#b6cefd',ground:'#e5c9ba',ambient:.325,beam:'#ffefcf',brightness:4.69,glow:'#f4fcff',sun:[-.611,.309,1.009],mist:'#a2bbce',density:.00105,cloud:.408,stars:0},
+  lateSun:{label:'至善楼 · 斜阳',zenith:'#a2b7d0',horizon:'#f0f0f4',sky:'#edf2ff',ground:'#ffefe3',ambient:1.66,beam:'#ffe6c7',brightness:3.71,glow:'#fff8ed',sun:[.92986,.34535,-.12685],mist:'#d7dafa',density:.00305,cloud:-.71,stars:0},
+  ceremony:{label:'树前 · 午间',zenith:'#718eb9',horizon:'#deeafd',sky:'#ecf3ff',ground:'#e0eaf9',ambient:2.82,beam:'#fffefa',brightness:3.41,glow:'#fffbd8',sun:[-.705,1,.335],mist:'#d3e1f9',density:.00215,cloud:.09,stars:0},
+  highGarden:{label:'楼前 · 俯望',zenith:'#b2d3ff',horizon:'#e0fffa',sky:'#d3e9ff',ground:'#e7d4c3',ambient:1.22,beam:'#fff8d7',brightness:3.97,glow:'#fffde8',sun:[-.684,.65,-.974],mist:'#c5fff0',density:.00293,cloud:.31,stars:0},
+  curveDay:{label:'弯道 · 树荫',dial:'#ac9c6e',zenith:'#436e98',horizon:'#d1e1ea',sky:'#b6cefd',ground:'#e5c9ba',ambient:.325,beam:'#ffefcf',brightness:4.69,glow:'#f4fcff',sun:[-.611,.309,1.009],mist:'#a2bbce',density:.00105,cloud:.408,stars:0},
   trackDay:{label:'直道 · 斜阳',zenith:'#a5bbd6',horizon:'#f3e6d7',sky:'#cce2fa',ground:'#e2bc8f',ambient:.654,beam:'#fff1ce',brightness:4.69,glow:'#ffe5c1',sun:[.79,1.189,.363],mist:'#f1e0d7',density:.00123,cloud:.16,stars:0},
   noir:{label:'冬夜自习',zenith:'#161125',horizon:'#583342',sky:'#9a90cf',ground:'#9c677e',ambient:.307,beam:'#d87962',brightness:.096,glow:'#c07460',sun:[-.47,.31,-.58],mist:'#492e38',density:.0051,cloud:.04,stars:1},
   oldLibrary:{label:'书窗 · 秋晨',zenith:'#87aacf',horizon:'#f5f4ef',sky:'#dae6f4',ground:'#dfc9a4',ambient:1.61,beam:'#fff4dc',brightness:3.73,glow:'#fffee1',sun:[.29,.84,.91],mist:'#f7efe6',density:.0028,cloud:.073,stars:0},
@@ -144,6 +147,18 @@ export function makeLight(scene,renderer,palette,tier='high'){
     scene.background=new T.Color(s.horizon)
     // Diffuse exposure for the unlit clock illustration. Reset on return to play.
     if(palette.store.has('faceted-clock'))palette.get('faceted-clock').color.set(s.dial||'#ffffff')
+    if(palette.store.has('shaded-clock')){
+      // These glass panels face the track and catch the sky on the backlit side.
+      // Sunlit limewash and reflected skylight. The warmer grazing light in the
+      // backlit photographs differs from the blue bounce in the 2023 tree view.
+      const white=name==='bodhi'?[.894,.965,1.225]:name==='lateSun'?[3.93,2.85,2.01]:
+        name==='highGarden'?[5.16,3.81,2.17]:name==='ceremony'?[1.441,1.16,.83]:[1.83,1.27,.774]
+      if(palette.store.has('limewash'))palette.get('limewash').color.setRGB(...white)
+      palette.get('spray-leaf').alphaTest=name==='lateSun'?.63:name==='highGarden'?.42:.34
+      palette.get('shaded-clock').color.set(name==='lateSun'?'#66728b':s.dial||'#ffffff')
+      palette.get('tower-glass').emissive.set(name==='lateSun'?'#6184a7':'#101724')
+      palette.get('hall-window-panes').emissive.set(name==='noir'?'#040406':name==='blue'?'#110d0e':'#0b1115')
+    }
     palette.get('lantern').emissive.set(name==='noir'?'#34272f':name==='blue'?'#ffe2a0':'#937044')
     palette.get('window').emissive.set(name==='noir'?'#090916':name==='blue'?'#15213b':'#161d24')
     focus(target.x,target.y,target.z,radius,true)

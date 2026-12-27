@@ -43,7 +43,7 @@ function lettering(palette,id,words,k,size,spacing,ink='#88215d'){
 function rings(b){
   // Continuous, bevelled bands. The design is our own set of two open
   // numbers and five brass strands, with no photo or official logo file.
-  const milk='#f6f5ff',gold='#eaa42f'
+  const milk='#f6f5ff',gold='#e0b265'
   function ring(x,y,r,z,width,depth,color){
     const point=(t,a,d)=>[x+(r+a)*Math.cos(t),y+(r+a)*Math.sin(t),z+d]
     const n=72,q=Math.min(width*.52,.012),a=width
@@ -61,13 +61,16 @@ function rings(b){
   b.beam(A,B,.257,.096,milk,'plain',[0,0,1])
   b.box(-2.192,.254,-.183,.29,.092,.09,milk)
   b.box(-2.201,.243,-.13,.322,.066,.032,milk)
-  for(const x of centers)ring(x,.978,.205,-.132,.103,.083,milk)
+  for(const x of centers){
+    b.tube([x,.978,-.227],[x,.978,-.145],.129,.129,'#eadfcc','plain',48,{cap:true})
+    ring(x,.978,.205,-.132,.103,.083,milk)
+  }
   for(let j=-2;j<=2;j++){
     const r=.205+j*.035
-    for(const x of centers)ring(x,.978,r,-.118,.0095,.016,gold)
+    for(const x of centers)ring(x,.978,r,-.118,.0072,.016,gold)
     // Tangency to each circular band keeps the gold strokes continuous.
     const u=[centers[0]+r*.793,.978-r*.609,-.114]
-    b.beam(u,[u[0]-(u[1]-.249)*.768,.249,-.114],.0195,.012,gold,'plain',[0,0,1])
+    b.beam(u,[u[0]-(u[1]-.249)*.768,.249,-.114],.0146,.012,gold,'plain',[0,0,1])
   }
   const th=lettering(b.palette,'suffix','th',1.52,['Georgia,serif',700],5,'#d19327')
   b.panel(-1.003,1.235,-.109,.243,.16,'#ffffff',th)
@@ -78,6 +81,8 @@ export function makeFestival({palette,scene}){
   const b=new Batch('九十周年 · 临时景物',scene,palette,[x-.683,y,z+29.994],-.04)
   const ivory='#e4e7ef'
   b.box(0,.102,-.132,5.186,.202,.264,ivory,'plain')
+  b.box(-.405,.491,-.611,5.79,.072,.314,'#f1d9a7','grain')
+  b.box(-.405,.293,-.647,5.78,.393,.24,'#83744b','stone')
   b.box(0,.205,-.132,5.188,.009,.267,'#f5f1f0')
   b.box(0,.013,-.011,5.172,.021,.023,bluestone)
   b.contact(0,.008,-.13,5.93,.83,1.31,true)

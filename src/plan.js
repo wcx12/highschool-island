@@ -24,11 +24,11 @@ export const SHOTS={
   gate:{title:'山门入画',label:'现代校门',camera:study.gate.cameras.front,base:GATE,arrival:true,focus:yardFocus(0,4,-14,45),sky:'gate',lens:'gate',depth:[22,960]},
   reverse:{title:'回望北区路',label:'校内回望',camera:study.gate.cameras.reverse,base:GATE,arrival:true,focus:yardFocus(0,4,-9,42),sky:'reverse'},
   bodhi:{title:'一树一楼',label:'菩提树与至善楼',camera:study.zhishan.cameras.bodhi,base:HALL,focus:[46,10,-198,55],sky:'bodhi',lens:'tree',tree:TREE,depth:[31,420]},
-  other:{title:'钟楼下的斜阳',label:'至善楼侧面',camera:study.zhishan.cameras.other,base:HALL,focus:[50,11,-204,60],sky:'sun'},
-  anniversary:{title:'菩提树下',label:'至善楼正面',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[55,8,-193,48],sky:'sun'},
-  curve:{title:'最后的弯道',label:'跑道望钟楼',camera:curve,base:HALL,focus:[-12,13,-182,57],sky:'curveDay'},
+  other:{title:'钟楼下的斜阳',label:'至善楼侧面',camera:study.zhishan.cameras.other,base:HALL,focus:[50,11,-204,60],sky:'lateSun',lens:'lateSun',tree:TREE,glow:[331.768,119.935,-197.086]},
+  anniversary:{title:'菩提树下',label:'至善楼正面',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[55,8,-193,48],sky:'ceremony'},
+  curve:{title:'最后的弯道',label:'跑道望钟楼',camera:curve,base:HALL,focus:[10,17,-186,83],sky:'curveDay'},
   straight:{title:'从白线出发',label:'运动场直道',camera:straight,base:[0,HALL[1],0],focus:[-49,11,-182,58],sky:'trackDay'},
-  overlook:{title:'从高处看树',label:'楼前俯瞰',camera:overlook,base:HALL,focus:[54,13,-181,58],sky:'sun'},
+  overlook:{title:'从高处看树',label:'楼前俯瞰',camera:overlook,base:HALL,focus:[54,13,-181,58],sky:'highGarden',lens:'elevated',tree:TREE},
   motto:{title:'鹿鸣广场',label:'校训墙',camera:plaza.camera,base:MURAL,arrival:true,focus:yardFocus(5,5,-36,34),sky:'bodhi'},
   avenue:{title:'树影和石墙',label:'巴蜀长廊',camera:{...laneCamera,x:-laneCamera.z,z:laneCamera.x,yaw:laneCamera.yaw-90},base:[promenade.x,high+promenade.lift,promenade.z],focus:[promenade.x+18,high+4,promenade.z+4,46],sky:'autumn'},
   pavilion:{title:'午休的木靠背',label:'勖艾亭',camera:pad.camera,base:[pad.x,high+pad.lift,pad.z],arrival:true,focus:yardFocus(pad.x,high+3,pad.z,16.7),sky:'garden',lens:true,glow:yardVector(pad.x-1.56,high+pad.lift+7.4,pad.z-5.8)},
@@ -40,7 +40,7 @@ export const SHOTS={
   pool:{title:'天花板下的水光',label:'游泳馆',camera:swimming.camera,base:[0,0,0],interior:true},
   readingHall:{title:'留到一百零三页',label:'阅览室',camera:inside.view,base:[0,0,0],interior:true},
   leaves:{title:'树荫深处 · 校景习作',label:'黄叶步道',camera:{...leafLens,y:leafLens.eye+high},base:GATE,arrival:true,focus:yardFocus(-28.25,high+2.8,-119,24),sky:'grove',lens:'leaves',glow:yardVector(-28.487,high+4.794,-111.35)},
-  festival:{title:'九十周年 · 临时布景',label:'校庆留影',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[57,7,-168,23],sky:'sun'}
+  festival:{title:'九十周年 · 临时布景',label:'校庆留影',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[57,7,-168,23],sky:'ceremony'}
 }
 export function setPlate(cam,shot,w,h){
   const {camera:c,base}=shot
