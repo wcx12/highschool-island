@@ -76,11 +76,6 @@ body:not([data-mode=walk]):not([data-mode=library]):not([data-mode=classroom]) #
 #stick:before,#stick:after{content:"";position:absolute;inset:13% 49.35%;background:#f9ffea75}
 #stick:after{transform:rotate(90deg)}
 #stick span{display:block;flex:none;background:#fff3d9ed;width:44%;height:44%;border:3px solid #ffffffe8;box-shadow:0 4px 13px #0c342d40;border-radius:50%;z-index:1}
-#studies{align-items:center;gap:15px}
-#studies h2{font:700 clamp(20px,2.2vw,36px) var(--serif);letter-spacing:.05em}
-#strip{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#strip button{min-height:44px;padding:0 15px;font-size:14px;border-radius:26px}
-#strip [aria-current=true]{color:var(--ink);background:var(--paper)}
 #sheet{margin:auto;border:none;padding:0;max-height:min(86dvh,860px);width:min(482px,calc(100% - 32px));background:var(--paper);color:var(--ink);border-radius:20px;box-shadow:0 22px 64px #10282155;overscroll-behavior:contain}
 #sheet::backdrop{background:#09231d69;backdrop-filter:blur(6px)}
 .sheet-inner{padding:24px clamp(21px,3vw,32px) 32px}
@@ -124,9 +119,7 @@ noscript{position:fixed;z-index:21;top:24px;color:white;text-align:center;width:
   #prompt{max-width:calc(100% - 194px);left:calc(50% + 31px);font-size:14px;min-height:50px;padding:10px 14px;white-space:normal}
   #prompt small{display:none}
   #toast{bottom:calc(var(--bottom) + 122px)}
-  #studies{display:grid;grid-template-columns:1fr auto}
-  #strip{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow:auto;scrollbar-width:none}
-  #strip button{background:#183531c9}
+
 }
 @media(max-width:630px){
   :root{--edge:17px}
@@ -178,7 +171,6 @@ noscript{position:fixed;z-index:21;top:24px;color:white;text-align:center;width:
   .overline{font-size:12px;margin:0 0 4px}
   #direction{top:calc(var(--top) + 51px)}
   #stick{width:88px;height:88px}
-  #studies{gap:6px}
 }
 body[data-lap] #prompt,body[data-lap] #hint,body[data-lap] #direction,body[data-lap] #brand,body[data-lap] #map,body[data-lap] #diary,body[data-lap] #gallery,body[data-lap] #more{display:none!important}
 body[data-lap] #center{bottom:calc(var(--bottom) + 86px)}
@@ -212,13 +204,6 @@ body[data-lap] #center{bottom:calc(var(--bottom) + 86px)}
 #restoring p{line-height:1.8}
 #restore-read{margin-top:22px}
 #restoring[hidden],body[data-mode=room] #restoring,body[data-mode=reading] #restoring{display:none}
-#studies>div,#studies>#hide,#strip button{flex:none}
-#strip{min-width:0}
-@media(pointer:coarse),(max-width:780px){
-  #studies{grid-template-columns:minmax(0,1fr) auto}
-  #strip{scroll-padding:0 6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x}
-  #strip button{scroll-snap-align:center}
-}
 #salute{position:absolute;right:var(--right);bottom:calc(var(--bottom) + 57px);min-width:45px;padding-inline:10px}
 #salute svg{color:#ffe6a6}
 #speech{position:absolute;white-space:normal;overflow-wrap:anywhere;min-height:44px;top:calc(var(--top) + 66px);left:50%;translate:-50% 0;width:max-content;max-width:min(380px,calc(100% - 44px));border-radius:16px;padding:12px 38px 12px 17px;display:block;color:#1b423c;text-align:left;background:#fff9eaf7;box-shadow:0 7px 21px #152d2745;font-size:15px;line-height:1.64}
@@ -228,4 +213,47 @@ body[data-lap] #center{bottom:calc(var(--bottom) + 86px)}
 @media(max-height:510px){
   #speech{top:calc(var(--top) + 52px);font-size:14px;max-width:min(434px,94%);padding:8px 34px 8px 14px}
   #speech b{display:inline;margin-right:8px}
+}
+/* A single strip leaves the photograph unobscured on a wide screen.
+   Keyboard, touch and mouse all have a way to move between frames. */
+#studies{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px 10px}
+#studies h2{font:700 clamp(20px,2.2vw,34px) var(--serif);letter-spacing:.045em}
+.plate-heading{filter:drop-shadow(0 2px 5px #0e211ca0)}
+#lens{font-size:12px;letter-spacing:.075em;margin:0 0 5px;font-variant-numeric:tabular-nums}
+#enterShot{background:var(--paper);color:var(--ink);font-weight:600}
+#enterShot svg{color:var(--stamp)}
+.frameLine{min-width:0;grid-column:1/-1;display:grid;grid-template-columns:45px minmax(0,1fr) 45px;gap:9px;align-items:center}
+.frameLine>.pill{padding:0}
+#strip{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;scroll-padding:0 6px;overscroll-behavior-x:contain;touch-action:pan-x;border-radius:25px}
+#strip button{flex:none;min-height:45px;padding:0 16px;font-size:14px;border-radius:25px;background:var(--glass)}
+#strip button:focus-visible{outline-offset:-4px}
+#strip [aria-current=true]{color:var(--ink);background:var(--paper)}
+body[data-mode=photo] #vignette{background:linear-gradient(#162f385c,transparent 22%,transparent max(41%,100% - 285px),#0c272ad1)}
+@media(hover:hover){
+  #enterShot:hover{background:#ffe3a7}
+}
+@media(max-width:780px),(pointer:coarse){
+  #studies{gap:12px 7px}
+  #strip{scroll-snap-type:x proximity}
+  #strip button{scroll-snap-align:center}
+}
+@media(max-width:560px){
+  #hide{width:45px;padding:0}
+  #hide span{display:none}
+  #enterShot{padding:0 10px;gap:5px;font-size:14px}
+  .frameLine{gap:5px}
+  #strip button{padding:0 13px}
+  #studies h2{font-size:clamp(18px,5.1vw,23px)}
+  #lens{font-size:11px;letter-spacing:.025em}
+}
+@media(max-width:359px){
+  #enterShot svg{display:none}
+  #lens{letter-spacing:0}
+  #studies{gap:9px 4px}
+}
+@media(max-height:510px){
+  #studies{gap:5px 8px}
+  #studies h2{font-size:19px}
+  #lens{margin:0;font-size:11px}
+  body[data-mode=photo] #vignette{background:linear-gradient(#12303163,transparent 24%,transparent 46%,#102d31d1)}
 }

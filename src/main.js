@@ -4,6 +4,7 @@ import {buildWorld} from './world.js'
 import {makeFestival} from './festival.js'
 import {caption,takePicture,darkroom} from './prints.js'
 import {makePortraitLens} from './portrait-lens.js'
+import {fromPhoto,stepPhoto} from './after-photo.js'
 import {SHOTS,setPlate} from './plan.js'
 import {SKIES} from './light.js'
 import {places,placeById,ORIGIN,leafStop} from './places.js'
@@ -155,14 +156,46 @@ function photo(key){
   if(mode==='walk')remember()
   if(mode!=='photo')underPhoto=mode
   close();setMode('photo');shotKey=key
+  // On a deep link, copying or reloading after turning a page should show
+  // the current picture. The only variable here is an existing SHOTS key.
+  if(location.hash.startsWith('#photo-')&&location.hash!=='#photo-'+key){
+    try{history.replaceState(history.state,'','#photo-'+key)}catch{/* Local file viewers may disable history. */}
+  }
   if(key==='festival'){
     festival??=makeFestival(world)
     festival.visible=true
   }
   $('shotTitle').textContent=SHOTS[key].label
-  $('lens').textContent=(key==='leaves'?'校景习作  /  地点待考 · ':key==='zhengxin'?'校方旧照  /  2019 · ':key==='festival'?'临时布景  /  2023 · ':'黄花园  /  取景 ')+String(Object.keys(SHOTS).indexOf(key)+1).padStart(2,'0')
+  const order=Object.keys(SHOTS)
+  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
+  $('lens').textContent=prefix+'　'+String(order.indexOf(key)+1).padStart(2,'0')+' / '+order.length
+  const action=fromPhoto(key)
+  const enter=$('enterShot')
+  enter.innerHTML=icon(action.icon,18)+'<span></span>'
+  enter.querySelector('span').textContent=action.label
   for(const b of $('strip').children)b.setAttribute('aria-current',String(b.dataset.key===key))
   size();body.dataset.ready=key
+}
+function turnPhoto(delta){
+  const keyboard=$('strip').contains(document.activeElement)
+  photo(stepPhoto(shotKey,delta))
+  if(keyboard)$('strip').querySelector('[aria-current=true]')?.focus({preventScroll:true})
+}
+function enterPhoto(){
+  if(mode!=='photo'||!has3D||lost)return
+  const {screen,start,dest}=fromPhoto(shotKey)
+  if(screen==='boat'){enterPool();return}
+  if(screen==='library'){enterLibrary();return}
+  if(screen==='stand'){jumpTo(placeById.album);return}
+  if(screen==='stars'){begin(placeById.clock);drawStars();return}
+  // Never drop the player at camera altitude or give a stamp for looking.
+  // Walk on the existing surface, so movement or the stop button takes over.
+  begin(start)
+  remember()
+  if(walk.near===dest){
+    visit(dest.id)
+    message('到了 · '+dest.name)
+  }else if(!walk.goTo(dest))jumpTo(dest)
 }
 function leavePhoto(){
   if(underPhoto==='library'){setMode('library');size()}
@@ -630,7 +663,7 @@ function printView(){
 }
 function album(){
   panel('高中岛　/　取景簿','沿着照片看校园','photos')
-  paragraph('这里的景色在三维校园里实时绘制。点“留影”可以保存照片。点“净画面”隐藏界面，轻点画面即可恢复。','muted')
+  paragraph('这里的景色在三维校园里实时绘制。点“留影”可以保存照片。点“净画面”隐藏界面，轻点画面即可恢复。用左右箭头翻页，也可以从照片出发走到画里的地方。','muted')
   for(const k of Object.keys(SHOTS))option(SHOTS[k].label,SHOTS[k].title,'camera',()=>photo(k))
 }
 
@@ -923,6 +956,9 @@ $('view').onclick=()=>walk.cycle()
 $('gallery').onclick=album
 $('return').onclick=leavePhoto
 $('printPicture').onclick=printView
+$('priorFrame').onclick=()=>turnPhoto(-1)
+$('nextFrame').onclick=()=>turnPhoto(1)
+$('enterShot').onclick=enterPhoto
 $('stop').onclick=()=>walk.stopAuto()
 $('pauseLap').onclick=pauseLap
 $('center').onclick=()=>walk.center()
@@ -977,7 +1013,11 @@ window.addEventListener('keydown',e=>{
     return
   }
   if(mode==='photo'){
-    if(e.code==='KeyH')body.toggleAttribute('data-clean')
+    if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
+      e.preventDefault()
+      if(!e.repeat&&!body.hasAttribute('data-clean'))turnPhoto(e.code==='ArrowLeft'?-1:1)
+    }
+    if(e.code==='KeyH'&&!e.repeat)body.toggleAttribute('data-clean')
     if(e.code==='KeyS'&&!e.repeat)printView()
     if(e.code==='Escape')leavePhoto()
     return
@@ -1002,6 +1042,10 @@ window.addEventListener('hashchange',()=>{
   const key=location.hash.slice(7)
   if(location.hash==='#desk'||location.hash==='#desk-read')visitRoom(location.hash==='#desk-read')
   else if(location.hash==='#read')readBook()
+  else if(location.hash==='#walk'){
+    if(deferred)init(true)
+    else begin()
+  }
   else if(location.hash==='#play'){
     if(deferred)init()
     else {
