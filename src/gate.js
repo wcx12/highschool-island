@@ -71,14 +71,14 @@ export function buildGate(root){
     }
   }
   function tiles(back,l,r,y0,y1,nx,ny,z,col,stagger=false){
-    const seam=.019,h=(y1-y0)/ny,w=(r-l)/nx
-    strip(back,l,r,y0,y1,z-.024,shade(col,.38),'plain',nx*2)
+    const seam=back?.024:.025,h=(y1-y0)/ny,w=(r-l)/nx
+    strip(back,l,r,y0,y1,z-.024,shade(col,.297),'plain',nx*2)
     for(let j=0;j<ny;j++){
       const off=stagger&&j%2?.5:0
       for(let i=off?-1:0;i<nx;i++){
         const left=Math.max(l,l+(i+off)*w)+seam*.5,right=Math.min(r,l+(i+1+off)*w)-seam*.5
         const bottom=y0+h*j+seam*.5,top=y0+h*(j+1)-seam*.5
-        const tone=shade(blend(col,'#b78d6a',rand(0,.048)),rand(.94,1.045))
+        const tone=shade(blend(col,'#b78d6a',rand(0,.067)),rand(.917,1.063))
         const ao=bottom<.8?[.74,.74,.97,.97]:null
         strip(back,left,right,bottom,top,z,tone,'grain',1,ao)
         strip(back,left,right,top-.014,top,z+.002,shade(tone,1.085),'plain')
@@ -87,7 +87,7 @@ export function buildGate(root){
   }
   for(const side of [-1,1]){
     const l=side<0?-12:p.opening,r=side<0?-p.opening:12
-    for(const back of [false,true])tiles(back,l,r,0,a,6,11,0,limestone,true)
+    for(const back of [false,true])tiles(back,l,r,0,a,6,11,0,back?'#e9d3b7':limestone,true)
     const x=side*12,k=side*p.opening
     function cheek(x,y0,y1,right,mat,col){
       const za=depth(x,right),zb=depth(x,!right)
@@ -106,7 +106,7 @@ export function buildGate(root){
     strip(back,-12,12,a,d,-.135,'#503730','plain',48)
     strip(back,-p.opening,p.opening,a,a+.09,.004,reveal,'plain',28)
     for(const [l,r] of [[-12,-p.opening],[p.opening,12]])strip(back,l,r,a,a+.09,.004,limestone,'grain',6)
-    tiles(back,-12,12,a+.09,b-.06,40,1,.015,limestone)
+    tiles(back,-12,12,a+.09,b-.06,40,1,.015,back?'#f6dfc8':limestone)
     strip(back,-12,12,b-.058,b+.076,-.045,shade(reveal,.61),'plain',48)
     tiles(back,-12,12,b+.076,c-.044,40,1,.08,'#dbccb2')
     strip(back,-12,12,c-.04,c+.086,-.059,shade(reveal,.65),'plain',48)

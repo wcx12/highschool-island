@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {rng,PI,TAU,clamp,lerp} from './math.js'
 import {shade,blend,rectUV} from './mesh.js'
+import {waterfrontCars} from './parked.js'
 import {highRise} from './city.js'
 import {steppedShore} from './riverbank.js'
 import {tree,shrub} from './trees.js'
@@ -205,7 +206,63 @@ function ferry(parent){
   }
   return b.group
 }
+// A fictional continuation of the river street, with a tree-lined turn.
+// Painted windows and awnings use no commercial names or photographic signs.
+export function streetEnd(b){
+  const pick=rng(13707)
+  for(const [x,z,w,d] of [[25.2,19.58,19.8,4.46],[36.62,20.61,4.88,5.15],[36.18,32.38,5.1,4.08]]){
+    b.box(x,.32,z,w,.64,d,'#92816a','base')
+    b.box(x,.636,z,w+.086,.071,d+.104,'#cbb89b','grain')
+    b.floor(x,.681,z,w-.36,d-.45,'#455029','grain')
+    for(let i=0;i<w/1.04;i++){
+      shrub(b,x-w*.5+.46+i*1.03,1.13,z+pick(-1,1),.91,pick(.57,.85),.997,'#506632',1978+i,24)
+    }
+  }
+  for(const [i,x]of [16.97,21.61,26.61,31.18,36.72].entries()){
+    const h=pick(7.73,10.78),w=pick(5.81,8.12)
+    tree(b,x,.67,19.47+i*.25,i===0?3.65:i===1?4.83:h,i===0?3.5:i===1?4.7:w,i%2?'banyan':'fresh',387+i,1)
+  }
+  tree(b,35.46,.66,32.41,11.81,9.46,'banyan',392,2)
+  // The far parapet sits beyond the end of the walkable strip.
+  b.box(38.18,.57,26.1,.204,1.14,8.09,'#a09383','base')
+  b.box(38.18,1.092,26.1,.344,.123,8.19,'#c9bfaf','grain')
+  for(let i=0;i<8;i++){
+    shrub(b,39.37,.546,22.6+i,1.27,pick(.71,1.22),1.06,'#416537',3050+i,22)
+  }
+  // Distant low buildings behind the first tier of foliage.
+  for(let i=0;i<3;i++){
+    const x=26.11+i*5.21
+    highRise(b,x,10.37,5.25,10.28,7.09+2.17*(i%2),i%2?'#b5a695':'#b6aca1','row',-.21,3,799+i)
+  }
+}
+
+export function streetWindows(b,x,i){
+  const ink=['#87604a','#435d60','#ac7257','#50726b','#b28a62','#475061','#886d59'][i]
+  const paint=['#efe0c3','#e5d1b9','#d7dacf','#eed8bf'][i%4]
+  b.panel(x,1.67,38.316,5.62,2.77,'#637486','window',PI)
+  for(let j=-2;j<=2;j++){
+    const y=1.07+.258*(j%2)
+    b.box(x+j*1.04,2.564,38.248,1.01,.043,.042,paint,'grain')
+    b.box(x+j*1.04,y*.5,38.215,.823,y,.073,ink,'grain')
+  }
+  for(let j=0;j<14;j++){
+    const u=x-3.04+(j+.5)*.434
+    const tone=i%2===0&&j%2===1?paint:ink
+    b.beam([u,3.5,38.426],[u,3.107,37.522],.439,.047,tone,'grain')
+    b.box(u,3.032,37.509,.433,.168,.059,tone,'grain')
+  }
+  for(const s of [-1,1]){
+    b.box(x+s*3.03,1.67,38.28,.283,3.22,.479,'#e4d7c4','stone')
+    b.box(x+s*2.27,.452,37.69,.895,.39,.64,'#a2826b','base')
+    shrub(b,x+s*2.27,.817,37.69,.46,.37,.392,'#5d803d',9523+i,22)
+  }
+  b.box(x,3.79,38.523,5.962,.064,.49,'#817065','grain')
+  for(let j=-2;j<=2;j++)b.box(x+j*1.11,3.643,38.304,.49,.052,.116,'#fff1cb','lantern')
+}
+
 function quay(b){
+  streetEnd(b)
+  waterfrontCars(b)
   // A small fictional lookout beside the game island. No real street layout is reproduced.
   b.floor(1,.046,26.1,76.7,7.82,'#736f6a','grain')
   for(const v of [22.36,29.8])b.box(0,.086,v,77,.16,.219,'#b4a899','grain')
@@ -219,7 +276,7 @@ function quay(b){
     b.box(x,3.25,38.42,6.31,.16,1.41,i%3?'#cdb595':'#927964','grain')
     b.box(x,.27,38.31,5.88,.52,.512,'#beaea2','base')
     for(let u=-2.33;u<2.6;u+=1.04)b.box(x+u,1.65,38.33,.096,2.76,.082,'#dddacf')
-    if(i%3===2)b.box(x,4.02,38.57,2.44,.725,.18,'#ba855a')
+    streetWindows(b,x,i)
   }
   for(let i=0;i<5;i++){
     const x=-16+i*11.3

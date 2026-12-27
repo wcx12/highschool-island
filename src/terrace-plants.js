@@ -5,6 +5,13 @@ import {HALL} from './plan.js'
 // Entrance pots in courtyard coordinates. Use the same footprint for walking.
 export const gatePlanters=[[-8.98,3.614,1.084],[8.528,4.371,1.051]]
 export const gatePotBounds=gatePlanters.map(([x,z,s])=>[x,z,.781*s,2.54*s])
+export const forecourtBeds=[
+  [-11.951,-12.48,3.43,3.23,.551],[-12.65,-5.14,3.59,3.36,.479],[14.12,-7.023,3.821,2.923,.518]
+]
+export const forecourtWalls=forecourtBeds.map(([x,z,w,d,h])=>[x-w/2-.07,x+w/2+.07,z-d/2-.07,z+d/2+.07,h+1.1])
+// The cars are a background detail on the fictional road. Keep the zebra crossing free.
+export const stationary=[[6.64,28.43,-1],[12.616,28.43,-1],[18.095,28.43,-1],[23.79,28.43,-1]]
+export const carWalls=stationary.map(([x,z])=>[x-2.21,x+2.21,z-.98,z+.98,1.67])
 const r=rng(1872)
 export const smallShrubs=Array.from({length:9},()=>[r(-2.18,2.12),r(-1.03,1.12)])
 export const secondBed={x:-23.76,z:11.349,w:6.17,d:3.26}

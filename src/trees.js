@@ -132,7 +132,7 @@ function stem(b,path,widths,ink,segments=9){
     b.tube(path[i-1],path[i],widths[i-1],widths[i],ink,'bark',segments,{smooth:true,repeat:Math.max(.22,widths[i-1]*TAU),shade:[.76,.76,1,1]})
   }
 }
-function ribbedRoot(b,profile,widths,color,white=false) {
+export function ribbedRoot(b,profile,widths,color,white=false) {
   const curve=new T.CatmullRomCurve3(profile.map(p=>new T.Vector3(...p)))
   const segments=12,steps=b.palette.low?12:19
   const ring=(s,i)=>{

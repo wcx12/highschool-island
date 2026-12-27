@@ -15,6 +15,8 @@ const additions=[
  ['drift',entranceStop(-28.25,-101.4)],['walkup',entranceStop(-27.73,-111.08,-.05)],
  ['passage',entranceStop(-26.94,-120.37,-.136)],['walkdown',entranceStop(-24.58,-128,Math.PI-.226)],
  ['porch',classPorch],['schoolturn',entranceStop(-1.11,-102,-1.02)],['recess',entranceStop(-1,-114.78,-1.56)],['afterclass',entranceStop(23,-114.45,1.55)],['oldphoto',entranceStop(8.29,-60.3,-1.36)],
+ ['returnLook',entranceStop(-9.30653,-21.45662,198.48604*Math.PI/180)],['stoneEdge',entranceStop(-7.81,-10,1.06)],
+ ['crossing',entranceStop(.93,24.59,-2.055)],['cars',entranceStop(8.36,21.64,-2.855)],
  ['origin',ORIGIN],['in',entranceStop(0,-10,Math.PI)],['turn',entranceStop(-17,-29,.051)],
  ['rise',entranceStop(-17,-49,-.121)],['slip',entranceStop(-15,-87,Math.PI)],
  ['bend',entranceStop(-23,-107,.26)],['upper',entranceStop(-29.65,-137,-.16)],

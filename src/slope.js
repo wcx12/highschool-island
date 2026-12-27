@@ -12,20 +12,20 @@ function strip(b,l,r,lo,hi,h,ink,mat='grain',dark){
 }
 // Mats along the inclined high school promenade. Split into sections at slope changes.
 function paving(b){
-  for(let i=2;i<=6;i++){
+  for(let i=1;i<levels.length-2;i++){
     const lo=levels[i][0],hi=levels[i+1][0]
     strip(b,-20.86,-10.98,lo,hi,.018,'#d4cdc0','paver',[.91,.95,.98,.94])
     for(const [x,s] of [[-20.89,1],[-11.07,-1]]){
       for(const [w,d,ink,h] of [[.27,.09,'#726262',.027],[.125,.332,'#a99c8c',.024],[.049,.49,'#827870',.023]]){
         strip(b,x+d*s-w/2,x+d*s+w/2,lo,hi,h,ink)
       }
-      if(i%2===0){
+      if(levels[i][1]!==levels[i+1][1]){
         const side=x===-20.89?-1:1
         const g=x+side*.64
         strip(b,g-.7,g+.7,lo,hi,.025,'#766b50','paver',side===1?[.85,.55,.55,.85]:[.55,.85,.85,.55])
       }
     }
-    if(i%2===1){
+    if(levels[i][1]===levels[i+1][1]){
       for(const z of [lo+.35,hi-.35])strip(b,-20.91,-11.06,z-.079,z+.079,.023,'#9d9385')
       for(let j=0;j<6;j++)b.floor(-19.97+j*1.61,grade(lo)+.026,(hi+lo)/2,.41,.41,'#a0907c','base')
     }

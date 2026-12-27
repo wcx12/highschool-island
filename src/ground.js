@@ -1,9 +1,11 @@
+import {forecourt} from './forecourt.js'
 import {secondTree} from './second-tree.js'
 import {grove,gatePlanters} from './terrace-plants.js'
 import {GATE,HALL} from './plan.js'
 import {foot,angle} from './district.js'
 import {terrain} from './terrain.js'
 export {groundAt} from './district.js'
+import {rectUV} from './mesh.js'
 import {rng} from './math.js'
 import {tree,palm,shrub} from './trees.js'
 export function ground(root){
@@ -12,7 +14,14 @@ export function ground(root){
   for(let j=0;j<8;j++)for(let i=-6;i<=6;i++){
     b.floor(i*3.3,.008,22-j*3.2,.315,.412,'#b4aa9b','grain')
   }
-  for(let j=0;j<4;j++)b.floor(0,.013,-13.2-j*7.2,34,.17,'#8c8379','grain')
+  // Small warm insets and weathered flags, visible in the reverse view.
+  b.floor(0,.009,-11.48,29.32,22.72,'#c9beaf','paver',rectUV(35.18,27.264))
+  const inset=rng(9626)
+  for(let j=0;j<11;j++)for(let i=-4;i<=4;i++){
+    const x=2.51*i+.199,z=-2.04-j*1.917
+    b.floor(x,.018,z,.43,.316,inset()>.24?'#988675':'#a9927d','grain')
+  }
+  for(let j=0;j<2;j++)b.floor(0,.013,-27.6-j*7.2,34,.17,'#8c8379','grain')
   const court=root.fork('至善楼石材')
   for(let n=0;n<6;n++){
     court.floor(HALL[0],HALL[1]+.015,HALL[2]+43-n*7.2,86,.223,'#a89b87','grain')
@@ -35,12 +44,25 @@ export function gatewayGarden(root){
     }
   }
   tree(b,-16.71,0,4.21,10.49,9.17,'spring',2022,2)
-  tree(b,15.19,0,-2.87,13.59,6.13,'deep',2123,2)
-  tree(b,-12.5,0,-5,4.77,5.17,'banyan',311)
-  tree(b,12.79,0,-6,6.14,5.03,'fresh',314)
+  tree(b,15.81,0,-5.74,13.31,4.97,'deep',2123,2)
+  forecourt(b)
+  // Limestone courses and a darker plinth along the garden wall.
+  b.box(13.48,2.024,-.116,2.98,4.048,.709,'#58483e','base')
+  b.box(19.28,.317,-.286,9.39,.634,.412,'#45342b','grain')
+  b.box(19.28,2.28,-.072,9.39,3.34,.593,'#7a6350','base')
+  b.box(19.28,3.996,-.128,9.56,.13,.742,'#a88a6d','grain')
+  for(let j=0;j<5;j++)for(let i=0;i<8;i++){
+    const x=15.56+1.24*i-(j%2)*.56
+    b.box(x,.977+j*.66,-.384,1.218,.638,.134,(i+j)%3?'#bc9577':'#c0997a','grain')
+  }
+  b.box(14.222,2.011,.321,4.07,4.021,.198,'#47382f','base')
+  for(let t=0;t<5;t++)b.box(12.379+.84*t,2.024,.434,.065,4.027,.068,'#382d28','grain')
+  shrub(b,15.175,2.761,-6.94,1.426,.935,1.048,'#305323',1207,44)
+  tree(b,17.36,.071,-6.017,15.746,3.79,'deep',64632,2)
+  shrub(b,16.55,4.26,1.86,2.53,1.65,1.14,'#304421',491,40)
   for(let i=0;i<8;i++)shrub(b,-14+r(-2,2),1.29,r(-.7,2.21),1.19,1.45,1.36,'#436733')
-  for(let i=0;i<7;i++)shrub(b,15+r(-1,1.5),1.31,r(-1,1),1.11,1.28,1.64,'#3d6032')
-  shrub(b,15.48,2.17,1.14,1.88,2.36,1.72,'#263622',101,51)
+  for(let i=0;i<7;i++)shrub(b,16.51+r(-.6,1.5),1.24,r(.86,2.11),1.11,1.19,1.57,'#3d6032')
+  shrub(b,16.84,2.05,1.88,1.63,1.81,1.49,'#263622',101,51)
   tree(b,-4.33,.16,-43.41,11.66,9.51,'banyan',7119,2)
   tree(b,-12.45,.4,-43.38,7.97,6.94,'fresh',3301,1)
   tree(b,-15.1,.36,-40.93,7.11,7.25,'banyan',1979,2)
