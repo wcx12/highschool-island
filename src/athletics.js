@@ -48,7 +48,7 @@ function sector(b,x0,z0,radIn,radOut,start,arc,h,col,material,n){
     b.quad(...pts,col,material,uv,[0,1,0])
   }
 }
-function curve(b,x0,R,start,h,col,mat,width=.038){
+function curve(b,x0,R,start,h,col,mat,width=.059){
   sector(b,x0,z,R-width/2,R+width/2,start,PI,h,col,mat,96)
 }
 function trackSurface(b){
@@ -62,11 +62,11 @@ function trackSurface(b){
   b.floor(cx,y-.012,z+outer-2.47,straight+24,5*lane+.52,red,'grain')
   for(let i=0;i<=lanes;i++){
     const a=r+i*lane
-    for(const s of [-1,1])b.floor(cx,y,z+s*a,straight,.04,pale,mark)
+    for(const s of [-1,1])b.floor(cx,y,z+s*a,straight,.062,pale,mark)
     // The extra sprint lanes continue through the bend as broken lines.
     for(let j=0;j<11;j++){
       const x=east+1.64+j*.927
-      b.floor(x,y,z+a,i===lanes?.931:.55,.03,'#e9ceac',mark)
+      b.floor(x,y,z+a,i===lanes?.931:.55,.041,'#f1dfc5',mark)
     }
     if(i===lanes)b.floor(east+1.02,y,z+a,2.04,.055,pale,mark)
   }
@@ -87,7 +87,7 @@ function trackSurface(b){
   b.quad([startLine-1.31,y,z+r],[startLine-1.31,y,z+outer],[startLine-.23,y,z+outer],[startLine-.23,y,z+r],'#ffffff',nums)
   // Sport turf extends beyond the tangent, as in the 2013 study.
   const len=straight+2*TRACK.end,w=(r-TRACK.margin)*2
-  for(let i=0;i<16;i++)b.floor(cx+len*((i+.5)/16-.5),y-.001,z,len/16,w,i%2?'#7f952e':'#768c2d','pitch-grass')
+  for(let i=0;i<16;i++)b.floor(cx+len*((i+.5)/16-.5),y-.001,z,len/16,w,i%2?'#788727':'#6d7721','pitch-grass')
   const line='#eeeac3'
   for(const side of [-1,1]){
     const zz=z+side*(w*.5-.93),x=cx+side*(len*.5-.83)
@@ -132,15 +132,20 @@ function stands(b){
   b.box(-44,y+.852,-160.36,8.49,.11,2.8,'#dfdfd0','grain')
   for(let i=0;i<4;i++)b.box(-39.44+i*.45,y+.408-i*.106,-160.36,.45,.824-i*.21,2.71,'#d2d4c7','grain')
   for(let k=0;k<3;k++){
-    const x=-45.16+k*1.19,h=k===1?14.65:13.78
-    b.post(x,-160.32,y+.88,h,.094,'#d9deda','metal',10,.05)
-    b.orb(x,y+.88+h,-160.32,.115,.115,.115,'#ceb269','metal',7,5)
+    const x=-45.16+k*1.19,h=k===1?11.68:10.75
+    b.post(x,-161.188,y+.88,h,.094,'#d9deda','metal',10,.05)
+    b.orb(x,y+.88+h,-161.188,.115,.115,.115,'#ceb269','metal',7,5)
     for(let j=0;j<10;j++){
-      const p=i=>[x+.065+i*.16,y+.63+h+Math.sin(i*.66)*.092-i*.036,-160.32+Math.sin(i*.72+k)*.117]
+      const p=i=>[x+.065+i*.16,y+.63+h+Math.sin(i*.66)*.092-i*.036,-161.188+Math.sin(i*.72+k)*.117]
       const d=v=>[v[0],v[1]-1.02,v[2]]
       const a=p(j),c=p(j+1)
       b.quad(d(a),d(c),c,a,k===1?'#b53932':k===2?'#a68656':'#a73c32','both')
     }
+  }
+  // Edging and short bands of the low platform seen from the sprint lanes.
+  for(let i=0;i<4;i++){
+    b.box(-47.47+i*2.18,y+.514,-161.684,2.168,.52,.092,'#a2a397','base')
+    b.box(-47.47+i*2.18,y+.823,-161.69,2.191,.058,.119,'#fff2d5')
   }
   // Portable low hurdles parked against the green apron.
   for(let j=0;j<5;j++){

@@ -11,6 +11,7 @@ import {buildHall} from './hall.js'
 import {athletics} from './athletics.js'
 import {cityMaterials,cityWest} from './city.js'
 import {fieldBank} from './bank.js'
+import {sideline} from './sideline.js'
 import {avenue} from './avenue.js'
 import {courtyard} from './jingyuan.js'
 import {leafLane} from './leaf-lane.js'
@@ -32,6 +33,7 @@ export function buildWorld(renderer,tier='high'){
   cityMaterials(palette)
   athletics(root)
   fieldBank(root)
+  sideline(root)
   const cityLights=cityWest(root)
   const arrival=root.fork('鹿鸣广场',foot,angle)
   buildGate(arrival);mottoWall(arrival)

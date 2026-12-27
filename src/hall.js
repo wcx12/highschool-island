@@ -227,12 +227,25 @@ function tower(b) {
   }
   const dial=clockSurface(b.palette)
   const dayMap=b.palette.get(dial).map,nightMap=b.palette.get(clockSurface(b.palette,true)).map
+  const glass=b.palette.get('window').clone()
+  glass.roughness=.76
+  glass.metalness=.23
+  glass.emissive.set('#101724')
+  b.palette.define('tower-glass',glass,{casts:false})
   function display(side,width,origin,angle){
     const q=t.fork(side,origin,angle)
     const h=high-p.clockDrop,diameter=3.36
     q.box(0,(h1+high)/2,-.081,width-.23,high-h1-.26,.123,'#947d77','base')
     q.box(0,h,-.023,diameter+.364,diameter+.46,.22,'#685250','metal')
     q.panel(0,h,.111,diameter,diameter,'#ffffff',dial)
+    if(side==='跑道面'){
+      const edge=diameter/2
+      for(const s of [-1,1]){
+        q.box(0,h+s*(edge+.098),.166,diameter+.424,.196,.168,'#342923','base')
+        q.box(s*(edge+.102),h,.165,.203,diameter,.168,'#443228','base')
+        q.box(s*(edge+.43),h,.149,.093,diameter+.33,.253,'#493c37','base')
+      }
+    }
     for(let s of [-1,1]){
       const dx=s*(width*.5-1.023)
       q.box(dx,h0+2.57,.006,1.67,5.14,.46,'#443b40','base')
@@ -242,7 +255,7 @@ function tower(b) {
       q.box(dx+s*.54,(h0+first)/2,.017,.74,h0-first,.211,sand,'stone')
       q.box(dx+s*.67,(h0+first)/2,.162,.089,h0-first,.075,bronze)
     }
-    q.panel(0,h0+2.42,.064,width-3.67,3.84,'#816863','window')
+    q.panel(0,h0+2.42,.064,width-3.67,3.84,side==='跑道面'?'#463733':'#816863',side==='跑道面'?'tower-glass':'window')
     for(let i=-1;i<=1;i++)q.box(i*(width-3.67)/3,h0+2.42,.087,.091,3.91,.116,'#241f27','metal')
     q.panel(0,h0-5.47,.155,1.814,6.04,'#ffffff',q.palette.label('至善楼',{orientation:'vertical',spacing:.41,ink:'#2a2020',weight:400,shadow:false}))
   }

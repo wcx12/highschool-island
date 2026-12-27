@@ -5,14 +5,48 @@ import {TRACK} from './oval.js'
 
 // A stepped green bank behind the practice goal. The form is derived from the public
 // clock/track and straight views. Fine gaps, stones and foliage are drawn procedurally.
+function hangingGarden(b,y,depth,elevation){
+  const pick=rng(34018)
+  // Distinct slender sprays along the curved bank, growing from a woody stem.
+  // The little foliated masses are drawn from both directions along the oval.
+  const count=b.palette.low?64:142
+  for(let i=0;i<count;i++){
+    const x=pick(-9.44,19.61),high=elevation(x)
+    const h=pick(2.64,high+.83),len=Math.min(h-.71,pick(1.03,5.98))
+    const z=depth(x)+pick(2.97,4.09)
+    const green=blend('#234524','#8eac37',pick(.039,.75))
+    const s=pick(-.428,.429),offset=pick(-PI,PI)
+    const n=Math.ceil(len/(b.palette.low?.452:.311))
+    const p=(t)=>[x+s*t+.096*Math.cos(5*t+offset),y+h-len*t,z+Math.sin(3.9*t+offset)*.134+.172*t]
+    const base=p(0),tip=p(1)
+    b.tube([base[0]-.09,base[1]+.36,depth(x)+.28],base,.037,.027,'#564428','plain',4)
+    if(!b.palette.low)b.tube(base,tip,.021,.01,'#483a27','plain',4)
+    for(let j=0;j<n;j++){
+      const t=(j+pick(0,.73))/n
+      const point=p(t),w=pick(.284,.664)*(1-.41*t)
+      const ink=shade(green,pick(.49,1.34)*(1.09-.29*t))
+      card(b,point,[w,pick(-.113,.12),w*.36],[.31*w,w*pick(1.04,1.83),.12],ink,j%3?'spray-leaf':'spray-mass',[-.37,pick(-.06,.74),.83])
+    }
+  }
+}
 export function fieldBank(root) {
   const {y}=TRACK
   const b=root.fork('场边绿坡')
-  const rnd=rng(55186)
+  // Keep the east bank's independent foliage pattern when the west end is cleared.
+  const rnd=rng(b.palette.low?1355136961:3243282145)
   const depth=x=>-210.65+clamp((x+17)/40)*8.72
   const elevation=x=>5.1+13.47*clamp((x+50)/51)-2.58*clamp((x-3)/16)
   const tone=t=>blend('#294134','#70a044',t)
-  for(let i=0;i<35;i++){
+  // From the straight, the lower salmon-coloured storeys of the towers are visible
+  // over a low boundary, next to a thin strip of pink. No signs are recreated.
+  for(let i=0;i<13;i++){
+    const x=-117.39+i*3.797
+    b.box(x,y+.316,-208.5,3.824,.923,1.366,'#98715d','base')
+    b.box(x,y+.826,-208.5,3.839,.121,1.432,'#eac298','grain')
+    b.box(x+1.796,y+.48,-208.13,.208,1.06,.828,'#924e3d','base')
+    if(i%4===2)shrub(b,x,y+.92,-208.43,1.437,.694,.514,'#536625',3719+i,16)
+  }
+  for(let i=9;i<35;i++){
     const x=-101+i*3.58,z=depth(x),h=elevation(x)
     const d=16+z-depth(x-4)
     b.box(x,y+h/2-.38,z-d/2,3.72,h+1,d,'#766b5b','base')
@@ -38,16 +72,45 @@ export function fieldBank(root) {
     }
     if(i%2===0)shrub(b,x,y+1.61,z+1.44,rnd(2.1,3.9),rnd(1.66,3.91),1.36,tone(rnd(.1,.64)),i*24+1,19)
   }
-  for(let x=-96;x<-16;x+=8.1)tree(b,x,y,-208.34,rnd(6.92,9.62),rnd(7.5,10),'banyan',Math.round(rnd(1,3511)),0)
+  // Wrap the exposed end of the bank in vegetation, including the face seen
+  // on the return leg. Put woody stems beyond the lane boundary.
+  const edge=rng(82447)
+  for(let i=0;i<7;i++){
+    const z=-211.149-2.131*i
+    for(let j=0;j<2;j++){
+      const p=edge(.59,2.1)
+      shrub(b,-70.46-p*.3,y+1.696+j*2.513,z,1.17+p*.49,edge(1.64,2.27),1.89,j?'#537534':'#29412a',4435+i*2+j,19)
+    }
+  }
+  hangingGarden(b,y,depth,elevation)
+  for(let x=-96;x<-16;x+=8.1){
+    const h=rnd(6.92,9.62),w=rnd(7.5,10),seed=Math.round(rnd(1,3511))
+    if(x>-68)tree(b,x,y,x<-42?-212.491:-208.34,h,w,'banyan',seed,0)
+  }
+  b.box(-69.792,y+.808,-208.144,.615,1.672,.891,'#b08769','stone')
+  b.box(-69.792,y+1.671,-208.144,.659,.127,.973,'#f2d6af','grain')
+  b.box(-69.332,y+1.514,-207.712,.375,3.085,.597,'#bd8665','grain')
+  for(let j=0;j<8;j++){
+    const x=-67.941+3.18*j
+    b.box(x,y+1.51,-207.712,3.17,3.04,.455,'#be9370','stone')
+    b.box(x,y+2.92,-207.703,3.19,.19,.49,'#ede5bd','grain')
+    b.box(x,y+2.81,-207.681,3.064,.24,.43,'#633635','base')
+    b.box(x,y+.74,-207.481,3.08,1.02,.13,'#eccdb0','stone')
+    b.box(x+1.514,y+1.501,-207.412,.165,3.02,.222,'#986855','grain')
+  }
   // Bougainvillea along the back wall, mentioned in the school's published memories.
   for(let i=0;i<29;i++){
-    const x=-83.6+i*1.43
-    const h=rnd(1.6,2.83)
-    shrub(b,x,y+h,-207.92,1.35,.76,.84,'#3a6021',8004+i,12)
+    const x=-69.05+i*.836
+    const h=rnd(3.37,3.87)
+    shrub(b,x,y+h,-207.679,.86,.698,.42,'#3a6021',8004+i,11)
+    for(let k=0;k<4;k++){
+      const t=edge(.24,.428)
+      b.orb(x+edge(-.42,.43),y+h+edge(-.334,.395),-207.284,t,t*.978,t*.691,k%2?'#e3538b':'#c42173','plain',6,4,.24)
+    }
     for(let j=0;j<12;j++){
-      const pt=[x+rnd(-.93,.82),y+h+rnd(.16,.74),-207.12+rnd(-.53,.3)]
-      const tint=rnd()>.37?'#d14577':'#b53378'
-      card(b,pt,[.35,0,.039],[.048,.31,.056],tint,'spray-flower',[0,.45,.89])
+      const pt=[x+rnd(-.64,.56),y+h+rnd(-.37,.83),-207.116+rnd(-.057,.106)]
+      const tint=rnd()>.37?'#ff76af':'#d82e8e'
+      card(b,pt,[.55,0,.039],[.048,.62,.056],tint,'spray-flower',[0,.45,.89])
     }
   }
   for(let j=0;j<5;j++){

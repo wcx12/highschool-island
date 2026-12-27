@@ -24,6 +24,8 @@ const additions=[
  ['arch',entranceStop(-34,-163,Math.PI+.14)],['oak',{x:80,z:-161,yaw:-Math.PI*.61}],
  ['edge',{x:-5,z:-149,yaw:Math.PI}],['bendWest',{x:-89,z:-178,yaw:Math.PI*.57}],
  ['turnWest',{x:8,z:-181,yaw:Math.PI*.51}],['viewEast',{x:95,z:-173,yaw:1.25}],
+ ['backbend',{x:-110,z:-198,yaw:-Math.PI*.417}],['flowerline',{x:-72.25,z:-204.31,yaw:-1.242}],
+ ['seats',{x:-34,z:-163,yaw:Math.PI*.77}],['benches',{x:-82,z:-164,yaw:-2.01}],
  ['wall',{x:87,z:-151,yaw:3.61}]
 ]
 const entries=Object.fromEntries([...places.map(p=>[p.id,p]),...additions])

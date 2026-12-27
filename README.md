@@ -8,6 +8,8 @@
 
 先在[校门](https://wcx12.github.io/highschool-island/#photo-gate)看一眼门洞里的小钟楼，再沿着坡道去[菩提树下](https://wcx12.github.io/highschool-island/#photo-bodhi)，从[另一侧](https://wcx12.github.io/highschool-island/#photo-other)回望。三个角度共用一座钟楼。也可以在[校内回望北区路](https://wcx12.github.io/highschool-island/#photo-reverse)，沿着嵌有小方石的地面，绕过修剪成层的老树和花池。[学校公开组图](https://bashu.com.cn/BsNew/8988)第三幅是这张取景的外观参照，枝干背面、街景和无号牌的车由游戏虚构。至善楼旁细干树和长方形树池的位置参考[学校刊发的斜侧照片](https://bashu.com.cn/BsNew/9004)与[校方供图的校庆报道](https://cq.cnr.cn/cqjy/2021jyyw/20230912/t20230912_526417442.shtml)。知行楼前的树下长凳为游戏创作。
 
+从[直道](https://wcx12.github.io/highschool-island/#photo-straight)看起点边的树、台阶和远楼，再转到[弯道](https://wcx12.github.io/highschool-island/#photo-curve)看树荫里的跑道和至善楼。两幅图用同一座操场，分别参考[室外运动场](https://bashu.com.cn/BsNew/8994)与[钟楼组图](https://bashu.com.cn/BsNew/9002)第一张。照片拍摄字段分别记录 2013 年和 2018 年，光线单独设置，跑道长度、树高和看台后方为游戏估算。可以从取景走去操场，在手记里选「站上起跑线」。
+
 傍晚石材颜色跟着日光变。在取景簿的“现代校门”和“菩提树与至善楼”两幅取景中，可以看前庭的弧形棕榈叶、刷白的树干、走廊花槽与浅色钟楼石面。晴天相纸按虚拟镜头的景深与光色调节，省电模式可省去这一步。
 
 [校庆留影](https://wcx12.github.io/highschool-island/#photo-festival)和[平日的树下](https://wcx12.github.io/highschool-island/#photo-anniversary)采用同一视角。校庆布景只在专门的取景中出现。文字与花台参考[校方公开照片](https://bashu.com.cn/BsNew/9004)，金色数字为游戏重绘。

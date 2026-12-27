@@ -1,5 +1,5 @@
 import {launch} from './browser.mjs'
-import {mkdir,writeFile} from 'node:fs/promises'
+import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {SAVE_KEY} from '../src/state.js'
@@ -7,7 +7,9 @@ import assert from 'node:assert/strict'
 const dir='output/playwright/'+(process.env.RUN||'tmp')
 await mkdir(dir,{recursive:true})
 const browser=await launch()
-const real=pathToFileURL(resolve('高中岛.html')).href
+const url=process.env.SMOKE_URL||pathToFileURL(resolve('高中岛.html')).href
+const onWeb=/^https?:/.test(url)
+const build=onWeb?await readFile(process.env.EXPECTED_HTML||'dist/index.html'):null
 const summaries=[]
 try{
  for(const profile of (process.argv.length>2?process.argv.slice(2):['desktop','touch'])){
@@ -15,13 +17,18 @@ try{
   const page=await browser.newPage({...opts,locale:'zh-CN'})
   const issues=[]
   page.on('pageerror',e=>issues.push(String(e)))
-  page.on('request',r=>{if(!/^(file:|data:|blob:)/.test(r.url()))issues.push('Unexpected remote request')})
+  page.on('request',r=>{if(r.url()!==url&&!/^(file:|data:|blob:)/.test(r.url()))issues.push('Unexpected remote request')})
   page.on('console',m=>{if(['error','warning'].includes(m.type()))issues.push(m.text().slice(0,200))})
   const tap=async locator=>touch?locator.tap({timeout:5000}):locator.click({timeout:5000})
   const press=async re=>tap(page.getByRole('button',{name:re}).first())
-  const shot=async id=>page.screenshot({path:dir+'/'+profile+'-'+id+'.png'})
+  const shot=async id=>page.screenshot({path:dir+'/'+profile+'-lap-'+id+'.png'})
   await page.addInitScript(()=>{window.__ISLAND_TEST__=true})
-  await page.goto(real)
+  const response=await page.goto(url,{timeout:onWeb?80000:30000})
+  if(onWeb){
+    assert.equal(response.status(),200)
+    assert.equal(page.url(),url)
+    assert.ok((await response.body()).equals(build),'Stale running test entry')
+  }
   await tap(page.locator('#start'));await tap(page.locator('#diary'))
   await press(/田径场/);await press(/站上起跑线/)
   await page.waitForFunction(()=>window.__ISLAND_TEST__.lap?.at>1)
@@ -59,11 +66,12 @@ try{
   assert.equal(result.laps,1);assert.ok(result.stamps.includes('track'));assert.ok(result.best>20&&result.best<60)
   await press(/再跑一圈/);await tap(page.locator('#pauseLap'));await press(/留在这里散步/)
   assert.ok(await page.locator('#lap').isHidden())
-  await page.reload()
+  const reloaded=await page.reload({timeout:onWeb?80000:30000})
+  if(onWeb)assert.ok((await reloaded.body()).equals(build),'Release changed during running test')
   await tap(page.locator('#start'))
   assert.equal(await page.locator('#count').innerText(),'1')
   assert.deepEqual(issues,[])
-  summaries.push({profile,elapsed,result,issues})
+  summaries.push({profile,onWeb,elapsed,result,issues})
   console.log(profile,elapsed,result)
   await page.context().close()
  }

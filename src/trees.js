@@ -84,6 +84,7 @@ export function foliageMaterials(palette){
 const species={
   bodhi:['#204367','#2c635f','#67a35f','#b9d455'],
   fresh:['#224632','#456c30','#77a040','#a1ae43'],
+  shade:['#0b1722','#172c2a','#253728','#48522a'],
   deep:['#12231f','#1b3428','#264526','#44562c'],
   banyan:['#193e37','#2b5834','#47763a','#718838'],
   plane:['#665f25','#a27325','#cf9534','#eebc50'],
