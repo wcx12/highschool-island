@@ -1,8 +1,10 @@
+import {secondBed} from './terrace-plants.js'
 import * as T from 'three'
 import {makeCloseLeaves,pavingTransform,plazaLight} from './plaza-light.js'
 import {squareLight} from './square-light.js'
 import {gateTransform,lanternFragment} from './lantern-light.js'
 import {galleryLight} from './gallery-light.js'
+import {frontLight} from './front-light.js'
 import {courtyardLight} from './courtyard-light.js'
 // Static telephoto view. Depth is rendered from the same walkable scene, never a photo plate.
 const vertex=`
@@ -41,6 +43,7 @@ void main(){
   ${squareLight}
   ${plazaLight}
   ${galleryLight}
+  ${frontLight}
   ${courtyardLight}
   if(glare>4.5){
     // White masonry seen through backlit leaves. The glow follows a 3D light,
@@ -135,7 +138,14 @@ void main(){
       // linear light from the renderer. Near masonry and the sky stay exposed.
       float fog=1.-exp(-mist*mist*center*center);
       float sheltered=(1.-smoothstep(.047,.167,value))*smoothstep(41.,58.,center)*nearObject;
-      float amount=min(.586,fog)*sheltered;
+      // Distance and height of the low planted skyline behind the field.
+      // The incoming fog is linear in this target. Reclaim part of the
+      // underlying colour in the shade, retaining haze over the high rises.
+      float ledge=smoothstep(163.,197.,center)*(1.-smoothstep(246.,299.,center))*
+        (1.-smoothstep(17.3,22.,altitude));
+      float amount=min(.586,fog)*sheltered*(1.-ledge);
+      float clearAir=min(.577,fog)*ledge*.959;
+      color=max(vec3(.001),color-air*clearAir)/(1.-clearAir);
       color=max(vec3(.001),color-air*amount*.67)/(1.-amount*.535);
       float branch=smoothstep(1.61,6.,altitude);
       float exposed=smoothstep(12.,20.,altitude);
@@ -161,6 +171,22 @@ void main(){
       float stoneTop=smoothstep(21.,26.,altitude)*court;
       color+=vec3(.027,.031,.046)*stoneTop*(1.-green);
       color*=1.-.277*(1.-smoothstep(1.56,3.,altitude))*shady*smoothstep(32.,36.,center)*(1.-smoothstep(44.,54.,center));
+      float garden=smoothstep(31.,49.,center)*(1.-smoothstep(75.,96.,center))*
+        smoothstep(25.,32.,position.z-hallBase.z)*(1.-smoothstep(11.,15.,altitude));
+      color=mix(color,vec3(.0007,.001,.0021)+color*vec3(.416,.527,.68),garden*(1.-smoothstep(.131,.271,value)));
+      color*=mix(vec3(1.),vec3(1.14,1.02,.765),ledge);
+      // Keep the natural self-shading of the tree. Add reflected
+      // daylight to the lit side of the smaller crown beyond it.
+      float sapling=(1.-smoothstep(4.18,7.51,length(position.xz-hallBase.xz-vec2(${secondBed.x},${secondBed.z}))))*
+        smoothstep(4.6,7.64,altitude);
+      color*=mix(vec3(1.),vec3(1.14,1.47,1.38),sapling*green);
+      color+=vec3(.002,.006,.007)*sapling;
+      float shadowFoliage=smoothstep(4.,8.,altitude)*leaves*shady;
+      color+=vec3(.0055,.0064,.0123)*shadowFoliage;
+      float knuckle=(1.-smoothstep(1.31,2.13,length(position.xz-treeBase.xz)))*
+        smoothstep(2.63,3.19,altitude)*(1.-smoothstep(5.76,7.28,altitude))*
+        smoothstep(.012,.057,color.r-color.b);
+      color=mix(color,mix(vec3(value),color,.38)*vec3(.406,.523,.498),.931*knuckle);
       float brightStone=smoothstep(.4,.78,value)*stem;
       color+=vec3(0.,.018,.043)*brightStone;
     }
@@ -320,7 +346,7 @@ export function makePortraitLens(){
       uniforms.hallBase.value.fromArray(plate.base)
       uniforms.lensEye.value.copy(camera.position).sub(uniforms.hallBase.value)
     }
-    uniforms.glare.value=plate.lens==='square'?-5:plate.lens==='plaza'?-4:plate.lens==='elevated'?7:plate.lens==='lateSun'?6:plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='gallery'?-3:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
+    uniforms.glare.value=plate.lens==='front'?8:plate.lens==='square'?-5:plate.lens==='plaza'?-4:plate.lens==='elevated'?7:plate.lens==='lateSun'?6:plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='gallery'?-3:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
     if(plate.lens==='tree'||uniforms.glare.value>5.5){
       uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       uniforms.hallBase.value.fromArray(plate.base)

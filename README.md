@@ -48,7 +48,9 @@
 
 傍晚石材颜色跟着日光变。在取景簿的“现代校门”和“菩提树与至善楼”两幅取景中，可以看前庭的弧形棕榈叶、刷白的树干、走廊花槽与浅色钟楼石面。晴天相纸按虚拟镜头的景深与光色调节，省电模式可省去这一步。
 
-[校庆留影](https://wcx12.github.io/highschool-island/#photo-festival)和[平日的树下](https://wcx12.github.io/highschool-island/#photo-anniversary)采用同一视角。这个角度下能看到树皮的节疤和低处的枝叶，退回散步时又能看见斜撑。校庆字牌只在专门的取景中出现。文字与花台参考[校方公开照片](https://bashu.com.cn/BsNew/9004)，金色数字为游戏重绘。
+[校庆留影](https://wcx12.github.io/highschool-island/#photo-festival)和[平日的树下](https://wcx12.github.io/highschool-island/#photo-anniversary)采用同一视角。点照片标题，再点“换个角度看”，能对比花台摆上前后的树下。两张图共用近处的分叉、涂白和垂下的叶片。红花和纪念牌只出现在校庆取景里。点“回到平日”走到菩提树旁，能绕到背面看绿篱和交错的斜撑。文字与花台参考[校方公开照片](https://bashu.com.cn/BsNew/9004)。金色数字、叶脉、节疤和树背的形状由游戏绘制。网页标注年份和图片归档年份不一致，拍摄日仍待考。
+
+树池侧面和直道尽头都能看见橙色楼体下的深色挑檐与一线植被。游戏用同一段种植台和弧形绿坡来表现这两处远景。直道图的相机记录是 2013 年，树侧图见于 2023 年报道。仅凭相似轮廓无法确定是同一座建筑，远近、坡度和植被都是估算。
 
 [黄叶步道](https://wcx12.github.io/highschool-island/#photo-leaves)参考[校方网站的一张秋景照片](https://www.bashu.com.cn/up/img/20110414145316131897.jpg)。地点与拍摄日期待考，白墙上的水彩画是原创。进入“放学以后”选“捡一片叶”，再点“走上黄叶步道”，可以沿着弯曲的栏杆走到坡顶。它与梧桐大道共用「叶脉」章，游戏中两条路的连接为虚构。
 
@@ -143,7 +145,7 @@ npm run test:cards
 | 校门直达、25 幅取景的图文来源、按图走到现场 | `sightline`、`source-notes`、`photo-walk` |
 | 梧桐树列拍照和步行、阅读版放大镜与拾叶、地图点按 | `plane-row`、`field-book`、`map-layout` |
 | 三幅校门取景、悬灯撤场、下载相纸与净画面、走回门前 | `lanterns`、`forecourt` |
-| 钟面和玻璃材质、树冠换季、校庆后还原 | `study-turn` |
+| 钟面和玻璃材质、树冠换季、校庆红花切换、从树下返回手记 | `study-turn`、`bodhi` |
 | 鹿鸣广场取景、走到墙前选字、旧记录与画面切换 | `plaza` |
 | 走过勖艾广场、雨中穿拱、展板阅读与旧版站位恢复 | `xuai`、`arch-weather`、`exhibit`、`legacy-save` |
 | 沿路走的全部起终点、相机视线与拱廊的三角面相交测试 | `route-check`、`walk-random`、`arch-probes` |

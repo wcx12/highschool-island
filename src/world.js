@@ -63,9 +63,9 @@ export function buildWorld(renderer,tier='high'){
   terraceGarden(root)
   root.finish()
   const detail=viewDetail(root.group,{shadow:light.sun.shadow,prepare:onApproach,blocked:blockedOnHill})
-  function update(t,summer=false,front=false){
-    treeDisplay(front)
-    tintLeaves(summer)
+  function update(t,photo=''){
+    if(treeDisplay(photo))renderer.shadowMap.needsUpdate=true
+    tintLeaves(photo==='bodhi')
     cityLights.visible=light.uniforms.stars.value>.1
     lampTime(cityLights.visible)
     wind.value=t

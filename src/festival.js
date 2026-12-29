@@ -43,7 +43,7 @@ function lettering(palette,id,words,k,size,spacing,ink='#88215d'){
 function rings(b){
   // Continuous, bevelled bands. The design is our own set of two open
   // numbers and five brass strands, with no photo or official logo file.
-  const milk='#f6f5ff',gold='#e0b265'
+  const milk='#d9d4dc',gold='#d58e15'
   function ring(x,y,r,z,width,depth,color){
     const point=(t,a,d)=>[x+(r+a)*Math.cos(t),y+(r+a)*Math.sin(t),z+d]
     const n=72,q=Math.min(width*.52,.012),a=width
@@ -79,10 +79,13 @@ function rings(b){
 export function makeFestival({palette,scene}){
   const [x,y,z]=HALL
   const b=new Batch('九十周年 · 临时景物',scene,palette,[x-.683,y,z+29.994],-.04)
-  const ivory='#e4e7ef'
-  b.box(0,.102,-.132,5.186,.202,.264,ivory,'plain')
-  b.box(-.405,.491,-.611,5.79,.072,.314,'#f1d9a7','grain')
-  b.box(-.405,.293,-.647,5.78,.393,.24,'#83744b','stone')
+  const ivory='#c3c4c5'
+  b.box(0,.102,-.132,5.186,.202,.264,ivory,'grain',{shade:[.66,.72,1.12,1.12]})
+  b.box(-.275,.538,-.611,6.05,.041,.314,'#495960','grain')
+  for(let i=0;i<10;i++){
+    const tone=i<4?(i%2?'#4c493a':'#515142'):i%2?'#998258':'#a28b5d'
+    b.box(-2.995+i*.604,.267,-.647,.6,.498,.24,tone,'base',{shade:i<4?[.35,.28,1,1]:[.86,.71,1.04,1.06]})
+  }
   b.box(0,.205,-.132,5.188,.009,.267,'#f5f1f0')
   b.box(0,.013,-.011,5.172,.021,.023,bluestone)
   b.contact(0,.008,-.13,5.93,.83,1.31,true)
@@ -100,13 +103,18 @@ export function makeFestival({palette,scene}){
   sign('line','巴蜀中学建校90周年',.841,.604,1.922,.246,[type,650],2)
   sign('english','The 90th Anniversary of Bashu Secondary School',.852,.405,2.308,.137,['Georgia,"Times New Roman",serif',700],1.5)
   rings(b)
+  // Last patch of yellow-white flowers, just beyond the inscription.
   const pick=rng(9023)
   for(let i=0;i<260;i++){
-    const a=pick(-2.95,2.55),edge=i%2===0
-    const height=edge?pick(.616,.885):pick(1.286,1.497)
-    const o=[a*(edge?1:.753),height,edge?pick(-1.014,-.734):pick(-3.101,-2.642)]
+    const a=pick(-2.99,1.671),edge=i%2===0
+    const height=edge?pick(.626,.783):pick(.813,1.05)
+    const o=[a*(edge?1:.753),height,edge?pick(-1.106,-.84):pick(-1.805,-1.34)]
     const s=pick(.066,.155)
-    card(b,o,[s,pick(-.04,.04),0],[0,s*.85,pick(-.16,.06)],edge?(i%5?'#749135':'#fed041'):i%3?'#c11031':'#a31536','spray-flower',[0,.599,.801])
+    card(b,o,[s,pick(-.04,.04),0],[0,s*.85,pick(-.16,.06)],edge?(i%7?'#203619':'#cb0141'):i%4?'#143310':'#4f5717','spray-flower',[0,.599,.801])
+  }
+  for(let i=0;i<126;i++){
+    const x=pick(1.54,2.353),z=pick(-.97,-.732),h=pick(.547,.699)
+    card(b,[x,h,z],[.086,.017,0],[-.019,.108,.043],i%4?'#c57d08':'#e4db9f','spray-flower')
   }
   return b.finish()
 }

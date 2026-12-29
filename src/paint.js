@@ -86,7 +86,32 @@ export function oldBark(low=false){
       g.beginPath();g.moveTo(x,y);g.lineTo(x+a,y+l*.55);g.lineTo(x+a*.54,y+l)
       g.stroke()
     }
-    grain(g,w,h,37,23496)
+    // Irregular cracks and lifted scales run across the vertical folds.
+    // Wrap each small island around the cylinder at both texture seams.
+    for(let j=0;j<595;j++){
+      const x=r(0,512),y=r(0,512),a=r(2,13),s=r(.79,2.37)
+      const n=Math.floor(r(6,11)),edges=[]
+      for(let i=0;i<n;i++){
+        const t=TAU*i/n,q=a*r(.63,1.22)
+        edges.push([q*Math.cos(t),q*s*Math.sin(t)])
+      }
+      g.fillStyle=['#68645751','#eae9da70','#d5d5c668','#38482748','#161b144f','#ebebcd53'][j%6]
+      const weight=r(.5,2.5)
+      for(const u of [x,x<18?x+512:x-512])for(const v of [y,y<38?y+512:y-512]){
+        if(u< -18||u>530||v< -38||v>550)continue
+        g.beginPath()
+        for(const [dx,dy]of edges)g.lineTo(u+dx,v+dy)
+        g.closePath();g.fill()
+        g.strokeStyle='#251e1b51';g.lineWidth=.65;g.stroke()
+        g.beginPath()
+        for(const [dx,dy]of edges.slice(2,5))g.lineTo(u+dx,v+dy)
+        g.strokeStyle='#ffffeedb';g.lineWidth=weight;g.stroke()
+        g.beginPath()
+        for(const [dx,dy]of edges.slice(-4))g.lineTo(u+dx,v+dy)
+        g.strokeStyle=j%3?'#2e2920a5':'#212a1965';g.lineWidth=weight*.87;g.stroke()
+      }
+    }
+    grain(g,w,h,41,23496)
   },true)
 }
 function barkTex(){

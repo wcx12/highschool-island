@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {PI,TAU,add,mul,mix3,unit,rng,seedOf,clamp,lerp,cross} from './math.js'
 import {shade,blend} from './mesh.js'
+import {flowers,skirts} from './bodhi-bloom.js'
+import {firstFork} from './bodhi-wood.js'
 import {oldBark} from './paint.js'
 import {TREE} from './plan.js'
 import study from './study.json' with {type:'json'}
@@ -137,8 +139,21 @@ function stem(b,path,widths,ink,segments=9){
 export function ribbedRoot(b,profile,widths,color,white=false) {
   const curve=new T.CatmullRomCurve3(profile.map(p=>new T.Vector3(...p)))
   const segments=white&&!b.palette.low?16:12,steps=white?(b.palette.low?18:32):(b.palette.low?12:19)
+  const breakAt=Math.round(.4*steps)
+  // Put an actual ring at the irregular edge of the lime. Sharing those
+  // vertices keeps the two materials flush under a glancing light.
+  const seam=white?Array.from({length:segments},(_,i)=>{
+    const h=2.75-.046*clamp((profile[1][2]-.17)*2.54)+.038*Math.cos(3.4*i+profile[1][2]*12)
+    let a=.18,b=.57
+    for(let j=0;j<10;j++){
+      const t=(a+b)*.5
+      if(curve.getPoint(t).y<h)a=t
+      else b=t
+    }
+    return (a+b)*.5
+  }):null
   const ring=(s,i)=>{
-    const t=s/steps
+    const t=white?(s<=breakAt?seam[i]*s/breakAt:lerp(seam[i],1,(s-breakAt)/(steps-breakAt))):s/steps
     const o=curve.getPoint(t),d=curve.getTangent(t)
     const right=new T.Vector3(1,0,0).cross(d).normalize()
     const front=d.clone().cross(right)
@@ -147,6 +162,12 @@ export function ribbedRoot(b,profile,widths,color,white=false) {
     const radius=lerp(widths[idx],widths[idx+1],w-idx)
     const n=right.multiplyScalar(Math.cos(a)).addScaledVector(front,Math.sin(a))
     const fluting=.087*Math.sin(a*4.01+t*8)+.036*Math.sin(a*2.1-t*11)
+    if(white){
+      // A broader foot seen edge-on, with a shallower fork in front.
+      const weight=clamp((o.y-2.72)/1.44)*clamp((7.61-o.y)/1.93)
+      o.x*=1-.272*weight
+      o.z*=(1-.198*weight)*(1+.241*clamp((3.42-o.y)/.91))
+    }
     const P=o.addScaledVector(n,radius*(1+fluting))
     return [P.toArray(),n.toArray()]
   }
@@ -155,8 +176,7 @@ export function ribbedRoot(b,profile,widths,color,white=false) {
     const next=Array.from({length:segments},(_,i)=>ring(s,i))
     for(let i=0;i<segments;i++){
       const k=(i+1)%segments,L=prev[i],R=prev[k],A=next[i],B=next[k]
-      const level=(A[0][1]+B[0][1]+L[0][1]+R[0][1])*.25
-      const washed=white&&level<=2.764+.049*Math.cos(3.4*i+profile[1][2]*12)
+      const washed=white&&s<=breakAt
       const flicker=.88+.15*Math.sin(i*4+s*.29)
       const ink=shade(washed?'#bdd1fd':color,flicker*(white?(washed?1.22:1.57):1))
       const material=white?(washed?'limewash':'crotch'):'bark'
@@ -235,12 +255,77 @@ export function palm(b,x,y,z,size=1){
 }
 // In the front view the flower bed and a skirt of low foliage frame the
 // bleached trunk. Treat the visible arrangement as a separate seasonal state.
-function festivalGrowth(root){
-  const b=root.fork('树下 · 校庆时节'),pick=rng(6901)
-  const gold=['#18320d','#395817','#638d22','#a5cf52']
+// A few outer shoots break the outline of the crown. Their positions use
+// the trunk as origin. Height and depth have been estimated from several
+// different views and should only be read as modelling coordinates.
+const leaders=[
+  // x, y, z, horizontal radius, vertical radius, light
+  [.55,21.071,3.218,.293,.297,.11],
+  [.71,18.499,5.442,.267,.392,.051],[-.121,18.761,5.087,.318,.257,.075],
+  [-.182,14.756,5.68,.317,.228,.042],
+  [-.396,12.333,6.254,.383,.292,-.113],
+  [.463,10.571,6.416,.332,.663,-.085],[.566,10.104,6.903,.369,.32,-.118],
+  [.377,9.531,6.577,.419,.322,-.12],
+  [.562,9.614,5.045,1.033,1.14,-.063],[.846,8.725,4.388,.776,.66,-.078],
+  [-.138,7.218,5.976,.448,.288,-.109],[.528,6.68,6.241,.434,.378,-.061],
+  [.668,21.779,-3.167,.423,.32,.439],[-.09,21.583,-3.072,.396,.364,.043],
+  [.473,18.583,-4.864,.327,.316,.168],[.847,16.319,-5.734,.494,.55,.201],
+  [-.074,15.692,-6.791,.448,.384,.218],[-.24,14.456,-6.717,.407,.477,.243],
+  [-.743,13.253,-6.876,.386,.528,.182],[-.604,11.659,-7.431,.462,.448,.043],
+  [.772,9.815,-5.288,.832,1.134,.045],[.743,8.607,-6.147,.492,.581,.069],
+  [.856,7.218,-4.262,.518,.622,-.112],
+  [5.193,11.476,1.38,.677,1.219,.417],[4.236,11.925,2.282,.654,1.127,.387],
+  [4.068,10.493,1.671,.816,.793,.406],
+  [1.16,7.579,-4.726,.836,1.007,.079],[-1.48,12.685,-5.536,.734,.986,.241],
+  [4.011,9.865,-.597,.642,.721,.346],[-1.67,9.453,3.416,.667,1.082,.354],
+  [-1.579,10.307,1.594,.971,1.165,.376],
+  [.571,6.59,-5.107,.781,.719,.125],[1.143,12.47,-6.693,.52,.338,.244]
+]
+function outerShoots(b){
+  const r=rng(3574)
+  for(const [x,y,z,u,v,k] of leaders){
+    const tap=[x*.069,Math.max(4.28,y-3.351),z*.048]
+    const joint=[x*.712,y-r(.136,1.043),z*.664],bud=[x,y,z]
+    const elbow=[x*.261,y-r(.434,1.934),z*.326]
+    stem(b,[tap,elbow,joint,bud],[.056,.042,.021,.005],'#463426',5)
+    for(let i=0;i<4;i++){
+      const base=mix3(joint,bud,.576+.075*i)
+      const target=add(bud,[r(-.62,.62)*u,r(-.649,.594)*v,r(-.462,.547)*u])
+      b.tube(base,target,.014,.003,'#423324','bark',4)
+      const op=clamp((v-.543)*2)
+      const tint=k>.33?['#133450','#235860','#78a945','#b9db5b']:['#192f4c','#214331','#496c37','#aec43a']
+      const n=i===0?24:19
+      leaves(b,...target,u*.636,v*.724,u*.628,r,tint,n,k+r(-.159,.127),i>=2||op<.43?'leaf':'mass',.568+.242*op)
+    }
+  }
+}
+
+
+// Feathery plants visible under the far arch in the front view. Only the
+// outline is documented. Depth and the individual fronds are approximated.
+function oldPots(b,p){
+  const r=rng(83653)
+  for(const [j,u]of [-17.94,-16.62,-15.17,11.616,12.811,17.907,19.314].entries()){
+    const x=u-p.plantX,z=1.448-p.plantZ
+    const h=r(1.645,2.26)
+    b.post(x,z,.536,h-.526,.117,'#3d3123','bark',6,.068)
+    const n=b.palette.low?13:26
+    for(let i=0;i<n;i++){
+      const a=i*2.399+j,R=r(.711,1.319),Y=h+r(-.353,.457)
+      const o=[x+.436*R*Math.cos(a),Y,z+.496*R*Math.sin(a)]
+      const right=mul([-Math.sin(a),0,Math.cos(a)],r(.224,.45))
+      const up=[R*.706*Math.cos(a),r(-.66,.617),R*.699*Math.sin(a)]
+      card(b,o,right,up,shade(blend('#0c4125','#195536',r()),r(.399,1.016)),'spray-palm')
+    }
+  }
+  b.box(-16.57-p.plantX,.354,1.371-p.plantZ,4.743,.691,1.016,'#433d3a','base')
+}
+function closeBranches(root){
+  const b=root.fork('树下 · 低枝'),pick=rng(6901)
+  const gold=['#13311c','#315b14','#7fac36','#d4e479'].map(c=>shade(c,1.49))
   for(const side of [-1,1]){
     for(let k=0;k<5;k++){
-      const x=side*pick(1.29,4.23),y=pick(4.96,5.81),z=pick(-.66,1.126)
+      const x=side*pick(1.57,4.07),y=pick(4.993,5.75),z=pick(-.66,1.135)
       const start=[pick(-.32,.32),pick(4.14,4.88),pick(-.14,.32)]
       const elbow=[x*.62,y+pick(.124,.51),z*.62],end=[x,y+.58,z]
       stem(b,[start,elbow,end],[.115,.052,.016],'#544133',6)
@@ -250,39 +335,13 @@ function festivalGrowth(root){
         leaves(b,...t,.708,pick(.465,.764),.67,pick,gold,34,pick(-.24,.1),'leaf',.569)
       }
     }
-    const x=side*.71
-    stem(b,[[x*.49,1.86,.351],[x,2.86,.45],[x*.87,3.72,.36],[x*1.37,4.29,.55],[x*1.83,5.8,.201]],
-      [.157,.153,.13,.1,.083],'#68563a',9)
   }
   for(let j=0;j<9;j++){
     const x=(j-4)*.44
-    shrub(b,x,1.205,2.031,.467,.336,.74,'#1f4e1c',6971+j,24)
-    for(let i=0;i<31;i++){
-      const o=[x+pick(-.28,.29),pick(1.394,1.637),pick(2.26,2.79)]
-      spray(b,o,pick(.132,.212),['#c9183d','#e0172d','#b51739','#f7444d'][i%4],pick,'flower')
-    }
+    shrub(b,x,1.01,2.031,.461,.235,.651,'#0f341b',6971+j,24)
   }
-  // Anchor a handful of sinuous secondary stems in the thickened lower trunk.
-  // Use the same curved surface builder as the other stems so no cut cylinder
-  // can end above the root.
-  const hair=rng(580312)
-  for(let j=0;j<8;j++){
-    const x=-.845+.232*j,h=hair(3.07,3.46),z=.63+.419*Math.cos(x*1.67)
-    const ink=['#846942','#392f21','#484229','#946b4a','#534438','#9e785a','#473522','#735834'][j]
-    const lead=x<-.21?-1:1
-    const foot=[x*.71,2.69,z*.48],graft=[x*.825,2.883,z*.903]
-    const knuckle=[x*.965,h,z*1.047]
-    const mid=[x+lead*hair(-.069,.235),h+.428,z+hair(-.127,.108)]
-    const end=[mid[0]+lead*hair(.022,.364),hair(4.54,5.29),mid[2]+hair(-.475,.293)]
-    const tip=[end[0]+lead*hair(-.103,.422),6.28,end[2]-.172]
-    const w=hair(.058,.15)
-    ribbedRoot(b,[foot,graft,knuckle,mid,end,tip],[w*1.174,w*1.206,w*.981,w*.807,w*.649,.036],ink)
-    if(j%2===1)b.orb(...knuckle,w*1.336,w*1.645,w*1.374,'#655339','crotch',8,6,.147)
-    for(let i=0;i<2;i++){
-      const cn=[x*.76-.077+i*.14,h-.086,z*.952],fork=[mid[0]-.066+.131*i,h+.116,z*.98]
-      ribbedRoot(b,[graft,cn,fork,mid],[.036,.058,.052,.021],i?'#463224':'#817355')
-    }
-  }
+  skirts(b)
+  oldPots(b,study.zhishan.dim)
   b.group.visible=false
   return b.group
 }
@@ -293,42 +352,54 @@ export function heroTree(root){
   b.palette.tile('crotch',woodMap,1,1.94)
   const lime=b.palette.get('crotch').clone()
   b.palette.define('limewash',lime)
-  const archive=festivalGrowth(b)
-  const timber=b.fork('菩提树 · 斜撑')
-  b.box(0,.25,0,W,.5,D,'#545853','base')
-  b.box(0,.497,0,W+.106,.098,D+.094,'#78737a','grain')
+  const archive=closeBranches(b)
+  const red=b.fork('树下 · 九十周年红花')
+  flowers(red)
+  red.group.visible=false
+  const timber=b.fork('菩提树 · 斜撑与绿篱')
+  b.box(0,.25,0,W,.5,D,'#454f49','base')
+  b.box(0,.497,0,W+.106,.098,D+.094,'#3a5041','grain')
   b.box(0,.579,0,W-.49,.157,D-.49,'#46362a','grain')
   b.contact(0,0,0,W*1.49,D*1.49,1.12,true)
   for(let i=0;i<48;i++){
     const a=TAU*i/48
     const dx=Math.cos(a)*2.31,dz=Math.sin(a)*2.31
-    shrub(b,dx,.887,dz,.621,.31,.62,i%3===0?'#425a20':'#3c5523',i+100,15)
+    shrub(timber,dx,.851,dz,.621,.223,.62,i%3===0?'#304419':'#2e4419',i+100,15)
     const tx=dx*.76,tz=dz*.76
-    spray(b,[tx,1.294,tz],.258,blend('#881936','#d1375d',r(0,.59)),r,'flower')
+    spray(timber,[tx,1.238,tz],.207,blend('#881936','#d1375d',r(0,.59)),r,'flower')
   }
   for(let i=0;i<90;i++){
     const a=i*TAU/90
-    spray(b,[Math.cos(a)*3.03,.81,Math.sin(a)*3.03],.275,i%5?'#4c612c':'#97702d',r,'flower')
+    spray(timber,[Math.cos(a)*3.03,.81,Math.sin(a)*3.03],.275,i%5?'#4c612c':'#97702d',r,'flower')
   }
-  for(const [x,z] of [[1,1],[-1,1],[-1,-1],[1,-1]]){
-    timber.tube([x*3.21,.565,z*3.22],[x*.59,6.6,z*.48],.07,.053,'#494640','bark',8)
-    timber.tube([x*2.781,1.419,z*2.821],[x*.72,6.63,z*.596],.048,.042,'#99795b','bark',7)
+  // The two pairs meet the bole at different levels. The two ends of
+  // each brace sit in the planter and against a fork, respectively.
+  for(const [base,tip,wood] of [
+    [[-3.321,.58,3.266],[-.457,5.724,.86],'#403428'],
+    [[3.313,.58,3.325],[.672,3.731,.94],'#413932'],
+    [[-3.243,.58,-3.514],[-.634,5.122,-.586],'#433732'],
+    [[3.147,.58,-3.431],[.748,4.991,-.725],'#533b2e']
+  ]){
+    timber.tube(base,tip,.068,.049,wood,'bark',8)
+    for(const d of [.047,.891,.92]){
+      timber.tube(mix3(base,tip,d),mix3(base,tip,d+.016),.079,.078,'#3a372f','plain',7)
+    }
   }
   for(let i=-4;i<=4;i++)for(const side of [-1,1]){
     const x=i*.706
-    shrub(b,x,.895,side*3.05,.536,.294,.472,i%3?'#375123':'#36432e',788+i*2+side,10)
+    shrub(timber,x,side>0?.749:.822,side*3.05,.536,side>0?.173:.213,.472,i%3?'#375123':'#36432e',788+i*2+side,10)
   }
   // Trimmed sides of the raised bed. Keep the gaps at the diagonal braces.
   const trim=rng(5807)
   for(const sign of [-1,1]){
     for(let j=0;j<17;j++){
       const z=(j-8)*.372,ink=blend('#103919','#23472a',trim(.12,.86))
-      const x=sign*(2.99+trim(-.068,.068))
-      b.orb(x,.919,z,.425,.274,.485,shade(ink,.78),'plain',7,5,.11)
-      leaves(b,x,.984,z,.42,.217,.394,trim,[shade(ink,.58),ink,shade(ink,1.28),'#4c6924'],27,.066,'leaf',.804)
+      const x=sign*(3.026+trim(-.068,.068))
+      timber.orb(x,.886,z,.425,.236,.485,shade(ink,.78),'plain',7,5,.11)
+      leaves(timber,x,.899,z,.42,.183,.394,trim,[shade(ink,.58),ink,shade(ink,1.28),'#4c6924'],27,.066,'leaf',.804)
       for(let i=0;i<8;i++){
         const pos=[x+.24*sign,trim(.82,1.061),z+trim(-.22,.22)]
-        card(b,pos,[0,.03,.188],[.03,.126,.074],shade(ink,trim(.57,1.49)),'spray-mass',[sign*.8,.57,0])
+        card(timber,pos,[0,.03,.188],[.03,.126,.074],shade(ink,trim(.57,1.49)),'spray-mass',[sign*.8,.57,0])
       }
     }
   }
@@ -360,7 +431,7 @@ export function heroTree(root){
   const splitTip=(z,h,x)=>{
     const f=clamp((h-18.28)/3.58),middle=.94+.175*x
     const u=z-middle
-    return z+Math.sign(u)*.959*f*clamp(1-Math.abs(u)/2.81)
+    return z+Math.sign(u)*.821*f*clamp(1-Math.abs(u)/2.81)
   }
   // Several tapered tiers make the silhouette taller than it is wide.
   for(let i=0;i<107;i++){
@@ -376,7 +447,13 @@ export function heroTree(root){
     // The opposite side is a little narrower low down and forks high up.
     const spread=reach<0?1.103-.571*clamp((h-15.68)/2.43):.857+.174*clamp((h-16.4)/3.27)
     const inner=x>2&&h>14.6&&h<16.2&&reach<0?.172:0
-    const z=splitTip(reach*(spread-inner),h,x)
+    // Rounding at the shoulders, and an open notch under each of the
+    // long outer shoots. Keep the same joint and centre for stems and leaves.
+    const notch=(reach<0?.149*clamp(1-Math.abs(h-9.62)/1.741):
+      .093*clamp(1-Math.abs(h-10.875)/1.629))*clamp(Math.abs(reach)-3.113)
+    const upper=reach<0&&x>2?.145*clamp(1-Math.abs(h-17.273)/1.351):0
+    const taper=.083*clamp((h-20.675)*1.69)
+    const z=splitTip(reach*(spread-inner-notch-upper-taper),h,x)
     const joint=branches[division][t<.27?1:t<.62?2:3]
     const start=t<.23?joint:[0,h-r(2.06,5.1),.24]
     const middle=[x*.78,h-r(.54,1.68),z*.67]
@@ -399,20 +476,20 @@ export function heroTree(root){
   for(let i=0;i<9;i++){
     const a=TAU*i/9
     const x=Math.cos(a)*r(.51,1.8)-.52,h=H-r(2.58,3.94),z=Math.sin(a)*r(.31,1.68)+.58
-    leaves(b,x,h,splitTip(z,h,x),1.05,1.59,.874,r,species.bodhi,62,.204,'leaf',.266)
+    leaves(b,x,h,splitTip(z,h,x),1.05,1.55,.801,r,species.bodhi,62,.204,'leaf',.266)
   }
   const tips=[
-    [.03,H-1.31,.1,.47,.32],[.81,22.09,2.92,.93,.59],
+    [.03,H-1.32,.254,.413,.267],[.81,22.09,2.92,.93,.59],
     [-.31,21.02,3.36,.72,.53],[.24,18.54,4.98,.68,.65],
-    [-.08,17.44,5.13,.69,.46],[1.04,21.27,-2.15,.89,.6],
+    [-.08,17.382,4.831,.565,.406],[1.04,21.27,-2.15,.89,.6],
     [1.35,18.63,-2.84,.71,.55],[.68,16.63,-4.07,.63,.46],
-    [1.31,12.16,5.67,.72,.47],[1.06,9.23,-6.42,.87,.55],
-    [.95,21.61,2.64,1.16,.61],[-.9,17.59,5.32,.81,.53],
-    [.49,12.02,5.91,.72,.47],[-.83,8.44,5.56,.87,.74],
+    [1.31,12.16,5.413,.74,.453],[1.06,9.23,-6.14,.71,.51],
+    [.95,21.61,2.64,1.16,.61],[-.9,17.699,5.061,.716,.486],
+    [.49,12.22,5.67,.49,.397],[-.83,8.49,5.329,.624,.671],
     [1.72,16.47,-3.77,.83,.53],[-.35,16.18,-6.21,.79,.47],
     [1.27,14.56,-5.88,.82,.34],[1.05,12.77,-5.63,.95,.48],
-    [.82,19.32,4.39,.71,.44],[-.3,9.37,6.47,.82,.56],
-    [-.92,14.63,5.66,.79,.51],[1.03,21.68,-2.82,.67,.49],
+    [.82,19.32,4.39,.71,.44],[-.3,9.561,5.887,.65,.459],
+    [-.92,14.82,5.337,.467,.392],[1.03,21.43,-2.132,.604,.387],
     [-.11,20.22,4.25,.72,.47],[1.31,15.29,-5.15,.72,.49]
   ]
   for(const [x,h,z,ry,rx] of tips){
@@ -424,5 +501,14 @@ export function heroTree(root){
       leaves(b,...p,rx*.61,ry*.84,rx*.68,r,species.bodhi,13,.32-z*.045,'leaf',.49)
     }
   }
-  return front=>{archive.visible=front;timber.group.visible=!front}
+  outerShoots(b)
+  firstFork(b)
+  return key=>{
+    const festive=key==='festival',close=key==='anniversary'||festive
+    if(archive.visible===close&&red.group.visible===festive)return false
+    archive.visible=close
+    red.group.visible=festive
+    timber.group.visible=!close
+    return true
+  }
 }

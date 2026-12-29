@@ -902,7 +902,7 @@ function draw(){
   const still=mode==='photo'||mode==='welcome'||mode==='stars'
   const wet=mode==='walk'&&['rain','shower'].includes(state.sky)
   const shortEdge=still?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight
-  world.update(mode==='photo'||mode==='stars'||reduced?0:clock,mode==='photo'&&shotKey==='bodhi',mode==='photo'&&(shotKey==='anniversary'||shotKey==='festival'))
+  world.update(mode==='photo'||mode==='stars'||reduced?0:clock,mode==='photo'?shotKey:'')
   if(mode==='walk'&&!walk.lap&&!reduced&&display.choice!=='save'&&display.level<2&&tier!=='low'&&['sun','gold','blue'].includes(state.sky)){
     leaves??=breeze(world.scene,world.palette)
     leaves.paint(walk.position,clock)
@@ -1067,6 +1067,10 @@ function init(launchWalk=false){
       },
       get square(){return {posters:world.square.show,cut:world.square.cut}},
       get gateAlbum(){return {lamps:world.gateAlbum.active,palms:world.gateAlbum.palms}},
+      get tree(){
+        const visible=name=>world.scene.getObjectByName(name)?.visible===true
+        return {low:visible('树下 · 低枝'),frame:visible('菩提树 · 斜撑与绿篱'),flowers:visible('树下 · 九十周年红花'),sign:!!festival?.visible}
+      },
       get planes(){return {panels:world.planes.active}},
       get leaves(){return leaves?.info()||{active:false,draws:0}},
       get rain(){return {...showers?.info(),canopy:!!walk.hero.model.getObjectByName('放学的伞')?.visible}},get lesson(){return studentView?{...studentView.position,windowVisible:classroom.windowVisible}:null},get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},

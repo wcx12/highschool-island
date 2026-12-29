@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {roofGarden} from './roof-garden.js'
 import field from './field.json' with {type:'json'}
 import {high} from './district.js'
 import {rng,PI,TAU} from './math.js'
@@ -94,6 +95,7 @@ function roundedTower(root,x,z,h,n,angle,k,lamps,scale=1){
     b.panel(s*6.7,2.99,11.13,4.5,3.85,'#c9c4be','city-ledger',0,rectUV(.58,.3))
     b.box(s*10.66,3.05,10.9,.7,6,.7,cream)
   }
+  if(k===1)roofGarden(b)
   b.box(0,(top+sill)/2,-1.1,18.5,top-sill,16.5,salmon)
   b.box(0,(top+sill)/2,-4.11,23.24,top-sill,8.43,'#c98061')
   for(const s of [-1,1]){

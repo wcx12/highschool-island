@@ -2,6 +2,28 @@ import {rng,clamp,PI} from './math.js'
 import {rectUV,shade,blend} from './mesh.js'
 import {tree,shrub,card} from './trees.js'
 import {TRACK} from './oval.js'
+import eye from './field.json' with {type:'json'}
+
+// The straight fixes an angle, not a depth. The raised western end was
+// previously hiding the distant planted ledge in the view past the bodhi.
+// Recede smoothly along rays through the straight's eye. This is a static
+// adjustment of the background bank shared by all views and all walks.
+// Its toe stays beyond the far track boundary. Neither the oval nor the
+// planted walls at the playable margin depend on this estimate.
+const retreat=.475
+export function slopeRay(p,n,i=0){
+  const t=clamp((-p[i]-18)/31)
+  if(t===0)return
+  const f=1+retreat*t*t*(3-2*t),df=-6*retreat*t*(1-t)/31
+  const x=p[i]-eye.x,y=p[i+1]-TRACK.y-eye.y,z=p[i+2]-eye.z
+  p[i]+=(f-1)*x;p[i+1]+=(f-1)*y;p[i+2]+=(f-1)*z
+  if(df===0)return
+  // Inverse transpose of f I + df (x,y,z) e_x^T.
+  const dot=n[i]*x+n[i+1]*y+n[i+2]*z
+  const u=n[i]-df*dot/(f+df*x)
+  const length=Math.hypot(u,n[i+1],n[i+2])
+  if(length>0){n[i]=u/length;n[i+1]/=length;n[i+2]/=length}
+}
 
 // A stepped green bank behind the practice goal. The form is derived from the public
 // clock/track and straight views. Fine gaps, stones and foliage are drawn procedurally.
@@ -46,6 +68,7 @@ export function fieldBank(root) {
     b.box(x+1.796,y+.48,-208.13,.208,1.06,.828,'#924e3d','base')
     if(i%4===2)shrub(b,x,y+.92,-208.43,1.437,.694,.514,'#536625',3719+i,16)
   }
+  const margin=new Map(Array.from(b.sheets,([id,s])=>[id,s.p.length]))
   for(let i=9;i<35;i++){
     const x=-101+i*3.58,z=depth(x),h=elevation(x)
     const d=16+z-depth(x-4)
@@ -112,6 +135,15 @@ export function fieldBank(root) {
       const tint=rnd()>.37?'#ff76af':'#d82e8e'
       card(b,pt,[.55,0,.039],[.048,.62,.056],tint,'spray-flower',[0,.45,.89])
     }
+  }
+  for(const [id,s] of b.sheets){
+    for(let i=margin.get(id)??0;i<s.p.length;i+=3)slopeRay(s.p,s.n,i)
+  }
+  // A low curb still follows the raised play boundary along the straight.
+  for(let i=0;i<14;i++){
+    const x=-68.074+i*3.797
+    b.box(x,y+.249,-208.5,3.807,.588,1.244,'#604132','base')
+    b.box(x,y+.596,-208.5,3.814,.115,1.297,'#c3ac7c','grain')
   }
   for(let j=0;j<5;j++){
     const x=-7.3+j*5.5,z=depth(x)+2.84

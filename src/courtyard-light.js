@@ -1,3 +1,4 @@
+import {secondBed} from './terrace-plants.js'
 // Forward scattering on the sun-facing slopes and cool light in the shade.
 // All falloff follows the projected sun, surface depth or 3D height above the
 // terrace. The same shader therefore handles portrait and panoramic framing.
@@ -53,6 +54,21 @@ export const courtyardLight=`
       color+=gallery*upper*inside*vec3(.056,.039,.023);
       color*=mix(vec3(1.),vec3(.923,.954,1.024),nearGround*smoothstep(.256,.56,tone));
       color+=vec3(.048,.041,.034)*nearGround*inside;
+      // Sun reaches across the terrace. The glint follows each small
+      // cluster of leaves even when the picture is framed in portrait.
+      vec2 delta=position.xz-hallBase.xz-vec2(${secondBed.x},${secondBed.z});
+      float sapling=(1.-smoothstep(4.812,6.77,length(delta)))*smoothstep(1.4,3.83,altitude);
+      float rim=smoothstep(-1.6,3.2,delta.x-.29*delta.y);
+      float sunny=sapling*smoothstep(4.,7.,altitude);
+      float leafBounce=smoothstep(.006,.099,tone);
+      color+=vec3(.021,.017,.006)*sunny*(.584+rim*.92);
+      color+=vec3(.028,.021,.013)*sapling*leafBounce;
+      color+=vec3(.298,.257,.09)*glint*sunny*(.13+.87*rim);
+      color+=vec3(.051,.038,.016)*sapling*smoothstep(.003,.057,color.r-color.g);
+      color*=mix(vec3(1.),vec3(1.342,1.292,1.147),nearGround);
+      color+=vec3(.047,.036,.009)*nearGround;
+      color+=vec3(.009,.006,.001)*crown*(.33+1.82*leafTint);
+      color+=vec3(.026,.018,.012)*(1.-airLight)*floorGlow*(1.-nearGround);
     }else{
       color*=mix(vec3(1.),vec3(1.56,1.51,.86),foliage);
       color+=vec3(.032,.025,.005)*glint*foliage;

@@ -1,4 +1,6 @@
 import {exercise} from './experience.mjs'
+import {testTime} from './browser.mjs'
+import {DISPLAY_KEY} from '../src/quality.js'
 import {strict as assert} from 'node:assert'
 import {currentLayout} from '../src/old-pose.js'
 import {initialState,SAVE_KEY} from '../src/state.js'
@@ -8,6 +10,10 @@ import {free} from '../src/navigation.js'
 // Use only the normal gallery controls and the real entry. No save is touched
 // until a separate synthetic legacy position is tested after the journey.
 await exercise('study-turn',async({open,p,shot,tap,state})=>{
+  if(process.env.ECO==='yes')await p.addInitScript(key=>{
+    localStorage.setItem(key,'save')
+    Object.defineProperty(navigator,'deviceMemory',{value:2})
+  },DISPLAY_KEY)
   await open('#photo-bodhi')
   const plate=async key=>{
     await p.locator('body[data-ready="'+key+'"]').waitFor({state:'attached'})
@@ -44,7 +50,7 @@ await exercise('study-turn',async({open,p,shot,tap,state})=>{
   assert.deepEqual(await state(),empty)
   await tap('#enterShot')
   await p.locator('body[data-mode=walk]').waitFor({state:'attached'})
-  await p.waitForFunction(()=>!window.__ISLAND_TEST__.route.length,undefined,{timeout:36000})
+  await p.waitForFunction(()=>!window.__ISLAND_TEST__.route.length,undefined,{timeout:process.env.ISLAND_SOFTWARE==='yes'?testTime(112500):36000})
   await p.locator('#prompt').waitFor()
   const landed=await state()
   assert.ok(landed.visited.includes('bodhi'))
@@ -61,7 +67,7 @@ await exercise('study-turn',async({open,p,shot,tap,state})=>{
     localStorage.setItem(k,JSON.stringify(d))
     history.replaceState(null,'','#walk')
   },{k:SAVE_KEY,d:demo})
-  assert.equal((await p.reload({timeout:68000})).status(),200)
+  assert.equal((await p.reload({timeout:testTime(68000)})).status(),200)
   await p.locator('body[data-mode=walk]').waitFor({state:'attached'})
   const player=await p.evaluate(()=>window.__ISLAND_TEST__.player)
   assert.ok(free(player.x,player.z))
