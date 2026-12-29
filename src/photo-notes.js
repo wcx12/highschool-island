@@ -16,6 +16,10 @@ function note(author,href,when,seen,limit,related,source){
   return {author,href,when,seen,limit,related,source}
 }
 export const photoNotes={
+  drizzle:note('巴蜀中学 · 校园介绍','https://bashu.com.cn/files/image/20201004/6373741150427697261440557.JPG',
+    october(3),
+    '从靠近地面的位置斜看至善楼，钟盘从檐角后露出。树下的紫红色展板、浅石砖和几处积水连成一串倒影。',
+    '取景高度、檐口的退距、展板的厚度和地砖尺寸都经过估算。展板上的纸船和花架边的蓝伞由游戏绘制。雨后光色经过推算，照片没有说明当时是否还在下雨。','bodhi',campus(9078)),
   row:note('巴蜀中学 · 校园介绍「梧桐大道」','https://bashu.com.cn/files/image/20201004/6373741139599226093821546.JPG',
     october(2),
     '顺着一排树往远处看，深色栏杆上方露出两面钟盘。树皮一块深一块浅，树下的展牌从近处的蓝色变成了远处的紫色。',

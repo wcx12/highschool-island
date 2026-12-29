@@ -3,6 +3,7 @@ import * as T from 'three'
 import {makeCloseLeaves,pavingTransform,plazaLight} from './plaza-light.js'
 import {squareLight} from './square-light.js'
 import {gateTransform,lanternFragment} from './lantern-light.js'
+import {drizzleFragment} from './drizzle-light.js'
 import {galleryLight} from './gallery-light.js'
 import {frontLight} from './front-light.js'
 import {courtyardLight} from './courtyard-light.js'
@@ -171,6 +172,19 @@ void main(){
       float stoneTop=smoothstep(21.,26.,altitude)*court;
       color+=vec3(.027,.031,.046)*stoneTop*(1.-green);
       color*=1.-.277*(1.-smoothstep(1.56,3.,altitude))*shady*smoothstep(32.,36.,center)*(1.-smoothstep(44.,54.,center));
+      // The terrace bounces warm light up into the ledges below the
+      // hanging plants. Retain deep shadows under each archway.
+      float innerCourt=(1.-smoothstep(2.68,3.36,abs(position.z-hallBase.z)))*
+        (1.-smoothstep(31.,34.,abs(position.x-hallBase.x)));
+      float topRail=innerCourt*smoothstep(19.47,20.33,altitude)*(1.-smoothstep(21.7,22.56,altitude));
+      color+=vec3(.094,.065,.02)*topRail*(1.-smoothstep(.169,.536,value));
+      float pillars=innerCourt*smoothstep(12.38,13.51,altitude)*(1.-smoothstep(19.89,20.67,altitude));
+      color+=vec3(.117,.073,.026)*pillars*(1.-smoothstep(.217,.53,value));
+      float roofEdge=innerCourt*smoothstep(23.39,24.712,altitude);
+      color*=mix(vec3(1.),vec3(.811,.84,1.056),roofEdge);
+      float turret=smoothstep(24.1,26.74,altitude)*(1.-smoothstep(-26.,-21.,position.x-hallBase.x))*
+        (1.-smoothstep(6.78,8.44,abs(position.z-hallBase.z)));
+      color+=vec3(.034,.052,.051)*turret*smoothstep(.162,.38,value);
       float garden=smoothstep(31.,49.,center)*(1.-smoothstep(75.,96.,center))*
         smoothstep(25.,32.,position.z-hallBase.z)*(1.-smoothstep(11.,15.,altitude));
       color=mix(color,vec3(.0007,.001,.0021)+color*vec3(.416,.527,.68),garden*(1.-smoothstep(.131,.271,value)));
@@ -311,7 +325,7 @@ export function makePortraitLens(){
   }
   const material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
     uniforms,depthTest:false,depthWrite:false})
-  let lamps=null
+  let lamps=null,drizzle=null
   const mesh=new T.Mesh(new T.PlaneGeometry(2,2),material)
   mesh.frustumCulled=false
   const screen=new T.Scene(),eye=new T.OrthographicCamera(-1,1,1,-1,0,1)
@@ -338,9 +352,13 @@ export function makePortraitLens(){
       gateTransform(camera,uniforms.worldToClip.value,uniforms.clipToWorld.value)
       const {x,y,z}=plate.camera
       uniforms.lensEye.value.set(x,y,z)
+    }else if(plate.lens==='drizzle'){
+      drizzle??=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:drizzleFragment,
+        uniforms,depthTest:false,depthWrite:false})
+      mesh.material=drizzle
     }else mesh.material=material
     if(plate.lens==='plaza')pavingTransform(camera,plate,uniforms.pavingRay.value)
-    if(plate.lens==='square'){
+    if(plate.lens==='square'||plate.lens==='drizzle'){
       uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       uniforms.worldToClip.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
       uniforms.hallBase.value.fromArray(plate.base)
@@ -386,5 +404,5 @@ export function makePortraitLens(){
     target=null
     uniforms.sceneColor.value=uniforms.sceneDepth.value=null
   }
-  return {draw,release,dispose(){release();material.dispose();lamps?.dispose();mesh.geometry.dispose()}}
+  return {draw,release,dispose(){release();material.dispose();lamps?.dispose();drizzle?.dispose();mesh.geometry.dispose()}}
 }

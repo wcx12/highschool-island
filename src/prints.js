@@ -21,6 +21,7 @@ export function caption(key,spot){
   if(key==='xuai'){imprint='展 览';tag='勖艾广场 · 临时布景'}
   if(key==='lantern'){imprint='灯 影';tag='校门悬灯 · 临时布景'}
   if(key==='row'){imprint='树 隙';tag='梧桐大道 · 临时布景'}
+  if(key==='drizzle'){imprint='雨 后';tag='至善楼 · 临时布景'}
   if(key==='zhengxin'){imprint='2019';tag='正心楼旧影 · 模型';title='翻到这一页'}
   return {title,tag,imprint,prefix:key}
 }

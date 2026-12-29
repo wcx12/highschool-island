@@ -2,6 +2,7 @@ import * as T from 'three'
 import {classify,makeDisplay,readDisplay,writeDisplay,displayOptions} from './quality.js'
 import {buildWorld} from './world.js'
 import {makeFestival} from './festival.js'
+import {makeDrizzle} from './drizzle.js'
 import {caption,takePicture,darkroom} from './prints.js'
 import {makePortraitLens} from './portrait-lens.js'
 import {fromPhoto,stepPhoto} from './after-photo.js'
@@ -50,7 +51,7 @@ const storage=createSave(),state=storage.state
 let renderer,camera,world,walk,lens,quiet,display,budget,readingHall,reader,pool,showers,leaves
 let lost=false,wasBusy=false,starBook=null,starsRead=false,sailing=null,boatRead=false
 let classroom=null,studentView=null
-let festival=null,court=null,practice=null,courtRead=false
+let festival=null,drizzle=null,court=null,practice=null,courtRead=false
 let mode='welcome',shotKey='gate',underPhoto='welcome',reading=false,changing=false
 let clock=0,lastFrame=0,lastSave=0,nextFrame=0,lastUi=0
 let tier='high',movingFrame=null,toastTimer,has3D=false
@@ -121,6 +122,7 @@ function setMode(value){
   if(mode==='walk'&&value!=='walk'){showers?.clear();leaves?.clear()}
   if(mode==='photo'&&shotKey==='pool'||mode==='boat')pool?.release()
   if(festival)festival.visible=false
+  if(drizzle)drizzle.group.visible=false
   if(mode==='hoops')practice?.leave()
   if(mode==='rest')quiet?.hide()
   if(mode==='library')reader?.release()
@@ -178,10 +180,14 @@ function photo(key){
     festival??=makeFestival(world)
     festival.visible=true
   }
+  if(key==='drizzle'){
+    drizzle??=makeDrizzle(world)
+    drizzle.group.visible=true
+  }
   $('shotTitle').textContent=SHOTS[key].label
   $('readSource').setAttribute('aria-label','查看'+SHOTS[key].label+'的取景出处')
   const order=Object.keys(SHOTS)
-  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':['xuai','lantern','row'].includes(key)?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
+  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':['xuai','lantern','row','drizzle'].includes(key)?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
   $('lens').textContent=prefix+'　'+String(order.indexOf(key)+1).padStart(2,'0')+' / '+order.length
   const action=fromPhoto(key)
   const enter=$('enterShot')
@@ -552,6 +558,7 @@ function place(p){
   }
   if(p.id==='gate'&&has3D&&!reading)button(row(),'看门楣下的四盏灯',()=>photo('lantern'),'line','camera')
   if(p.id==='bodhi'&&has3D&&!reading)button(row(),'回到 2023 · 校庆留影',()=>photo('festival'),'line','camera')
+  if(p.id==='hall'&&has3D&&!reading)button(row(),'回到 2020 · 雨后树影',()=>photo('drizzle'),'line','camera')
   if(p.id==='clock'){
     nightMark(paper,state.wishes.stars)
     button(row(),'到钟楼下画星图',drawStars,'solid','moon')
@@ -913,6 +920,7 @@ function draw(){
   }else showers?.clear()
   world.detail(camera,shortEdge)
   const plate=mode==='stars'?SHOTS.nocturne:mode==='photo'?SHOTS[shotKey]:null
+  if(drizzle)drizzle.water.visible=plate===SHOTS.drizzle&&!budget.softFocus
   if(plate?.lens&&budget.softFocus){
     lens??=makePortraitLens()
     lens.draw(renderer,world.scene,camera,plate,world.squareView.blades)
@@ -1072,6 +1080,8 @@ function init(launchWalk=false){
         return {low:visible('树下 · 低枝'),frame:visible('菩提树 · 斜撑与绿篱'),flowers:visible('树下 · 九十周年红花'),sign:!!festival?.visible}
       },
       get planes(){return {panels:world.planes.active}},
+      get drizzle(){return !!drizzle?.group.visible},
+      get slate(){return !!drizzle?.group.visible&&drizzle.water.visible},
       get leaves(){return leaves?.info()||{active:false,draws:0}},
       get rain(){return {...showers?.info(),canopy:!!walk.hero.model.getObjectByName('放学的伞')?.visible}},get lesson(){return studentView?{...studentView.position,windowVisible:classroom.windowVisible}:null},get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}

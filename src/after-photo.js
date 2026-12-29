@@ -15,7 +15,7 @@ const paths={
   bookSide:['library','去图书馆'],bookFront:['library','去图书馆'],
   zhixing:['zhixing','去知行楼'],leaves:['leaves','走上步道'],
   festival:['bodhi','回到平日'],xuai:['xuai','穿过拱廊'],lantern:['gate','走回校门'],
-  row:['row','沿梧桐树走']
+  row:['row','沿梧桐树走'],drizzle:['hall','走到廊下']
 }
 const other={
   nocturne:{label:'画星图',icon:'moon',screen:'stars'},

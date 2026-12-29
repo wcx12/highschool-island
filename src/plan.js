@@ -49,7 +49,10 @@ export const SHOTS={
   lantern:{title:'门楣下的四盏灯',label:'校门悬灯',camera:study.gate.cameras.lantern,base:GATE,arrival:true,
     focus:yardFocus(0,5,-10,42),sky:'lamps',lens:'lamps',depth:[24,37]},
   row:{title:'树干之间的钟楼',label:'梧桐大道',base:[0,0,0],camera:planes.camera,
-    focus:[-68,10,-157,46],sky:'planeDay'}
+    focus:[-68,10,-157,46],sky:'planeDay'},
+  drizzle:{title:'伞边的一小片天',label:'至善楼雨后',base:HALL,tree:TREE,
+    camera:{x:26.19826,y:.73236,z:32.96262,yaw:59.44101,pitch:7.05986,roll:-.76234,f:374.75965,cx:-5.55371,cy:70.32259,width:500,height:333},
+    focus:[53,14,-181,49],sky:'drizzle',lens:'drizzle',depth:[25,37]}
 }
 export function setPlate(cam,shot,w,h){
   const {camera:c,base}=shot

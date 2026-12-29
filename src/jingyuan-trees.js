@@ -86,7 +86,7 @@ export function autumnGrove(root){
       const leaves=b.group.children.find(mesh=>mesh.material===b.palette.get('both'))
       if(!leaves)return
       const targets=[leaves,...amber.group.children.filter(mesh=>['plain','spray-mass','spray-leaf'].some(k=>mesh.material===b.palette.get(k)))]
-      const tints=targets.map(m=>seasonalLeaves(m.geometry.getAttribute('color')))
+      const tints=targets.map(m=>seasonalLeaves(m,b.palette))
       change=summer=>{for(const set of tints)set(summer)}
     }
     change(summer)

@@ -1,4 +1,7 @@
 import {secondBed} from './terrace-plants.js'
+import study from './study.json' with {type:'json'}
+const hall=study.zhishan.dim
+const hinge=hall.towerX-hall.bay*5.5-hall.end
 // Forward scattering on the sun-facing slopes and cool light in the shade.
 // All falloff follows the projected sun, surface depth or 3D height above the
 // terrace. The same shader therefore handles portrait and panoramic framing.
@@ -52,6 +55,28 @@ export const courtyardLight=`
       float upper=smoothstep(17.,20.6,altitude)*(1.-smoothstep(23.4,25.4,altitude));
       float inside=1.-smoothstep(.036,.158,tone);
       color+=gallery*upper*inside*vec3(.056,.039,.023);
+      // Backlit morning. Resolve the return in the local coordinates of the
+      // masonry. The blue sky lights the side above the running track and
+      // the stone facing the court catches a strip of low sunlight.
+      vec2 rel=position.xz-hallBase.xz-vec2(${hinge},${hall.towerZ});
+      float wide=dot(rel,vec2(${Math.cos(hall.turn)},-${Math.sin(hall.turn)}));
+      float along=dot(rel,vec2(${Math.sin(hall.turn)},${Math.cos(hall.turn)}));
+      float clockHouse=smoothstep(10.,16.,altitude)*(1.-smoothstep(5.28,6.14,abs(wide-5.)))*
+        (1.-smoothstep(3.87,4.68,abs(along+3.5)));
+      float belfry=smoothstep(24.27,24.84,altitude);
+      float sunnyWall=smoothstep(-.062,.372,wide)*smoothstep(-.411,-.138,along);
+      float exposedFace=smoothstep(.097,.247,tone);
+      float warmLight=clockHouse*sunnyWall;
+      color*=mix(vec3(1.),vec3(1.74,1.66,1.314),warmLight*(1.-smoothstep(.32,.59,tone)));
+      color+=vec3(.167,.103,.04)*warmLight*(.112+.888*exposedFace);
+      color*=mix(vec3(1.),vec3(1.114,.935,.768),warmLight*exposedFace);
+      float shadeSide=clockHouse*(1.-sunnyWall);
+      float sideRelief=smoothstep(.02,.161,tone);
+      color+=vec3(.012,.039,.08)*shadeSide*belfry*(1.-exposedFace)*(.467+sideRelief);
+      color*=mix(vec3(1.),vec3(.953,.973,.939),shadeSide*exposedFace);
+      color+=vec3(.11,.127,.16)*shadeSide*(1.-belfry)*sideRelief;
+      color*=mix(vec3(1.),vec3(.961,.92,.73),gallery*upper);
+      color*=mix(vec3(1.),vec3(1.013,.963,.643),gallery*smoothstep(23.,24.22,altitude)*(1.-clockHouse));
       color*=mix(vec3(1.),vec3(.923,.954,1.024),nearGround*smoothstep(.256,.56,tone));
       color+=vec3(.048,.041,.034)*nearGround*inside;
       // Sun reaches across the terrace. The glint follows each small

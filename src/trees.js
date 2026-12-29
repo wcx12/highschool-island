@@ -505,10 +505,11 @@ export function heroTree(root){
   firstFork(b)
   return key=>{
     const festive=key==='festival',close=key==='anniversary'||festive
-    if(archive.visible===close&&red.group.visible===festive)return false
+    const showFrame=!close&&key!=='drizzle'
+    if(archive.visible===close&&red.group.visible===festive&&timber.group.visible===showFrame)return false
     archive.visible=close
     red.group.visible=festive
-    timber.group.visible=!close
+    timber.group.visible=showFrame
     return true
   }
 }

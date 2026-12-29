@@ -27,7 +27,7 @@ await exercise('study-turn',async({open,p,shot,tap,state})=>{
   // Include the temporary flower display, both clock faces and the patterned
   // avenue glass. Compare repeat visits at the screen's own aspect ratio.
   const sequence=['bodhi','jia','nocturne','other','overlook','anniversary','festival',
-    'avenue','bookSide','curve','jia','festival','other','curve','avenue','bookSide',
+    'avenue','bookSide','drizzle','jia','curve','jia','drizzle','festival','other','curve','avenue','bookSide',
     'anniversary','nocturne','overlook','bodhi']
   for(const key of sequence){
     if(frames.length){
@@ -38,6 +38,7 @@ await exercise('study-turn',async({open,p,shot,tap,state})=>{
     await p.locator('body[data-clean]').waitFor({state:'attached'})
     const bytes=await p.screenshot({animations:'disabled'})
     if(seen[key]){
+      if(!bytes.equals(seen[key]))await shot(key+'-changed')
       assert.ok(bytes.equals(seen[key]),'Frame changed during second visit to '+key)
     }else{
       seen[key]=bytes
