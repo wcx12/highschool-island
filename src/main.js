@@ -37,6 +37,8 @@ import {makeBreak,benchExit} from './quiet.js'
 import {paperMap} from './paper-map.js'
 import {fragment} from './memory.js'
 import {memoryChoice,sealStrip} from './stamps.js'
+import {fieldBook} from './field-book.js'
+import {rowStop} from './row-plan.js'
 import {clamp} from './math.js'
 import {angle} from './district.js'
 import {lapLength,trackPin} from './oval.js'
@@ -179,7 +181,7 @@ function photo(key){
   $('shotTitle').textContent=SHOTS[key].label
   $('readSource').setAttribute('aria-label','查看'+SHOTS[key].label+'的取景出处')
   const order=Object.keys(SHOTS)
-  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':['xuai','lantern'].includes(key)?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
+  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':['xuai','lantern','row'].includes(key)?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
   $('lens').textContent=prefix+'　'+String(order.indexOf(key)+1).padStart(2,'0')+' / '+order.length
   const action=fromPhoto(key)
   const enter=$('enterShot')
@@ -220,7 +222,8 @@ function updateNear(near){
   b.hidden=!near
   b.replaceChildren()
   if(near){
-    b.innerHTML=icon(near.id===squareStop.id?'camera':state.stamps.includes(near.id)?'book':'stamp')+'<span></span><small></small><kbd>E</kbd>'
+    const glyph=near===rowStop?'leaf':near.id===squareStop.id?'camera':state.stamps.includes(near.id)?'book':'stamp'
+    b.innerHTML=icon(glyph)+'<span></span><small></small><kbd>E</kbd>'
     b.querySelector('span').textContent=near.action
     b.querySelector('small').textContent=near.name
     $('hint').style.opacity='0'
@@ -468,8 +471,28 @@ function visitSquare(){
   }
   button(row(),reading?'回到手记':'继续散步',reading?readBook:close,'line','back')
 }
+function visitTrees(){
+  panel('场边梧桐 · 博物课','树下的笔记','field')
+  paragraph('在画上移动放大镜，细看三处。','muted')
+  fieldBook(paper)
+  paragraph('风从操场吹过来。捡一片叶子夹进手记，毕业时可以和明信片一起带走。')
+  paragraph('这里和拾叶坡共用「叶脉」一页，重选会换掉上一片叶子。','muted')
+  memoryChoice(paper,placeById.avenue,state,key=>{
+    state.wishes.avenue=key
+    visit('avenue',true)
+    if(walk)updateNear(walk.near)
+  })
+  if(has3D&&!reading){
+    button(row(),'看树间的钟楼',()=>photo('row'),'solid','camera')
+    option('去巴蜀长廊','绕过栏杆的尽头','route',()=>go(placeById.gallery))
+    option('去田径场','从树荫里走向起跑线','route',()=>go(placeById.track))
+  }
+  option('看图笔记','梧桐大道的取景出处','book',()=>sourceNote('row',visitTrees))
+  button(row(),reading?'回到手记':'继续散步',reading?readBook:close,'line','back')
+}
 function place(p){
   if(!p)return
+  if(p.id===rowStop.id){visitTrees();return}
   if(p.id===squareStop.id){visitSquare();return}
   visit(p.id)
   panel('黄花园　/　'+p.stamp,p.name,'place')
@@ -524,6 +547,9 @@ function place(p){
     rainAction.id='takeUmbrella'
   }
   if(p===placeById.avenue&&has3D&&!reading)button(row(),'走上黄叶步道',()=>jumpTo(leafStop),'solid','walker')
+  if(p===placeById.avenue||p.id==='gallery'||p.id==='track'){
+    option('场边梧桐',reading?'翻开树下的笔记':'沿着树列散步，翻看博物笔记','leaf',()=>go(rowStop))
+  }
   if(p.id==='gate'&&has3D&&!reading)button(row(),'看门楣下的四盏灯',()=>photo('lantern'),'line','camera')
   if(p.id==='bodhi'&&has3D&&!reading)button(row(),'回到 2023 · 校庆留影',()=>photo('festival'),'line','camera')
   if(p.id==='clock'){
@@ -619,6 +645,7 @@ function journal(){
   activityLink()
   keepsakeLink()
   if(reading)option('勖艾广场','走到拱廊前，翻看四张自然笔记','leaf',visitSquare)
+  if(reading)option('场边梧桐','用放大镜读树下的笔记','leaf',visitTrees)
   for(const p of places)option(p.name,fragment(state,p.id)?.[2]||(state.stamps.includes(p.id)?'已收集 · '+p.stamp:p.action),
     state.stamps.includes(p.id)?'check':'point',()=>place(p))
   if(storage.status!=='ok')paragraph('当前使用临时记录，关闭页面后不会写入。','muted')
@@ -687,11 +714,13 @@ function sourceNote(key,back=null){
   if(n.source)cite(n.source.includes('bashu.com.cn')?'查看校方图集':'查看报道',n.source)
   credit.append(title,when,links);paper.append(credit)
   if(key==='xuai')boardOption(()=>sourceNote(key,back))
+  if(key==='row'&&back!==visitTrees&&reading)option('翻开树下的笔记','场边梧桐 · 原创博物画','leaf',visitTrees)
   const other=SHOTS[n.related].label
   if(back){
     option(other,'读另一幅笔记','book',()=>sourceNote(n.related,back))
     const controls=row()
     if(back===visitSquare)button(controls,'回到广场',visitSquare,'line','back')
+    else if(back===visitTrees)button(controls,'回到树下',visitTrees,'line','back')
     else button(controls,'回到目录',()=>photoIndex(back,key),'line','back')
     if(!reading&&has3D&&!lost)button(controls,'看这幅景',()=>photo(key),'solid','camera')
   }else{
@@ -867,6 +896,7 @@ function draw(){
   world.librarySign(mode==='photo'&&shotKey==='bookSide')
   world.squareView.show(mode==='photo'&&shotKey==='motto')
   if(world.gateAlbum.display(mode==='photo'&&shotKey==='lantern'))renderer.shadowMap.needsUpdate=true
+  if(world.planes.display(mode==='photo'&&shotKey==='row'))renderer.shadowMap.needsUpdate=true
   const above=mode==='walk'&&walk.mode==='above'
   if(world.square.frame(mode==='photo'&&shotKey==='xuai',above?walk.position:null,camera))renderer.shadowMap.needsUpdate=true
   const still=mode==='photo'||mode==='welcome'||mode==='stars'
@@ -1037,6 +1067,7 @@ function init(launchWalk=false){
       },
       get square(){return {posters:world.square.show,cut:world.square.cut}},
       get gateAlbum(){return {lamps:world.gateAlbum.active,palms:world.gateAlbum.palms}},
+      get planes(){return {panels:world.planes.active}},
       get leaves(){return leaves?.info()||{active:false,draws:0}},
       get rain(){return {...showers?.info(),canopy:!!walk.hero.model.getObjectByName('放学的伞')?.visible}},get lesson(){return studentView?{...studentView.position,windowVisible:classroom.windowVisible}:null},get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}

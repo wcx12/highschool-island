@@ -28,12 +28,20 @@ test('outbound sources are fixed HTTPS links without tracking or credentials',()
       unique.add(link)
     }
   }
-  assert.equal(unique.size,21)
+  assert.equal(unique.size,22)
 })
 test('press credits, secondary collections, uncertain affiliation and dating are explicit',()=>{
   const keys=pred=>Object.keys(photoNotes).filter(k=>pred(photoNotes[k])).sort()
   assert.deepEqual(keys(n=>n.source?.includes('cnr.cn')),['bodhi','gate','motto'])
-  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['lantern','reverse','xuai'])
+  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['lantern','reverse','row','xuai'])
+  assert.equal(photoNotes.row.source,'https://bashu.com.cn/BsNew/9078')
+  assert.match(photoNotes.row.href,/\/files\/image\/20201004\/\d+\.JPG$/)
+  for(const [key,day] of [['lantern',2],['row',2],['xuai',3]]){
+    assert.ok(photoNotes[key].when.includes('相机记录为 2020 年 10 月 '+day+' 日'))
+    assert.match(photoNotes[key].when,/照片修改.*网页刊出.*10 月 4 日.*未经独立校准/)
+  }
+  assert.match(photoNotes.row.seen,/两面钟盘/)
+  assert.match(photoNotes.row.limit,/估算.*临时布景.*创作/)
   assert.equal(photoNotes.lantern.source,'https://bashu.com.cn/BsNew/9078')
   assert.match(photoNotes.lantern.href,/\/files\/image\/20201004\/\d+\.JPG$/)
   assert.equal(photoNotes.reverse.source,'https://bashu.com.cn/BsNew/8988')

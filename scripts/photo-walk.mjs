@@ -8,7 +8,7 @@ import {free} from '../src/navigation.js'
 
 await exercise('photo-walk',async({p,open,tap,shot,touch,profile,state,bounds})=>{
   const actions=[],names=Object.keys(SHOTS)
-  const keys=process.env.ALL_PATHS==='yes'?names:['gate','bodhi','anniversary','zhengxin','leaves','pool','readingHall','nocturne','festival','xuai','lantern']
+  const keys=process.env.ALL_PATHS==='yes'?names:['gate','bodhi','anniversary','zhengxin','leaves','pool','readingHall','nocturne','festival','xuai','lantern','row']
   const frame=async key=>{
     await p.locator('body[data-ready="'+key+'"]').waitFor({state:'attached'})
     await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))

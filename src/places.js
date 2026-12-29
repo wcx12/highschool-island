@@ -6,6 +6,7 @@ import {outsideLibrary} from './library-plan.js'
 import {pavilion} from './garden-plan.js'
 import {groveView,leftBank} from './leaf-lane-plan.js'
 import {toYard,entranceStop} from './district.js'
+import {rowStop,besideTrees} from './row-plan.js'
 // A deliberately compressed walk between photographed scenes. Positions describe this game only.
 export const places=[
   {id:'gate',name:'黄花园校门',short:'校门',...entranceStop(0,3),range:7.3,photo:'gate',stamp:'入园',action:'把校名收入相册',
@@ -14,9 +15,9 @@ export const places=[
   {id:'motto',name:'鹿鸣广场',short:'鹿鸣',...entranceStop(5,-24.2),range:6.22,photo:'motto',stamp:'公正诚朴',action:'停在校训墙前',
     intro:'树把影子压在红褐色的墙上，四个银亮的字像是浮在水面。',
     detail:'选一个想带走的字。下次翻开手记，它还会留在这一页。'},
-  {id:'avenue',name:'梧桐大道',short:'梧桐',...entranceStop(-14.8,-69),range:6,stamp:'叶脉',action:'拾一片梧桐叶',
+  {id:'avenue',name:'梧桐大道 · 拾叶坡',short:'拾叶',...entranceStop(-14.8,-69),range:6,stamp:'叶脉',action:'拾一片梧桐叶',
     intro:'一边是树和长栏杆，一边是石墙。越往上走，操场上的声音越清楚。',
-    detail:'路旁有三片不同颜色的叶子。挑一片夹进书页，留到毕业再打开。'},
+    detail:'这段坡道是岛上虚构的小路。挑一片叶子夹进书页，留到毕业再打开。想对照老照片，可以去看场边的树列。'},
   {id:'album',name:'旧照展台',short:'旧照',...albumStand,range:5.44,photo:'zhengxin',stamp:'旧影',action:'看展台上的模型',
     intro:'一张小桌子，放得下整幢楼。抬头看两层凸出来的挑台，屋檐转角上还有一道细白边。',
     detail:'这件小模型取材于学校 2019 年的正心楼老照片。楼址和所属校区待考。展台是岛上的一处虚构场景。'},
@@ -64,9 +65,10 @@ export const squareStop=Object.freeze({
   x:courtAxis.x,z:courtAxis.z+16.21,yaw:0,range:8.18
 })
 export const archExit=Object.freeze({...squareStop,z:courtAxis.z-6.33,range:1.21})
-export const mapStops=[...places,squareStop]
+export const mapStops=[...places,squareStop,rowStop]
 export function nearestPlace({x,z},onlyInRange=false){
   if(onlyInRange){
+    if(besideTrees(x,z))return rowStop
     if(Math.abs(x-courtAxis.x)<8.18&&z>=courtAxis.z-7.72&&z<=courtAxis.z+35.14)return z<courtAxis.z-4.81?archExit:squareStop
     const {u,v}=toYard(x,z),d=groveView.z-v
     const offset=u-groveView.x-leftBank(d)

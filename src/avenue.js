@@ -87,7 +87,7 @@ export function planeTree(b,x,y,z,H,W,seed,amber=1){
     b.orb(X+r*Math.cos(a),y+h,z+r*Math.sin(a),.047,pick(.063,.24),.046,j%2?bark:'#daceaa','plain',5,3)
   }
 }
-function planeLeaf(b){
+export function planeLeaf(b){
   return b.palette.illustration('fallen-plane-leaf',256,256,(g,w,h)=>{
     g.translate(w/2,h*.68)
     g.fillStyle='#f0cc7b';g.strokeStyle='#9b6a2c';g.lineWidth=5

@@ -18,7 +18,7 @@ const world=(x,z)=>({x:A.x+x,z:A.z+z})
 const batch=(low=false)=>new Batch('test',new Group(),{low,isMetric:()=>false,label:()=> 'label',illustration:name=>name})
 test('The two square landings share a map choice and do not add stamps or overlap the pavilion',()=>{
   assert.equal(places.length,14)
-  assert.equal(mapStops.length,15)
+  assert.equal(mapStops.length,16)
   assert.equal(new Set(mapStops.map(p=>p.id)).size,mapStops.length)
   assert.equal(placeById.xuai,undefined)
   assert.notEqual(squareStop,placeById.pavilion)

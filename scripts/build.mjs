@@ -6,7 +6,9 @@ const root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
 await fs.mkdir('dist',{recursive:true})
 const license=await fs.readFile('node_modules/three/LICENSE','utf8')
-const opt={minify:true,legalComments:'eof',write:false,bundle:true,platform:'browser',target:'es2020',charset:'utf8'}
+// esbuild can retain the caller’s initial directory at import time. Always
+// resolve entries and dependencies from the selected project snapshot.
+const opt={absWorkingDir:root,minify:true,legalComments:'eof',write:false,bundle:true,platform:'browser',target:'es2020',charset:'utf8'}
 async function bundle(entry){
   const result=await build({...opt,entryPoints:[entry]})
   return result.outputFiles[0].text

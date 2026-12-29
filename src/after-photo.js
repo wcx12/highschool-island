@@ -2,6 +2,7 @@ import {SHOTS} from './plan.js'
 import {archExit,leafStop,placeById} from './places.js'
 import {entranceStop} from './district.js'
 import {RAD} from './math.js'
+import {rowStop} from './row-plan.js'
 
 // Ground-level starts preserve the plate's horizontal position and heading.
 // Historic pictures and the interior scenes have their own explicit exits.
@@ -13,7 +14,8 @@ const paths={
   jia:['jingyuan','去庭院'],yi:['jingyuan','去庭院'],
   bookSide:['library','去图书馆'],bookFront:['library','去图书馆'],
   zhixing:['zhixing','去知行楼'],leaves:['leaves','走上步道'],
-  festival:['bodhi','回到平日'],xuai:['xuai','穿过拱廊'],lantern:['gate','走回校门']
+  festival:['bodhi','回到平日'],xuai:['xuai','穿过拱廊'],lantern:['gate','走回校门'],
+  row:['row','沿梧桐树走']
 }
 const other={
   nocturne:{label:'画星图',icon:'moon',screen:'stars'},
@@ -24,13 +26,14 @@ const other={
 export function fromPhoto(key){
   if(Object.hasOwn(other,key))return other[key]
   if(!Object.hasOwn(paths,key))return null
-  const [id,label]=paths[key],dest=id==='leaves'?leafStop:id==='xuai'?archExit:placeById[id]
+  const [id,label]=paths[key],dest=detours[id]||placeById[id]
   const {base,camera:c,arrival}=SHOTS[key]
   const x=base[0]+c.x,z=base[2]+c.z,yaw=c.yaw*RAD
   const start=arrival?entranceStop(x,z,yaw):{x,z,yaw}
   return {label,icon:'walker',screen:'walk',start,dest}
 }
 
+const detours={leaves:leafStop,xuai:archExit,row:rowStop}
 const order=Object.keys(SHOTS)
 export function stepPhoto(key,delta){
   const i=order.indexOf(key)

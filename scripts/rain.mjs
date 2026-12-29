@@ -1,4 +1,5 @@
 import {exercise} from './experience.mjs'
+import {testTime} from './browser.mjs'
 import assert from 'node:assert/strict'
 await exercise('rain',async({p,open,shot,tap,state,touch,drag,center,width,height})=>{
   await p.emulateMedia({reducedMotion:'no-preference'})
@@ -58,7 +59,11 @@ await exercise('rain',async({p,open,shot,tap,state,touch,drag,center,width,heigh
   await p.waitForFunction(()=>!window.__ISLAND_TEST__.rain.on)
   assert.equal((await state()).sky,'sun')
   await tap('#map');await tap('[data-stop=hall]')
-  await p.locator('#prompt').waitFor()
+  // Time for the whole guide walk on a CPU renderer, not just a menu.
+  // Still require a real arrival and the correct destination.
+  const prompt=p.locator('#prompt').filter({hasText:'至善楼'})
+  await prompt.waitFor({timeout:process.env.ISLAND_SOFTWARE==='yes'?testTime(112500):19000})
+  assert.equal(await p.evaluate(()=>window.__ISLAND_TEST__.route.length),0)
   await tap('#prompt');await tap('[data-choice="umbrella"]')
   await tap('#takeUmbrella')
   await p.waitForFunction(()=>window.__ISLAND_TEST__.rain.canopy)

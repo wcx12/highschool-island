@@ -15,6 +15,7 @@ import overlook from './overlook.json' with {type:'json'}
 import {jia,yi,courtShot} from './jingyuan-plan.js'
 import {courtAxis,courtCamera} from './court-link.js'
 import {pavilion as pad} from './garden-plan.js'
+import planes from './row.json' with {type:'json'}
 // X increases to the right of the gate photograph, -Z is the inward game axis.
 // Relative distances outside the photographed courtyards are artistic connections.
 export const GATE=[0,0,0]
@@ -46,7 +47,9 @@ export const SHOTS={
   xuai:{title:'拱廊前的小展览',label:'勖艾广场',camera:courtCamera,base:[courtAxis.x,high,courtAxis.z],
     focus:[courtAxis.x,high+3.8,courtAxis.z+14,42],sky:'displayDay',lens:'square',depth:[32,22]},
   lantern:{title:'门楣下的四盏灯',label:'校门悬灯',camera:study.gate.cameras.lantern,base:GATE,arrival:true,
-    focus:yardFocus(0,5,-10,42),sky:'lamps',lens:'lamps',depth:[24,37]}
+    focus:yardFocus(0,5,-10,42),sky:'lamps',lens:'lamps',depth:[24,37]},
+  row:{title:'树干之间的钟楼',label:'梧桐大道',base:[0,0,0],camera:planes.camera,
+    focus:[-68,10,-157,46],sky:'planeDay'}
 }
 export function setPlate(cam,shot,w,h){
   const {camera:c,base}=shot

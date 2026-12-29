@@ -1,5 +1,5 @@
 // Leaf coordinates use the game's sloping yard. Never tied to a saved location.
-import {grade} from './district.js'
+import {grade,high} from './district.js'
 import {leafHeight,groveView,leftBank,wallX} from './leaf-lane-plan.js'
 import {rng,clamp,TAU} from './math.js'
 
@@ -10,46 +10,48 @@ export function outdoorPatch(u,v){
   return ''
 }
 function bounds(area,v){
+  if(area==='row')return [-2.83,2.614]
   if(area==='avenue')return [-20.05,-11.67]
   const d=groveView.z-v,l=leftBank(d)
   return [groveView.x+l+.29,groveView.x+(d<8.3?1.78:wallX(d)-.29)]
 }
-export function seatHeight(u,v){
+export function seatHeight(u,v,area){
+  if(area==='row')return high+.034
   return grade(v)+leafHeight(u,v)+(v<groveView.z?.043:.039)
 }
 
 export function leafField(area){
-  const r=rng(area==='avenue'?773601:510432)
-  const main=area==='avenue'
-  const [bottom,top]=main?[-97.2,-42.7]:[groveView.z-21.73,groveView.z-.2]
+  const row=area==='row',main=area==='avenue'
+  const r=rng(row?10644:main?773601:510432)
+  const [bottom,top]=row?[-47.43,12.87]:main?[-97.2,-42.7]:[groveView.z-21.73,groveView.z-.2]
   const foliage=[]
   let time=0,taps=0
-  const count=main?148:73
+  const count=row?119:main?148:73
   function make(i,drop=false){
     const v=r(bottom+.5,top-.48)
     const [left,right]=bounds(area,v)
     let u=r(left,right)
     if(i<12){
       // A few curled leaves across the first part of the walk.
-      u=(main?-14.8:groveView.x)+r(-.44,.44)
+      u=(row?0:main?-14.8:groveView.x)+r(-.44,.44)
     }
-    const a={u,v:i<12?(main?-69:groveView.z)-.92-i*.574:v,size:r(.093,.167),
+    const a={u,v:i<12?(row?0:main?-69:groveView.z)-.92-i*.574:v,size:r(.093,.167),
       vu:0,vv:0,h:0,vy:0,pitch:0,roll:0,angle:r(0,TAU),spin:0,
       seed:r(0,TAU),cool:0,drop,air:false,life:0,growth:1,shade:i%5}
     if(drop)rise(a,i,true)
     foliage.push(a)
   }
   function rise(a,i,first=false){
-    a.v=main?r(bottom+.8,top-.4):groveView.z-r(5.33,8.3)
+    a.v=row||main?r(bottom+.8,top-.4):groveView.z-r(5.33,8.3)
     const [left,right]=bounds(area,a.v)
-    a.u=main?(i%2===0?left+.28:right-.31):r(groveView.x-.73,groveView.x+1.22)
-    a.h=(main?r(3.7,6.1):r(1.97,3.22))*(first?r(.19,1):1)
-    a.vu=main?(i%2===0?.49:-.49):r(-.26,.38)
+    a.u=row?r(left,left+1.5):main?(i%2===0?left+.28:right-.31):r(groveView.x-.73,groveView.x+1.22)
+    a.h=(row?r(3.3,4.8):main?r(3.7,6.1):r(1.97,3.22))*(first?r(.19,1):1)
+    a.vu=row?.416:main?(i%2===0?.49:-.49):r(-.26,.38)
     a.vv=r(-.26,.19);a.vy=-.27;a.spin=r(-2.8,3.2)
     a.pitch=r(-1.1,1.2);a.air=true;a.life=0;a.growth=first?1:0
   }
   for(let i=0;i<count;i++)make(i)
-  for(let i=0;i<(main?17:6);i++)make(i+count,true)
+  for(let i=0;i<(row?11:main?17:6);i++)make(i+count,true)
   function tick(dt,foot,du,dv){
     time+=dt
     const speed=Math.hypot(du,dv)

@@ -5,9 +5,9 @@ import {dist} from '../src/math.js'
 import {free,route,moveBody} from '../src/navigation.js'
 import {groundAt} from '../src/district.js'
 import {SHOTS} from '../src/plan.js'
-import {ORIGIN,leafStop,placeById,squareStop,archExit} from '../src/places.js'
+import {ORIGIN,leafStop,mapStops,archExit} from '../src/places.js'
 import {fromPhoto} from '../src/after-photo.js'
-const targets={...placeById,origin:ORIGIN,leaves:leafStop,xuai:squareStop,arch:archExit}
+const targets={...Object.fromEntries(mapStops.map(p=>[p.id,p])),origin:ORIGIN,leaves:leafStop,arch:archExit}
 const pictures=Object.fromEntries(Object.keys(SHOTS).map(key=>['#'+key,fromPhoto(key)?.start]).filter(([,p])=>p))
 const results=[],issues=[]
 let probes=0,movements=0
@@ -69,3 +69,4 @@ await mkdir('work/'+run,{recursive:true})
 await writeFile('work/'+run+'/paths.json',JSON.stringify({stats,issues,results},null,2)+'\n')
 console.log(stats)
 assert.equal(issues.length,0)
+assert.equal(stats.slips,0)

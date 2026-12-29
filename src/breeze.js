@@ -1,15 +1,14 @@
 import * as T from 'three'
 import {toYard,foot,angle} from './district.js'
+import {besideTrees,rowLocal,rowStop} from './row-plan.js'
 import {leafField,outdoorPatch,seatHeight} from './leaf-wind.js'
 import {clamp} from './math.js'
 
-// Two draw calls for both paths. Use the very same hand-drawn leaf and
+// Two draw calls shared by the paths. Use the very same hand-drawn leaf and
 // contact map as the static paving. Each blade folds along its central vein.
 export function breeze(scene,palette){
   const group=new T.Group()
   group.name='脚边的梧桐叶'
-  group.rotation.y=angle
-  group.position.set(...foot)
   group.visible=false
   scene.add(group)
   const fields=new Map()
@@ -48,11 +47,15 @@ export function breeze(scene,palette){
     lastActive=0
   }
   function paint(player,clock){
-    const p=toYard(player.x,player.z)
-    const area=outdoorPatch(p.u,p.v)
+    const trackSide=besideTrees(player.x,player.z,2.2)
+    const p=trackSide?rowLocal(player):toYard(player.x,player.z)
+    const area=trackSide?'row':outdoorPatch(p.u,p.v)
     if(!area){clear();return}
     if(!surface){surface=instances(true);shadow=instances(false)}
     if(field?.area!==area){
+      group.rotation.y=trackSide?-Math.PI/2:angle
+      if(trackSide)group.position.set(rowStop.x,0,rowStop.z)
+      else group.position.set(...foot)
       if(!fields.has(area))fields.set(area,leafField(area))
       field=fields.get(area)
       surface.count=field.foliage.length
@@ -67,8 +70,8 @@ export function breeze(scene,palette){
     lastActive=0
     for(const a of field.foliage){
       if(a.air)lastActive++
-      const height=seatHeight(a.u,a.v)
-      const slope=Math.atan2(seatHeight(a.u,a.v-.08)-seatHeight(a.u,a.v+.08),.16)
+      const height=seatHeight(a.u,a.v,area)
+      const slope=trackSide?0:Math.atan2(seatHeight(a.u,a.v-.08)-seatHeight(a.u,a.v+.08),.16)
       const h=clamp(a.h/.48)
       tilt.setFromAxisAngle(axis,slope)
       if(h<1){

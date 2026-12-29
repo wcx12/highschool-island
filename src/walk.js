@@ -34,6 +34,7 @@ export function makeWalk(camera,world,canvas,hooks) {
     const site=nearestPlace(p,true)
     if(mode==='follow'&&dist(p,ORIGIN)<5.43)return innerHeight<480?.179:innerWidth/innerHeight<.79?.116:.141
     if(mode==='follow'&&site?.id==='xuai')return .094
+    if(mode==='follow'&&site?.id==='row')return -.036
     if(mode==='follow'&&site?.id==='quay')return -.216
     if(mode==='follow'&&site?.id==='zhixing')return .124
     if(mode==='follow'&&site?.id==='library')return .18

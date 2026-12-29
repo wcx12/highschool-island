@@ -27,10 +27,17 @@ try{
     await page.locator('body[data-ready="'+key+'"]').waitFor({state:'attached',timeout:testTime(32000)})
     if(!(await page.locator('body[data-clean]').count()))await page.keyboard.press('h')
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
-    const stats=await page.evaluate(()=>window.__ISLAND_TEST__.stats)
+    // The first viewport determines the device class for this document.
+    // Record the drawing buffer and shadow size so a subset launched on
+    // a phone-size frame cannot be mistaken for a full desktop run.
+    const {stats,render}=await page.evaluate(()=>{
+      const g=window.__ISLAND_TEST__
+      const {tier,quality,canvas,budget,bytes,pixels}=g.inspect()
+      return {stats:g.stats,render:{tier,quality,canvas,shadow:budget.shadow,bytes,pixels}}
+    })
     const path=dir+'/'+key+'.png'
     await page.screenshot({path,animations:'disabled',timeout:testTime(36000)})
-    const record={key,width,height,elapsedMs:Math.round(performance.now()-start),stats}
+    const record={key,width,height,elapsedMs:Math.round(performance.now()-start),stats,render}
     console.log(record);reports.push(record)
   }
   await writeFile(dir+'/capture.json',JSON.stringify({browser:browser.version(),reports,errors,diagnostics},null,2)+'\n')

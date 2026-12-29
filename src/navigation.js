@@ -1,5 +1,6 @@
 import {trunkCircles,shadeWalls,forecourtWalls,carWalls,smallBedWall,gatePotBounds} from './terrace-plants.js'
 import {makeGuide} from './guide-path.js'
+import {line,interval,paved,crossesSolid,crossesBench,crossesVault} from './walk-line.js'
 import {clamp,dist} from './math.js'
 import {goalPosts} from './oval.js'
 import {courtPath,archWalls,archCeiling} from './court-link.js'
@@ -78,10 +79,18 @@ export function indexSolids(boxes,circles){
     add(circle,1,x-r,x+r,z-r,z+r)
   }
   const all=[boxes,circles]
-  return (x,z,r,ht)=>{
+  const hit=(x,z,r,ht)=>{
     const near=r<=padding?cells.get(binKey(x,z)):all
     return !!near&&(contains(x,z,near[0],r,ht)||hits(x,z,r,ht,near[1]))
   }
+  // A cell is convex. If both corners of a line's bounds are inside it,
+  // the same padded candidate list covers every point along the line.
+  hit.segment=(l,r)=>{
+    const key=binKey(l.left,l.near)
+    const near=r<=padding&&key===binKey(l.right,l.far)?cells.get(key):all
+    return !!near&&crossesSolid(l,r,near[0],near[1])
+  }
+  return hit
 }
 const upperHit=indexSolids(barriers,rounds)
 const gardenHit=indexSolids(arrivalWalls,arrivalPosts)
@@ -106,21 +115,29 @@ export function followDistance(p,y,dx,dy,dz,range){
   return range
 }
 export function canCross(a,b,r=playerRadius){
-  const steps=Math.ceil(dist(a,b)/.28)
-  for(let i=0;i<=steps;i++){
-    const t=i/(steps||1)
-    if(!free(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,r))return false
+  if(!Number.isFinite(a.x+a.z+b.x+b.z+r)||r<0)return false
+  const l=line(a.x,a.z,b.x,b.z)
+  if(upperHit.segment(l,r)||crossesVault(l,r))return false
+  const u=toYard(a.x,a.z),v=toYard(b.x,b.z)
+  const q=line(u.u,u.v,v.u,v.v)
+  if(!paved(l,lawns,q,arrivalLawns))return false
+  // Clip to the same active garden strip as obstructed().
+  if(q.far< -167||q.near>44)return true
+  let section=q
+  if(q.near< -167||q.far>44){
+    const [first,last]=interval(q,-Infinity,Infinity,-167,44)
+    section=line(q.x+q.dx*first,q.z+q.dz*first,q.x+q.dx*last,q.z+q.dz*last)
   }
-  return true
+  return !gardenHit.segment(section,r)&&!crossesBench(section,r)
 }
 export function moveBody(p,dx,dz) {
   const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.18))
   let d=0
   for(let i=0;i<n;i++){
     const sx=dx/n,sz=dz/n,ox=p.x,oz=p.z
-    if(free(ox+sx,oz+sz)){p.x+=sx;p.z+=sz}
-    else if(free(ox+sx,oz)&&Math.abs(sx)>1e-6)p.x+=sx
-    else if(free(ox,oz+sz))p.z+=sz
+    if(canCross(p,{x:ox+sx,z:oz+sz})){p.x+=sx;p.z+=sz}
+    else if(Math.abs(sx)>1e-6&&canCross(p,{x:ox+sx,z:oz}))p.x+=sx
+    else if(canCross(p,{x:ox,z:oz+sz}))p.z+=sz
     d+=Math.hypot(p.x-ox,p.z-oz)
   }
   return d

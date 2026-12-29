@@ -52,6 +52,13 @@ const spine=[
   [52.6,-168.2,[3,5]],
   [24.6,-163.4,[3,5,6]],
   [38.2,-157,[5]],
+  // The two sides of the rail join around the gallery's short return.
+  [-29,-150,[3,6,39]],
+  [-14.75,-150.24,[6,34,41]],
+  [-91.99,-148.46,[41,42]],
+  [-92.08,-143.83,[43]],
+  [-92.08,-140.79,[37,44]],
+  [-91.12,-160.24,[3,4,38,43,44]],
 ]
 export function makeGuide(canCross,radius){
   const clearance=radius+.064
@@ -72,7 +79,7 @@ export function makeGuide(canCross,radius){
   }
   return (start,end)=>{
     const direct=dist(start,end)
-    if(direct<25)return null
+    if(direct<25&&!(start.x< -74&&end.x< -74))return null
     if(!points)points=connect()
     // Expand only promising routes. Equal-cost ties favour the lowest-index
     // junction. All terminal links include the player's actual fractional offset.

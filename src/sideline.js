@@ -2,6 +2,7 @@ import {high} from './district.js'
 import {tree,shrub} from './trees.js'
 import {rng,PI} from './math.js'
 import {rectUV} from './mesh.js'
+import {groves,buildPlanes} from './plane-row.js'
 
 // The low warm band beyond the left edge of the straight is visible in the
 // school athletics picture. Its identity, position and hidden faces are unknown.
@@ -39,31 +40,13 @@ function farEaves(root){
   b.box(-2.72,-.327,-5.13,21.58,1.96,10.77,'#776653','base')
 }
 
-// Reuse the narrow planting bed behind the step-seats.
-const positions=rng(38032)
-export const standGroves=[[-27.86,6.05,5.13],[-32.67,5.76,4.36],[-36.03,5.13,3.2],
-    [-54.51,10.18,2.31],[-59.83,8.71,4.87],[-64.77,8.31,5.33],
-    [-70.23,7.34,7.83],[-79.35,6.98,7.83],[-88.08,8.96,7.14]]
-  .map(([x,h,w],i)=>[x,h,w,(i===3?-156.27:-156.448)+positions(-.19,.21)])
+// Broad clearance probes for the stand strip, preserving the legacy bounds
+// test. The actual centres of the new planters live in plane-row.js.
+export const standGroves=groves.map(({x,h})=>[x,h,4.89,-156.27])
 export function sideline(root){
   farEaves(root)
-  const b=root.fork('看台树影',[0,high,0]),pick=rng(6373)
-  for(let i=0;i<standGroves.length;i++){
-    const [x,h,w,z]=standGroves[i]
-    const base=1.13
-    b.box(x,base/2,z,2.4,base,1.49,'#856653','base')
-    b.box(x,base-.066,z,2.51,.138,1.57,'#d5c6ae','grain')
-    b.floor(x,base+.004,z,2.157,1.27,'#334628','grain')
-    tree(b,x,base,z,h,w,i%3?'deep':'shade',4312+i,1)
-    for(let k=0;k<3;k++)shrub(b,x+(k-1)*.71,base+.233,z,.526,.432,.49,'#233b26',6312+3*i+k,14)
-  }
-  // A darker lower layer at the sides of the seats, leaving the steps unobstructed.
-  for(const [start,n] of [[-34.41,7],[-89.21,9],[-68.85,19],[-47.12,10]]){
-    for(let i=0;i<n;i++){
-      const x=start+i*.968
-      shrub(b,x,pick(1.33,2.71),-156.05,.968,pick(1.41,2.53),.476,'#213424',3010+Math.round(-x*10),18)
-    }
-  }
+  // Keep the outer strip's seed independent of the number of shrubs.
+  const b=root.fork('看台树影',[0,high,0]),pick=rng(1604774455)
   // Waist-high border and occasional stone coping in the gap below the branches.
   for(let i=0;i<17;i++){
     const x=-86.82+i*3.46
@@ -76,4 +59,5 @@ export function sideline(root){
     tree(b,x,0,z,pick(5.82,9.16),pick(4.4,6.14),'deep',7332+k,1)
     shrub(b,x,1.01,z,1.27,1.59,2.47,'#293f27',221+k,18)
   }
+  return buildPlanes(root)
 }

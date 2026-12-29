@@ -82,6 +82,7 @@ void main(){
   #include <colorspace_fragment>
 }`
 export const SKIES={
+  planeDay:{label:'梧桐 · 薄雾',zenith:'#fffffc',horizon:'#ffffff',sky:'#f2f7ff',ground:'#e1e8dd',ambient:3.12,beam:'#fff6de',brightness:1.61,glow:'#fffcf7',sun:[-.54,1.06,-.482],mist:'#f6fbf9',density:.00669,cloud:.12,stars:0},
   lamps:{label:'校门 · 灯影',zenith:'#ffffff',horizon:'#f3fafd',sky:'#f6faff',ground:'#fcefe3',ambient:3.59,beam:'#fffbf6',brightness:1.39,glow:'#fbfcff',sun:[-.399,.864,.84],mist:'#e9f3fb',density:.00322,cloud:.48,stars:0},
   lateSun:{label:'至善楼 · 斜阳',zenith:'#a2b7d0',horizon:'#f0f0f4',sky:'#edf2ff',ground:'#ffefe3',ambient:1.66,beam:'#ffe6c7',brightness:3.71,glow:'#fff8ed',sun:[.92986,.34535,-.12685],mist:'#d7dafa',density:.00305,cloud:-.71,stars:0},
   ceremony:{label:'树前 · 午间',zenith:'#718eb9',horizon:'#deeafd',sky:'#ecf3ff',ground:'#e0eaf9',ambient:2.82,beam:'#fffefa',brightness:3.41,glow:'#fffbd8',sun:[-.705,1,.335],mist:'#d3e1f9',density:.00215,cloud:.09,stars:0},

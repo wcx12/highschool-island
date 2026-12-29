@@ -36,7 +36,7 @@ export function buildWorld(renderer,tier='high'){
   cityMaterials(palette)
   athletics(root)
   fieldBank(root)
-  sideline(root)
+  const planes=sideline(root)
   const cityLights=cityWest(root)
   root.flush()
   const arrival=root.fork('鹿鸣广场',foot,angle)
@@ -85,5 +85,5 @@ export function buildWorld(renderer,tier='high'){
     light.sun.shadow.dispose()
     light.sun.shadow.map=null
   }
-  return {scene,light,palette,update,dispose,detail,librarySign,albumScale,squareView,square,gateAlbum}
+  return {scene,light,palette,update,dispose,detail,librarySign,albumScale,squareView,square,gateAlbum,planes}
 }

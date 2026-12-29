@@ -7,6 +7,7 @@ const survey='https://m.91goodschool.com/news/12027-10302955.html'
 const article='央广网 · 巴蜀中学供图'
 const partner='好学校 · 公开图集'
 const announcement='校庆报道刊于 2023 年 9 月，未注明拍摄日。'
+const october=day=>'相机记录为 2020 年 10 月 '+day+' 日。照片修改和网页刊出日期都是 10 月 4 日，拍摄时钟未经独立校准。'
 const older='校方页面标注 2011 年，拍摄时间待考。'
 const later='校方页面标注 2019 年，拍摄时间待考。'
 const secondary='2024 年二手图集，拍摄时间待考。'
@@ -15,11 +16,15 @@ function note(author,href,when,seen,limit,related,source){
   return {author,href,when,seen,limit,related,source}
 }
 export const photoNotes={
+  row:note('巴蜀中学 · 校园介绍「梧桐大道」','https://bashu.com.cn/files/image/20201004/6373741139599226093821546.JPG',
+    october(2),
+    '顺着一排树往远处看，深色栏杆上方露出两面钟盘。树皮一块深一块浅，树下的展牌从近处的蓝色变成了远处的紫色。',
+    '树距、树池、步道和远楼位置经过估算。展牌是临时布景，粉色远楼只在这幅取景里补画。图集下一张里的蕨叶、树桩和红花启发了博物笔记插画，它们与树列的距离待考。展牌图文和拾叶坡由游戏创作。','curve',campus(9078)),
   gate:note(article,press('163082f3baef42309a3a42de9223579c10'),announcement,
     '从街面正看，浅色石门略微后弯。金色校名下，两根带竖槽的柱子框住远处的钟楼。',
     '金字按轮廓重新画成笔画。门洞进深、树枝和山坡接法经过估算。','reverse',cnr),
   lantern:note('巴蜀中学 · 校园介绍','https://bashu.com.cn/files/image/20201004/6373741132388367107718718.JPG',
-    '校方图集发表于 2020 年 10 月，拍摄日与活动名称待考。',
+    october(2)+'活动名称待考。',
     '四盏红灯笼挂在石门下，两侧是立着的红色展牌。暗处花盆排成一列，淡淡的红光映在地上。',
     '灯穗、花和展牌图文由游戏重新设计。两侧楼房只取照片里可见的轮廓，位置和高度未经测量。','gate',campus(9078)),
   reverse:note('巴蜀中学 · 校门组图第三张','https://bashu.com.cn/files/image/20230914/6383028909900978563583928.jpg',
@@ -59,7 +64,7 @@ export const photoNotes={
   pavilion:note('巴蜀中学 · 勖艾亭',campus(8990),older,
     '从一侧看六角亭的翘檐，深色木靠背连着红柱，黑底金字的匾挂在檐下。',
     '看得见的轮廓帮助确定檐口的斜率。屋脊花纹、背面和亭边小径经过处理。','avenue'),
-  xuai:note('巴蜀中学 · 校园介绍「勖艾广场/礼堂」','https://bashu.com.cn/files/image/20201004/6373741158373798176996197.JPG','校方图集发表于 2020 年 10 月，拍摄日待考。',
+  xuai:note('巴蜀中学 · 校园介绍「勖艾广场/礼堂」','https://bashu.com.cn/files/image/20201004/6373741158373798176996197.JPG',october(3),
     '贴近地面看过去，石拱上方有一道浅色横额，远处楼顶留着一排空隙。两边的立牌从湖蓝渐渐变到紫红，中间留了一条宽阔的路。',
     '左楼能看见竖排楼名，末字难辨。侧楼的这个转角只在取景时出现。拱后空间、侧楼进深、长椅和展板图案由游戏补画。拱廊通往何处、与勖艾亭的距离都没有实测。','pavilion',campus(9078)),
   jia:note('巴蜀中学 · 静远楼第一张',campus(8992),older,

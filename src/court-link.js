@@ -48,6 +48,11 @@ export function archCeiling(x,z,r,h){
   // towards the garden than the masonry at street level.
   if(h>=4.72-r)return true
   if(v< -archDepth-r-.43||v>r+.74||d>archHalf+r)return false
+  return meetsArch(d,r,h)
+}
+// For an offset already clipped to the opening, evaluate only the curve.
+// Applying the spatial bounds twice could reject an edge after rounding.
+export function meetsArch(d,r,h){
   const u=Math.min(1,(d+r)/archHalf)
   const ceiling=passageHeight+archRise*Math.sqrt(1-u*u)
   const allowance=d<.34+r?.263:.095

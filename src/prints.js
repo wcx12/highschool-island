@@ -20,6 +20,7 @@ export function caption(key,spot){
   if(key==='festival'){imprint='2023';tag='九十周年 · 临时布景';title='校庆那天，菩提树下'}
   if(key==='xuai'){imprint='展 览';tag='勖艾广场 · 临时布景'}
   if(key==='lantern'){imprint='灯 影';tag='校门悬灯 · 临时布景'}
+  if(key==='row'){imprint='树 隙';tag='梧桐大道 · 临时布景'}
   if(key==='zhengxin'){imprint='2019';tag='正心楼旧影 · 模型';title='翻到这一页'}
   return {title,tag,imprint,prefix:key}
 }
