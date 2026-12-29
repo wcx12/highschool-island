@@ -5,6 +5,7 @@ const paths={
   gate:'<path d="M2 20V6q10 2.3 20 0v14h-3v-9q-7 1.2-14 0v9zM8 12v8m8-8v8M6 4q6 1 12 0M1 21h22"/>',
   arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
   back:'<path d="M20 12H5m6-6-6 6 6 6"/>',
+  top:'<path d="M5 5h14M12 20V9m-5 5 5-5 5 5"/>',
   down:'<path d="m6 9 6 6 6-6"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
   map:'<path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/>',

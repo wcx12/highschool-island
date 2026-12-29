@@ -1,5 +1,5 @@
 body[data-mode=photo] .topbar{gap:10px}
-#sheet[data-kind=print]{width:min(640px,calc(100% - 32px));max-height:92dvh}
+#sheet[data-kind=print]{width:min(640px,calc(100% - 32px));--sheet-height:92dvh}
 #sheet[data-kind=print] .sheet-inner{padding:17px 25px 20px}
 #sheet[data-kind=print] #heading{font-size:clamp(21px,3vw,28px);margin:0 0 14px}
 #sheet[data-kind=print] #close{width:44px;height:44px}
@@ -19,7 +19,7 @@ body[data-mode=photo] .topbar{gap:10px}
   body[data-mode=photo] .logo{display:none}
   body[data-mode=photo] .topbar{gap:5px}
   body[data-mode=photo] .topbar .pill{padding:0 11px;gap:5px;font-size:13px}
-  #sheet[data-kind=print]{width:calc(100% - 20px);max-height:95dvh}
+  #sheet[data-kind=print]{width:calc(100% - 20px);--sheet-height:95dvh}
   #sheet[data-kind=print] .sheet-inner{padding:11px 15px 18px}
   .printSlot{max-height:clamp(136px,calc(100dvh - 375px),410px)}
   .proof figure{padding:10px}
@@ -28,8 +28,8 @@ body[data-mode=photo] .topbar{gap:10px}
   #savePrint{gap:5px;font-size:14px;padding:10px 5px}
 }
 @media(max-height:520px) and (min-width:510px){
-  #sheet[data-kind=print]{width:min(830px,calc(100% - 24px));max-height:96dvh}
-  #sheet[data-kind=print] #heading{font-size:18px;margin:-29px 52px 16px auto;text-align:center}
+  #sheet[data-kind=print]{width:min(830px,calc(100% - 24px));--sheet-height:96dvh}
+  #sheet[data-kind=print] #heading{font-size:18px}
   #sheet[data-kind=print] .sheet-inner{padding:6px 16px 14px}
   #sheet[data-kind=print] #chapter{font-size:13px}
   .proof{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,33vw,280px);gap:10px;align-items:center}

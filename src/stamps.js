@@ -70,6 +70,7 @@ export function sealStrip(paper,places,state,open){
   for(const [i,p] of places.entries()){
     const b=document.createElement('button'),lit=state.stamps.includes(p.id)
     b.className='seal'+(lit?' inked':'');b.type='button'
+    b.dataset.bookmark='seal-'+p.id
     b.setAttribute('aria-label',p.short+' · '+(lit?'已收集':'未盖章'))
     b.style.setProperty('--twist',tilt[i%tilt.length]+'deg')
     const mark=document.createElement('span')

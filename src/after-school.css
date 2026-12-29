@@ -5,8 +5,7 @@
 }
 #sheet[data-kind=activities]{
   width:min(580px,calc(100% - 24px));
-  max-height:min(94dvh,794px);
-  scroll-padding-block:16px
+  --sheet-height:min(94dvh,794px)
 }
 #sheet[data-kind=activities] .sheet-inner{padding:15px clamp(18px,3vw,31px) 21px}
 #sheet[data-kind=activities] #heading{margin:4px 0 19px}
@@ -102,9 +101,8 @@
 }
 @media(max-height:480px) and (min-width:476px){
   #sheet[data-kind=activities] .sheet-inner{position:relative;padding:7px 17px 12px}
-  #sheet[data-kind=activities] header{justify-content:flex-end;margin-bottom:6px}
+  #sheet[data-kind=activities] header{grid-template-columns:0 1fr 44px;column-gap:0;margin-bottom:6px}
   #sheet[data-kind=activities] #chapter{display:none}
-  #sheet[data-kind=activities] #heading{position:absolute;top:16px;left:18px;margin:0}
   #sheet[data-kind=activities] #paper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}
   .play-prints{grid-column:1/-1;gap:10px;padding-bottom:10px}
   .play-index{display:contents}

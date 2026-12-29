@@ -14,6 +14,7 @@ import {places,placeById,ORIGIN,leafStop,artStop,modelStop,pairStop,mapStops,squ
 import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
+import {sheetNavigation,dismissTo} from './sheet.js'
 import {activities} from './after-school.js'
 import {makeGraduation} from './graduation.js'
 import {yearbook} from './yearbook.js'
@@ -58,6 +59,7 @@ let tier='high',movingFrame=null,toastTimer,has3D=false
 const media=matchMedia('(prefers-reduced-motion: reduce)')
 let reduced=media.matches,room=null,deferred=false
 iconize()
+const sheets=sheetNavigation(dialog)
 // A short fling on a canvas can consume the following native button click
 // on touch browsers. Keep this local to game surfaces, never the scrollable sheet.
 for(const surface of [canvas,$('stick')]){
@@ -74,6 +76,7 @@ function releasePrint(){
   clearPrint=null
 }
 function close(){
+  sheets.forget()
   exhibit=null
   releasePrint()
   if(dialog.open)dialog.close()
@@ -81,6 +84,7 @@ function close(){
   lastFrame=performance.now();nextFrame=lastFrame;wasBusy=false;requestDraw()
 }
 function panel(chapter,title,kind){
+  delete body.dataset.bookClosed
   display?.clear()
   exhibit=null
   releasePrint()
@@ -91,8 +95,7 @@ function panel(chapter,title,kind){
   $('heading').textContent=title
   dialog.dataset.kind=kind
   if(!dialog.open)dialog.showModal()
-  dialog.scrollTop=0
-  $('heading').focus({preventScroll:true})
+  sheets.start(dismissTo(kind,reading,has3D&&!lost))
 }
 function paragraph(text,cls=''){
   const p=document.createElement('p')
@@ -117,6 +120,7 @@ function updateUI(){
   $('start').querySelector('span').textContent=state.last?'继续散步':'走进校园'
 }
 function setMode(value){
+  delete body.dataset.bookClosed
   const leavePlate=mode==='photo'&&value!=='photo'
   if(value!==mode)display?.clear()
   if(mode==='walk'&&value!=='walk'){showers?.clear();leaves?.clear()}
@@ -650,11 +654,12 @@ function printYearbook(){
 }
 function keepsakeLink(){
   const b=option('毕业纪念页','选两段手记和一幅封面，保存为图片','photos',printYearbook)
-  b.dataset.open='yearbook'
+  b.dataset.open=b.dataset.bookmark='yearbook'
 }
 function graduationOption(){
   const b=option('毕业日 · 明信片',state.ended?'重读、补写或去大学岛收信':'写给未来的自己，也可以跳过','letter',graduation)
   b.classList.add('hy-occasion')
+  b.dataset.bookmark='graduation'
 }
 function toRoom(reader=false){
   const hash=reader?'#desk-read':'#desk'
@@ -673,7 +678,7 @@ const graduation=makeGraduation({paper,panel,option,button,row,paragraph,journal
   walkBack:actions=>{if(has3D)button(actions,'继续散步',()=>begin(),'line','walker')}})
 function activityLink(){
   const b=option('课后活动','直接去玩，也可以随时回来','plane',showActivities)
-  b.dataset.open='activities'
+  b.dataset.open=b.dataset.bookmark='activities'
 }
 function showActivities(){
   const isPaper=reading||!has3D||lost
@@ -707,15 +712,16 @@ function journal(){
   graduationOption()
   activityLink()
   keepsakeLink()
-  if(reading)option('勖艾广场','走到拱廊前，翻看四张自然笔记','leaf',visitSquare)
-  if(reading)option('场边梧桐','用放大镜读树下的笔记','leaf',visitTrees)
+  if(reading)option('勖艾广场','走到拱廊前，翻看四张自然笔记','leaf',visitSquare).dataset.bookmark='square'
+  if(reading)option('场边梧桐','用放大镜读树下的笔记','leaf',visitTrees).dataset.bookmark='trees'
   for(const p of places)option(p.name,fragment(state,p.id)?.[2]||(state.stamps.includes(p.id)?'已收集 · '+p.stamp:p.action),
-    state.stamps.includes(p.id)?'check':'point',()=>place(p))
+    state.stamps.includes(p.id)?'check':'point',()=>place(p)).dataset.bookmark='place-'+p.id
   if(storage.status!=='ok')paragraph('当前使用临时记录，关闭页面后不会写入。','muted')
   const actions=row()
   if(has3D&&!lost)button(actions,'回到三维校园',()=>begin(),'solid','walker')
   else if(deferred)button(actions,'走进三维校园',()=>init(true),'solid','walker')
-  button(actions,'关于高中岛',about,'line','info')
+  button(actions,'关于高中岛',about,'line','info').dataset.bookmark='about'
+  sheets.returnToEntry()
 }
 function readBook(){
   if(mode==='walk')remember()
@@ -1211,32 +1217,53 @@ $('more').onclick=()=>reading?journal():settings()
 $('hide').onclick=()=>body.setAttribute('data-clean','')
 canvas.addEventListener('click',()=>{if(mode==='photo'&&body.hasAttribute('data-clean'))body.removeAttribute('data-clean')})
 function dismissSheet(){
-  if(exhibit){exhibit.leave();return}
-  if(dialog.dataset.kind==='yearbook'){journal();return}
-  if(['source','sources'].includes(dialog.dataset.kind)){
-    if(reading)journal()
-    else {
+  const kind=dialog.dataset.kind
+  switch(dismissTo(kind,reading,has3D&&!lost)){
+    case 'previous':exhibit?.leave();return
+    case 'journal':journal();return
+    case 'start':intro();$('read').focus({preventScroll:true});return
+    case 'top':sheets.start('top');return
+    default:
       close()
-      if(mode==='photo')$('readSource').focus({preventScroll:true})
-    }
-    return
+      if(mode==='photo'&&['source','sources'].includes(kind))$('readSource').focus({preventScroll:true})
   }
-  if(reading&&dialog.dataset.kind==='activities'){journal();return}
-  if(reading){if(has3D&&!lost)intro();else journal()}
-  else close()
 }
 $('close').onclick=dismissSheet
 dialog.addEventListener('keydown',e=>{
-  if(!exhibit||e.altKey||e.metaKey||e.ctrlKey)return
+  if(e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return
+  // A second native dialog cancel can be non-cancelable. Handle the physical
+  // key before that default action and never forward it to the game below.
+  if(e.key==='Escape'){
+    e.preventDefault()
+    e.stopPropagation()
+    if(!e.repeat)dismissSheet()
+    return
+  }
+  if(!exhibit)return
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
     e.preventDefault()
     if(!e.repeat)exhibit.change(e.code==='ArrowLeft'?-1:1)
   }
 })
 dialog.addEventListener('cancel',e=>{
+  if(!e.cancelable&&reading)return
   e.preventDefault()
   dismissSheet()
 })
+// An OS close request may retire the dialog independently. Leave a cover
+// that can reopen the same page without forcing another modal or a reload.
+dialog.addEventListener('close',()=>{
+  if(reading&&!dialog.open){
+    body.dataset.bookClosed=''
+    $('resumeBook').focus({preventScroll:true})
+  }
+})
+$('resumeBook').onclick=()=>{
+  if(!reading||dialog.open)return
+  delete body.dataset.bookClosed
+  dialog.showModal()
+  $('heading').focus({preventScroll:true})
+}
 dialog.addEventListener('click',e=>{
   if(e.target===dialog&&!reading)dismissSheet()
 })
