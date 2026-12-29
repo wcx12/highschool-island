@@ -7,6 +7,7 @@ import {places,ORIGIN} from '../src/places.js'
 import {entranceStop} from '../src/district.js'
 import {free} from '../src/navigation.js'
 import {SAVE_KEY,initialState} from '../src/state.js'
+import {currentLayout} from '../src/old-pose.js'
 
 const out=new URL('../output/playwright/'+(process.env.RUN||'tmp')+'/',import.meta.url)
 await mkdir(out,{recursive:true})
@@ -55,7 +56,7 @@ try{
     const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
     await p.addInitScript(([key,entry])=>{
       localStorage.setItem(key,JSON.stringify(entry));window.__ISLAND_TEST__=true
-    },[SAVE_KEY,{...initialState(),last:pos,sky:process.env.SKY||'sun'}])
+    },[SAVE_KEY,{...initialState(),last:pos,layout:currentLayout,sky:process.env.SKY||'sun'}])
     p.on('pageerror',e=>errors.push(e.message))
     p.on('request',r=>{if (/^https?:/.test(r.url())) errors.push('remote')})
     const start=Date.now()

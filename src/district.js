@@ -5,10 +5,13 @@ import {gardenSurface} from './garden-plan.js'
 
 // Coordinates are internal to the island. There is no transform to map/GPS coordinates.
 // The field is the upper reference frame. The arrival district curves around the end of the hall.
-// Rotate about the same clock tower used for the long sightline in the front photograph.
-export const angle=124*RAD
+// The two courtyards were modelled independently. The visible corner of the
+// shared tower, both dials and its silhouette constrain this approximate turn.
+// Keep the tower fixed in the field district. No camera-specific replacement.
+export const angle=178*RAD
 const c=Math.cos(angle),s=Math.sin(angle)
-export const foot=[26-(c*21.3-s*199),0,-191-(-s*21.3-c*199)]
+const anchorU=29.75,anchorV=-205
+export const foot=[26-(c*anchorU+s*anchorV),0,-191-(-s*anchorU+c*anchorV)]
 export function toCampus(u,v){
   return {x:foot[0]+c*u+s*v,z:foot[2]-s*u+c*v}
 }

@@ -13,6 +13,7 @@ import plaza from './plaza.json' with {type:'json'}
 import {promenade,laneCamera} from './promenade.js'
 import overlook from './overlook.json' with {type:'json'}
 import {jia,yi,courtShot} from './jingyuan-plan.js'
+import {courtAxis,courtCamera} from './court-link.js'
 import {pavilion as pad} from './garden-plan.js'
 // X increases to the right of the gate photograph, -Z is the inward game axis.
 // Relative distances outside the photographed courtyards are artistic connections.
@@ -41,7 +42,9 @@ export const SHOTS={
   pool:{title:'天花板下的水光',label:'游泳馆',camera:swimming.camera,base:[0,0,0],interior:true},
   readingHall:{title:'留到一百零三页',label:'阅览室',camera:inside.view,base:[0,0,0],interior:true},
   leaves:{title:'树荫深处 · 校景习作',label:'黄叶步道',camera:{...leafLens,y:leafLens.eye+high},base:GATE,arrival:true,focus:yardFocus(-28.25,high+2.8,-119,24),sky:'grove',lens:'leaves',glow:yardVector(-28.487,high+4.794,-111.35)},
-  festival:{title:'九十周年 · 临时布景',label:'校庆留影',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[57,7,-168,23],sky:'ceremony'}
+  festival:{title:'九十周年 · 临时布景',label:'校庆留影',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[57,7,-168,23],sky:'ceremony'},
+  xuai:{title:'拱廊前的小展览',label:'勖艾广场',camera:courtCamera,base:[courtAxis.x,high,courtAxis.z],
+    focus:[courtAxis.x,high+3.8,courtAxis.z+14,42],sky:'displayDay',lens:'square',depth:[32,22]}
 }
 export function setPlate(cam,shot,w,h){
   const {camera:c,base}=shot

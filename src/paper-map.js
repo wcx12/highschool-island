@@ -1,10 +1,10 @@
 import {icon} from './icons.js'
-import {places,nearestPlace} from './places.js'
+import {mapStops,nearestPlace} from './places.js'
 import {rng,PI} from './math.js'
 
 // A souvenir drawing, with deliberately folded distances and no geographic coordinates.
-const positions={track:[59,62],clock:[185,57],hall:[311,47],bodhi:[266,148],gallery:[66,162],jingyuan:[165,164],
-  library:[427,47],pavilion:[465,152],zhixing:[366,158],avenue:[361,268],album:[465,256],motto:[262,274],gate:[162,267],quay:[62,270]}
+const positions={track:[59,62],clock:[164,57],hall:[265,47],xuai:[363,47],bodhi:[266,148],gallery:[66,162],jingyuan:[165,164],
+  library:[463,47],pavilion:[465,152],zhixing:[366,158],avenue:[361,268],album:[465,256],motto:[262,274],gate:[162,267],quay:[62,270]}
 function sketch(){
   const r=rng(511)
   const rect=(x,y,w,h,c,rad=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+c+'"/>'
@@ -51,7 +51,9 @@ function sketch(){
   }
   svg+=house(208,26,162,37,12)+house(174,16,30,49,3)+circle(189,30,10,'#f8e5b6')
   svg+='<path d="M189 24V30L195 32" stroke="#774836" stroke-width="1.8"/>'
-  svg+=house(381,66,107,21,8)+house(222,244,78,16,6)+house(439,219,52,22,4)
+  svg+=rect(341,66,44,24,'#ba9777')+rect(339,65,48,5,'#906c51')
+  svg+='<path d="M353 90V83A10 10 0 0 1 373 83V90" fill="#62584a"/>'
+  svg+=house(387,66,101,21,8)+house(222,244,78,16,6)+house(439,219,52,22,4)
   svg+=house(131,137,79,22,4)+tree(154,167,9,1)+tree(170,166,8,1)+tree(189,166,8,1)
   svg+=house(329,113,79,32,6)+tree(397,144,11,2)+tree(343,144,12,1)
   svg+=rect(447,125,32,21,'#973c29')+'<path d="M440 125Q457 124 463 106Q471 124 486 125L480 130H446Z" fill="#454741"/>'
@@ -84,13 +86,13 @@ export function paperMap(paper,walk,state,choose){
     choices.append(b)
   }
   show()
-  for(const p of places){
+  for(const p of mapStops){
     const xy=positions[p.id]
     if(!xy)continue
     const b=document.createElement('button');b.type='button';b.className='map-stop'
     b.style.left=xy[0]/520*100+'%';b.style.top=xy[1]/330*100+'%'
     b.dataset.stop=p.id
-    b.setAttribute('aria-current',near===p?'location':'false')
+    b.setAttribute('aria-current',near?.id===p.id?'location':'false')
     b.setAttribute('aria-label','图上选点 · '+p.short)
     const label=document.createElement('span');label.textContent=p.short;b.append(label)
     if(state.stamps.includes(p.id))b.classList.add('marked')

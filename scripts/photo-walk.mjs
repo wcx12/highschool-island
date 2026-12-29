@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {testTime} from './browser.mjs'
 import {exercise} from './experience.mjs'
 import {SHOTS} from '../src/plan.js'
 import {fromPhoto} from '../src/after-photo.js'
@@ -7,7 +8,7 @@ import {free} from '../src/navigation.js'
 
 await exercise('photo-walk',async({p,open,tap,shot,touch,profile,state,bounds})=>{
   const actions=[],names=Object.keys(SHOTS)
-  const keys=process.env.ALL_PATHS==='yes'?names:['gate','bodhi','anniversary','zhengxin','leaves','pool','readingHall','nocturne','festival']
+  const keys=process.env.ALL_PATHS==='yes'?names:['gate','bodhi','anniversary','zhengxin','leaves','pool','readingHall','nocturne','festival','xuai']
   const frame=async key=>{
     await p.locator('body[data-ready="'+key+'"]').waitFor({state:'attached'})
     await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
@@ -31,9 +32,10 @@ await exercise('photo-walk',async({p,open,tap,shot,touch,profile,state,bounds})=
   const empty=await state()
   if(touch)await tap('#priorFrame')
   else await p.keyboard.press('ArrowLeft')
-  await frame('festival')
-  assert.equal(new URL(p.url()).hash,'#photo-festival')
-  await shot('festival')
+  const last=names.at(-1)
+  await frame(last)
+  assert.equal(new URL(p.url()).hash,'#photo-'+last)
+  await shot(last)
   if(touch)await tap('#nextFrame')
   else await p.keyboard.press('ArrowRight')
   await frame('gate')
@@ -59,7 +61,7 @@ await exercise('photo-walk',async({p,open,tap,shot,touch,profile,state,bounds})=
     let remaining=null
     if(target==='walk'||target==='stand'){
       await walk()
-      await p.waitForFunction(()=>!window.__ISLAND_TEST__.route.length,undefined,{timeout:44000})
+      await p.waitForFunction(()=>!window.__ISLAND_TEST__.route.length,undefined,{timeout:testTime(44000)})
       await p.locator('#prompt').waitFor()
       const {player}=await test()
       assert.ok(free(player.x,player.z))
@@ -69,9 +71,11 @@ await exercise('photo-walk',async({p,open,tap,shot,touch,profile,state,bounds})=
         assert.equal(current?.name,action.dest.name,key+' ended at '+current?.name)
         remaining=Math.hypot(action.dest.x-player.x,action.dest.z-player.z)
         assert.ok(remaining<=action.dest.range,key)
-        assert.ok((await state()).visited.includes(action.dest.id))
+        const progress=await state()
+        if(key==='xuai')assert.ok(!progress.visited.includes('xuai'),'The square is a side trip')
+        else assert.ok(progress.visited.includes(action.dest.id))
       }
-      if(['gate','leaves','bookSide','festival','anniversary'].includes(key))await shot('landed-'+key)
+      if(['gate','leaves','bookSide','festival','anniversary','xuai'].includes(key))await shot('landed-'+key)
     }else{
       await p.locator('body[data-mode='+target+']').waitFor({state:'attached'})
       const leave={boat:'#leavePool',stars:'#leaveStars',library:'#leaveLibrary'}[target]

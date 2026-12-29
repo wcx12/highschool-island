@@ -1,7 +1,9 @@
 import {trunkCircles,shadeWalls,forecourtWalls,carWalls,smallBedWall,gatePotBounds} from './terrace-plants.js'
+import {makeGuide} from './guide-path.js'
 import {clamp,dist} from './math.js'
 import {goalPosts} from './oval.js'
-import {toYard} from './district.js'
+import {courtPath,archWalls,archCeiling} from './court-link.js'
+import {groundAt,toYard} from './district.js'
 import {studyWalls,studyLawn,studyStems} from './schoolrooms-plan.js'
 import {libraryLawn,libraryWalls} from './library-plan.js'
 import {promenadeWalls} from './promenade.js'
@@ -11,10 +13,11 @@ import {leafWalls,laneTrunks} from './leaf-lane-plan.js'
 import {slopeWalls,slopeStems} from './slope-plan.js'
 // The two game districts each have their own frame, sharing the same collision checks.
 export const lawns=[
+  ...courtPath,
   [-118,18,-207,-160],[-108,28,-170,-146],[-93,100,-187,-125],
   [17,95,-187.6,-135],[88,125,-182,-134]
 ]
-const arrivalLawns=[
+export const arrivalLawns=[
   libraryLawn,studyLawn,
   [-43.16,-11,16.34,31.18],[-42.64,-23.57,30.45,41.9],
   [-13,14,-40,31],[-14,26,-31,-7],[-23,24,-42,-24],
@@ -22,7 +25,7 @@ const arrivalLawns=[
   [-58,-24,-166,-129],[-37.68,-24,-120,-82]
 ]
 export const barriers=[
-  ...promenadeWalls,...courtWalls,
+  ...promenadeWalls,...courtWalls,...archWalls,
   [54.72,60.42,-168.2,-160.64],[53.8,61.33,-167.03,-161.5],
   ...shadeWalls,smallBedWall,[49.4,68.6,-190,-187.84],
   [21.36,95,-211,-189.39],[37,48,-190,-189.3],
@@ -52,16 +55,55 @@ function hits(x,z,r,ht,circles){
   }
   return false
 }
+// Walking, camera tests, and long routes all need the same collision rules.
+// Bucket unchanged shapes once. For unusually large probes use a full scan.
+const cellSize=8,padding=.56
+const binKey=(x,z)=>Math.floor(x/cellSize)+Math.floor(z/cellSize)*1024
+export function indexSolids(boxes,circles){
+  const cells=new Map()
+  function add(piece,k,l,r,a,b){
+    const right=Math.floor((r+padding)/cellSize),bottom=Math.floor((b+padding)/cellSize)
+    for(let i=Math.floor((l-padding)/cellSize);i<=right;i++){
+      for(let j=Math.floor((a-padding)/cellSize);j<=bottom;j++){
+        const id=i+1024*j
+        let entry=cells.get(id)
+        if(!entry){entry=[[],[]];cells.set(id,entry)}
+        entry[k].push(piece)
+      }
+    }
+  }
+  for(const box of boxes)add(box,0,box[0],box[1],box[2],box[3])
+  for(const circle of circles){
+    const [x,z,r]=circle
+    add(circle,1,x-r,x+r,z-r,z+r)
+  }
+  const all=[boxes,circles]
+  return (x,z,r,ht)=>{
+    const near=r<=padding?cells.get(binKey(x,z)):all
+    return !!near&&(contains(x,z,near[0],r,ht)||hits(x,z,r,ht,near[1]))
+  }
+}
+const upperHit=indexSolids(barriers,rounds)
+const gardenHit=indexSolids(arrivalWalls,arrivalPosts)
 export function obstructed(x,z,r=playerRadius,ht=-1,{u,v}=toYard(x,z)){
-  if(contains(x,z,barriers,r,ht)||hits(x,z,r,ht,rounds))return true
+  if(upperHit(x,z,r,ht)||archCeiling(x,z,r,ht))return true
   if(v< -167||v>44)return false
-  return contains(u,v,arrivalWalls,r,ht)||hits(u,v,r,ht,arrivalPosts)||pavilionHit(u,v,r,ht)
+  return gardenHit(u,v,r,ht)||pavilionHit(u,v,r,ht)
 }
 export function free(x,z,r=playerRadius){
   if(!Number.isFinite(x)||!Number.isFinite(z))return false
   const q=toYard(x,z)
   if(!contains(x,z,lawns)&&!contains(q.u,q.v,arrivalLawns))return false
   return !obstructed(x,z,r,-1,q)
+}
+// Collide on a ray out from the player's eye, shortening the camera boom
+// before an obstruction. Keep this test identical on the slopes and in the vault.
+export function followDistance(p,y,dx,dy,dz,range){
+  for(let i=.27;i<range;i+=.128){
+    const x=p.x+dx*i,z=p.z+dz*i,ht=y+dy*i-groundAt(x,z)
+    if(ht<.245||obstructed(x,z,.16,ht))return Math.max(.09,i-.112)
+  }
+  return range
 }
 export function canCross(a,b,r=playerRadius){
   const steps=Math.ceil(dist(a,b)/.28)
@@ -125,9 +167,12 @@ class Queue{
 // The first and last segments are checked at sub-cell resolution, including diagonal corners.
 const gridKey=(x,z)=>x+z*512
 const steps=[[0,-1,1],[1,0,1],[0,1,1],[-1,0,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,-1,Math.SQRT2],[-1,1,Math.SQRT2]]
+const guidedPath=makeGuide(canCross,playerRadius)
 export function route(a,b){
   if(!free(a.x,a.z)||!free(b.x,b.z))return null
   if(canCross(a,b))return [{x:b.x,z:b.z}]
+  const via=guidedPath(a,b)
+  if(via)return via
   const seen=new Map(),pending=new Queue()
   function offer(x,z,total,from){
     const k=gridKey(x,z)

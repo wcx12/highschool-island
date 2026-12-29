@@ -7,7 +7,7 @@ import {SHOTS} from '../src/plan.js'
 await exercise('prints',async({p,dir,open,tap,shot,profile,state,width,height,bounds,touch})=>{
   const save=p.locator('#savePrint')
   const picture=p.locator('#printPreview')
-  const keys=process.env.ALL_PRINTS==='yes'?Object.keys(SHOTS):['festival','anniversary','gate','bodhi','pool','readingHall','nocturne']
+  const keys=process.env.ALL_PRINTS==='yes'?Object.keys(SHOTS):['festival','anniversary','gate','bodhi','pool','readingHall','nocturne','xuai']
   const records=[]
   const snap=async (key,plain=false,download=true)=>{
     if(plain)await tap('.printChoice:last-child')

@@ -60,7 +60,7 @@ await exercise('source-notes',async({p,open,tap,shot,profile,state,bounds,touch}
     if(k==='bodhi'||k==='leaves')await shot(k+'-view')
     await tap('#readSource')
     await note(k)
-    if(['gate','bodhi','overlook','festival'].includes(k))await shot(k)
+    if(['gate','bodhi','overlook','festival','xuai'].includes(k))await shot(k)
     if(k==='bodhi')await tap(button('回到取景'))
     else if(touch)await tap('#close')
     else await p.keyboard.press('Escape')
@@ -70,7 +70,8 @@ await exercise('source-notes',async({p,open,tap,shot,profile,state,bounds,touch}
     read.push(k)
   }
   await tap('#readSource')
-  await tap(button('换个角度看'));await caption('anniversary')
+  const link=photoNotes[keys.at(-1)].related
+  await tap(button('换个角度看'));await caption(link)
   await tap('#readSource');await tap(button('全部出处'));await sheet('sources')
   await tap('[data-note=curve]');await note('curve')
   await tap(button('看这幅景'));await caption('curve')
@@ -82,5 +83,5 @@ await exercise('source-notes',async({p,open,tap,shot,profile,state,bounds,touch}
   await tap('[data-note=bookSide]');await note('bookSide')
   await tap(button('看这幅景'));await caption('bookSide')
   assert.deepEqual(await state(),before)
-  return {read,linked:['avenue','anniversary','curve','bookSide'],deferred:true}
+  return {read,linked:['avenue',link,'curve','bookSide'],deferred:true}
 })

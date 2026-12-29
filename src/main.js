@@ -7,8 +7,9 @@ import {makePortraitLens} from './portrait-lens.js'
 import {fromPhoto,stepPhoto} from './after-photo.js'
 import {SHOTS,setPlate} from './plan.js'
 import {photoNotes} from './photo-notes.js'
+import {courtBook} from './court-book.js'
 import {SKIES} from './light.js'
-import {places,placeById,ORIGIN,leafStop} from './places.js'
+import {places,placeById,ORIGIN,leafStop,mapStops,squareStop} from './places.js'
 import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
@@ -64,18 +65,20 @@ function message(text){
   clearTimeout(toastTimer)
   toastTimer=setTimeout(()=>{$('toast').hidden=true},3100)
 }
-let clearPrint=null
+let clearPrint=null,exhibit=null
 function releasePrint(){
   clearPrint?.()
   clearPrint=null
 }
 function close(){
+  exhibit=null
   releasePrint()
   if(dialog.open)dialog.close()
   if(!reading&&has3D&&mode!=='room')canvas.focus({preventScroll:true})
   lastFrame=performance.now();nextFrame=lastFrame;wasBusy=false;requestDraw()
 }
 function panel(chapter,title,kind){
+  exhibit=null
   releasePrint()
   walk?.release()
   reader?.release();studentView?.release()
@@ -126,6 +129,7 @@ function setMode(value){
   updateUI()
 }
 function visit(id,stamp=false){
+  if(!Object.hasOwn(placeById,id))return
   if(!state.visited.includes(id))state.visited.push(id)
   if(stamp&&!state.stamps.includes(id))state.stamps.push(id)
   storage.save()
@@ -171,7 +175,7 @@ function photo(key){
   $('shotTitle').textContent=SHOTS[key].label
   $('readSource').setAttribute('aria-label','查看'+SHOTS[key].label+'的取景出处')
   const order=Object.keys(SHOTS)
-  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
+  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':key==='xuai'?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
   $('lens').textContent=prefix+'　'+String(order.indexOf(key)+1).padStart(2,'0')+' / '+order.length
   const action=fromPhoto(key)
   const enter=$('enterShot')
@@ -212,7 +216,7 @@ function updateNear(near){
   b.hidden=!near
   b.replaceChildren()
   if(near){
-    b.innerHTML=icon(state.stamps.includes(near.id)?'book':'stamp')+'<span></span><small></small><kbd>E</kbd>'
+    b.innerHTML=icon(near.id===squareStop.id?'camera':state.stamps.includes(near.id)?'book':'stamp')+'<span></span><small></small><kbd>E</kbd>'
     b.querySelector('span').textContent=near.action
     b.querySelector('small').textContent=near.name
     $('hint').style.opacity='0'
@@ -436,8 +440,33 @@ function lapResult(lap){
   button(a,'再跑一圈',startLap,'line','walker')
   option('下一站 · 钟楼','看看两面的钟','route',()=>go(placeById.clock))
 }
+function showBoards(back){
+  panel('勖艾广场　/　小展览','自然笔记','exhibit')
+  exhibit=courtBook(paper,button,()=>{
+    back()
+    paper.querySelector('[data-boards]')?.focus()
+  })
+}
+function boardOption(back){
+  const open=option('翻看自然笔记','雨纹、叶脉、星图和山脊 · 四张原创展板','leaf',()=>showBoards(back))
+  open.dataset.boards=''
+}
+function visitSquare(){
+  panel('黄花园　/　散步途中','勖艾广场','square')
+  paragraph('有人拿两只长尾夹把风吹卷的海报夹住。树上的水滴下来，正好落在纸上画的那片叶子上。')
+  paragraph('校方 2020 年图集中，拱廊前的路两旁摆着一溜展板。这里办的是一场想象中的自然笔记展，散步时又能看见树下的长椅。','muted')
+  boardOption(visitSquare)
+  if(has3D&&!reading)button(row(),'看广场全景',()=>photo('xuai'),'solid','camera')
+  option('看图笔记','勖艾广场的取景出处','book',()=>sourceNote('xuai',visitSquare))
+  if(has3D&&!reading){
+    option('走到勖艾亭','去红柱旁坐一会儿','route',()=>go(placeById.pavilion))
+    option('去至善楼','听听下课铃','route',()=>go(placeById.hall))
+  }
+  button(row(),reading?'回到手记':'继续散步',reading?readBook:close,'line','back')
+}
 function place(p){
   if(!p)return
+  if(p.id===squareStop.id){visitSquare();return}
   visit(p.id)
   panel('黄花园　/　'+p.stamp,p.name,'place')
   paragraph(p.intro)
@@ -584,6 +613,7 @@ function journal(){
   graduationOption()
   activityLink()
   keepsakeLink()
+  if(reading)option('勖艾广场','走到拱廊前，翻看四张自然笔记','leaf',visitSquare)
   for(const p of places)option(p.name,fragment(state,p.id)?.[2]||(state.stamps.includes(p.id)?'已收集 · '+p.stamp:p.action),
     state.stamps.includes(p.id)?'check':'point',()=>place(p))
   if(storage.status!=='ok')paragraph('当前使用临时记录，关闭页面后不会写入。','muted')
@@ -608,7 +638,7 @@ function map(){
   if(!walk||reading){journal();return}
   panel('高中岛　/　散步地图','想去哪里？','map')
   const pick=paperMap(paper,walk,state,(p,quick)=>quick?jumpTo(p):go(p))
-  for(const p of places)option(p.name,walk.near===p?'就在这里':p.action,'point',()=>pick(p),walk.near===p?'book':'route')
+  for(const p of mapStops)option(p.name,walk.near===p?'就在这里':p.action,'point',()=>pick(p),walk.near===p?'book':'route')
 }
 // Notes stay local. Only deliberate visits to the cited source open a new tab.
 function photoIndex(back=journal,selected=null){
@@ -648,14 +678,16 @@ function sourceNote(key,back=null){
     a.setAttribute('aria-label',label+'，在新窗口打开')
     links.append(a)
   }
-  cite(n.href.endsWith('.jpg')?'打开原图':n.href.includes('91goodschool.com')?'查看转载图集':'查看校方图集',n.href)
-  if(n.source)cite('查看报道',n.source)
+  cite(n.href.toLowerCase().endsWith('.jpg')?'打开原图':n.href.includes('91goodschool.com')?'查看转载图集':'查看校方图集',n.href)
+  if(n.source)cite(n.source.includes('bashu.com.cn')?'查看校方图集':'查看报道',n.source)
   credit.append(title,when,links);paper.append(credit)
+  if(key==='xuai')boardOption(()=>sourceNote(key,back))
   const other=SHOTS[n.related].label
   if(back){
     option(other,'读另一幅笔记','book',()=>sourceNote(n.related,back))
     const controls=row()
-    button(controls,'回到目录',()=>photoIndex(back,key),'line','back')
+    if(back===visitSquare)button(controls,'回到广场',visitSquare,'line','back')
+    else button(controls,'回到目录',()=>photoIndex(back,key),'line','back')
     if(!reading&&has3D&&!lost)button(controls,'看这幅景',()=>photo(key),'solid','camera')
   }else{
     option(other,'换个角度看','photos',()=>photo(n.related))
@@ -829,13 +861,17 @@ function draw(){
   world.albumScale(mode==='photo'&&shotKey==='zhengxin')
   world.librarySign(mode==='photo'&&shotKey==='bookSide')
   world.squareView.show(mode==='photo'&&shotKey==='motto')
-  world.detail(camera,mode==='photo'||mode==='welcome'||mode==='stars'?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight)
+  const above=mode==='walk'&&walk.mode==='above'
+  if(world.square.frame(mode==='photo'&&shotKey==='xuai',above?walk.position:null,camera))renderer.shadowMap.needsUpdate=true
+  const still=mode==='photo'||mode==='welcome'||mode==='stars'
+  const wet=mode==='walk'&&['rain','shower'].includes(state.sky)
+  world.detail(camera,still?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight,wet)
   world.update(mode==='photo'||mode==='stars'||reduced?0:clock,mode==='photo'&&shotKey==='bodhi',mode==='photo'&&(shotKey==='anniversary'||shotKey==='festival'))
   if(mode==='walk'&&!walk.lap&&!reduced&&display.choice!=='save'&&display.level<2&&tier!=='low'&&['sun','gold','blue'].includes(state.sky)){
     leaves??=breeze(world.scene,world.palette)
     leaves.paint(walk.position,clock)
   }else leaves?.clear()
-  if(mode==='walk'&&['rain','shower'].includes(state.sky)){
+  if(wet){
     showers??=makeRain(world.scene,world.palette)
     showers.apply(renderer,camera,walk,state.sky,clock,reduced,display.choice==='save'||display.level>1)
   }else showers?.clear()
@@ -954,7 +990,7 @@ function init(launchWalk=false){
           $('prompt').hidden=true
         }else $('prompt').hidden=!walk.near
       },
-      arrived:p=>{visit(p.id);message('到了 · '+p.name)}
+      arrived:p=>{remember();visit(p.id);message('到了 · '+p.name)}
     })
     has3D=true;buffer()
     canvas.addEventListener('webglcontextlost',lostContext)
@@ -992,6 +1028,7 @@ function init(launchWalk=false){
         })
         return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
       },
+      get square(){return {posters:world.square.show,cut:world.square.cut}},
       get leaves(){return leaves?.info()||{active:false,draws:0}},
       get rain(){return {...showers?.info(),canopy:!!walk.hero.model.getObjectByName('放学的伞')?.visible}},get lesson(){return studentView?{...studentView.position,windowVisible:classroom.windowVisible}:null},get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}
@@ -1046,6 +1083,7 @@ $('more').onclick=()=>reading?journal():settings()
 $('hide').onclick=()=>body.setAttribute('data-clean','')
 canvas.addEventListener('click',()=>{if(mode==='photo'&&body.hasAttribute('data-clean'))body.removeAttribute('data-clean')})
 function dismissSheet(){
+  if(exhibit){exhibit.leave();return}
   if(dialog.dataset.kind==='yearbook'){journal();return}
   if(['source','sources'].includes(dialog.dataset.kind)){
     if(reading)journal()
@@ -1060,6 +1098,13 @@ function dismissSheet(){
   else close()
 }
 $('close').onclick=dismissSheet
+dialog.addEventListener('keydown',e=>{
+  if(!exhibit||e.altKey||e.metaKey||e.ctrlKey)return
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
+    e.preventDefault()
+    if(!e.repeat)exhibit.change(e.code==='ArrowLeft'?-1:1)
+  }
+})
 dialog.addEventListener('cancel',e=>{
   e.preventDefault()
   dismissSheet()

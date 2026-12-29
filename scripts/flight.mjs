@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {exercise} from './experience.mjs'
-import {places} from '../src/places.js'
+import {mapStops} from '../src/places.js'
 import {launch} from '../src/glide.js'
 
 await exercise('flight',async({p,open,shot,tap,state,drag,profile,height})=>{
@@ -30,7 +30,7 @@ await exercise('flight',async({p,open,shot,tap,state,drag,profile,height})=>{
     }
     return {count:r.length,problems}
   })
-  assert.equal(layout.count,places.length)
+  assert.equal(layout.count,mapStops.length)
   assert.deepEqual(layout.problems,[])
   await tap('[data-stop=album]');await p.locator('#prompt:has-text("旧照展台")').waitFor()
   await shot('model')

@@ -25,7 +25,7 @@ export function compileIndex(geometry,parts){
   geometry.setIndex(indices)
   geometry.userData.counts=levels.reverse()
 }
-export function viewDetail(root){
+export function viewDetail(root,visibility=null){
   root.updateMatrixWorld(true)
   const items=[],frustum=new T.Frustum(),projection=new T.Matrix4()
   root.traverse(obj=>{
@@ -34,16 +34,31 @@ export function viewDetail(root){
     if(!counts||obj.parent.name==='江上客船')return
     g.computeBoundingBox()
     const bounds=g.boundingBox.clone().applyMatrix4(obj.matrixWorld)
-    items.push({obj,g,bounds,counts,limit:obj.parent.userData.detailLimit??0})
+    let mobile=false
+    for(let a=obj.parent;a;a=a.parent)if(a.userData.dynamicBounds)mobile=true
+    // Wind, fading foliage and thin edge decorations can move just outside
+    // the raw geometry. Only the visibility test uses this extra allowance.
+    const padded=visibility?bounds.clone().expandByScalar(.31):null
+    items.push({obj,g,bounds,padded,counts,mobile,limit:obj.parent.userData.detailLimit??0})
   })
-  return (camera,shortEdge)=>{
-    if(shortEdge)frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-    for(const {obj,g,bounds,counts,limit} of items){
+  return (camera,shortEdge,reflection=false)=>{
+    const useMask=visibility&&!reflection
+    if(shortEdge||useMask)frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    const shadow=useMask&&visibility.shadow.getFrustum()
+    for(const {obj,g,bounds,padded,counts,mobile,limit} of items){
+      if(mobile){
+        bounds.copy(g.boundingBox).applyMatrix4(obj.matrixWorld)
+        if(padded)padded.copy(bounds).expandByScalar(.31)
+      }
       const distance=shortEdge||limit?bounds.distanceToPoint(camera.position):0
       const i=bin(Math.max(0,distance-14)*shortEdge)
-      // Three’s sphere test overdraws long walls and waterfront strips.
-      // Leave nearby trees and buildings in the shadow pass behind the player.
-      const n=(limit&&distance>limit)||(shortEdge&&distance>(obj.castShadow?62:5)&&!frustum.intersectsBox(bounds))?0:counts[i]
+      // Keep anything that can cast into the active shadow map. A reflection
+      // can include scenery outside the main camera, so keep the original
+      // broader test whenever the wet surface samples that second view.
+      const hidden=useMask?
+        (!obj.castShadow||!shadow.intersectsBox(padded))&&(!frustum.intersectsBox(padded)||visibility.blocked(camera.position,padded)):
+        shortEdge&&distance>(obj.castShadow?62:5)&&!frustum.intersectsBox(bounds)
+      const n=hidden||limit&&distance>limit?0:counts[i]
       if(g.drawRange.count!==n){
         g.setDrawRange(0,n)
         obj.visible=n>0

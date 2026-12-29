@@ -1,4 +1,4 @@
-import {launch} from './browser.mjs'
+import {launch,collectReadback,testTime} from './browser.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -14,9 +14,9 @@ const browser=await launch()
 const reports=[]
 try{
   const page=await browser.newPage({viewport:{width:1000,height:561},deviceScaleFactor:Number(process.env.DPR||1)})
-  const errors=[]
+  const diagnostics={readbacks:0},errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.warn(e)})
-  page.on('console',m=>{if(['warning','error'].includes(m.type()))console.log(m.text().slice(0,400))})
+  page.on('console',m=>{if(collectReadback(m,diagnostics))return;if(['warning','error'].includes(m.type())){console.log(m.text().slice(0,400));errors.push(m.text().slice(0,160))}})
   await page.addInitScript(()=>{window.__ISLAND_TEST__=true})
   const url=pathToFileURL(resolve('高中岛.html')).href
   for(const key of keys){
@@ -24,15 +24,15 @@ try{
     await page.setViewportSize({width,height})
     const start=performance.now()
     await page.goto(url+'#photo-'+key,{waitUntil:'load'})
-    await page.locator('body[data-ready="'+key+'"]').waitFor({state:'attached',timeout:32000})
+    await page.locator('body[data-ready="'+key+'"]').waitFor({state:'attached',timeout:testTime(32000)})
     if(!(await page.locator('body[data-clean]').count()))await page.keyboard.press('h')
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
     const stats=await page.evaluate(()=>window.__ISLAND_TEST__.stats)
     const path=dir+'/'+key+'.png'
-    await page.screenshot({path,animations:'disabled',timeout:36000})
+    await page.screenshot({path,animations:'disabled',timeout:testTime(36000)})
     const record={key,width,height,elapsedMs:Math.round(performance.now()-start),stats}
     console.log(record);reports.push(record)
   }
-  await writeFile(dir+'/capture.json',JSON.stringify({browser:browser.version(),reports,errors},null,2)+'\n')
+  await writeFile(dir+'/capture.json',JSON.stringify({browser:browser.version(),reports,errors,diagnostics},null,2)+'\n')
   if(errors.length)throw new Error(errors.join('\n'))
 }finally{await browser.close()}

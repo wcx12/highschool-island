@@ -1,4 +1,4 @@
-import {launch} from './browser.mjs'
+import {launch,collectReadback,testTime} from './browser.mjs'
 import {preview} from './serve.mjs'
 import {SAVE_KEY} from '../src/state.js'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -14,10 +14,10 @@ export async function exercise(name,play,defaults=['tiny','touch','desktop','lan
     for(const profile of process.argv.length>2?process.argv.slice(2):defaults){
       const [width,height]=sizes[profile],touch=profile!=='desktop'
       const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,locale:'zh-CN',acceptDownloads:true})
-      const errors=[],requests=[]
-      p.setDefaultTimeout(19000)
+      const diagnostics={readbacks:0},errors=[],requests=[]
+      p.setDefaultTimeout(testTime(19000))
       p.on('pageerror',e=>{errors.push(e.name);console.log(e.message)})
-      p.on('console',m=>{if(['warning','error'].includes(m.type())){errors.push(m.text().slice(0,140));console.log(m.text().slice(0,140))}})
+      p.on('console',m=>{if(collectReadback(m,diagnostics))return;if(['warning','error'].includes(m.type())){errors.push(m.text().slice(0,140));console.log(m.text().slice(0,140))}})
       p.on('request',r=>{if(!/^(data|blob):/.test(r.url())&&r.url().split('#')[0]!==url)requests.push(r.resourceType())})
       await p.addInitScript(()=>{window.__ISLAND_TEST__=true})
       const tap=async sel=>{
@@ -47,7 +47,7 @@ export async function exercise(name,play,defaults=['tiny','touch','desktop','lan
         return data.count
       }
       const open=async(hash='')=>{
-        const response=await p.goto(url+hash,{timeout:66000})
+        const response=await p.goto(url+hash,{timeout:testTime(66000)})
         if(response)assert.ok((await response.body()).equals(await readFile('dist/index.html')))
         return response
       }
@@ -70,7 +70,7 @@ export async function exercise(name,play,defaults=['tiny','touch','desktop','lan
       try{
         const result=await play({p,profile,width,height,touch,dir,url,open,tap,shot,state,bounds,drag,center})
         assert.deepEqual(errors,[]);assert.deepEqual(requests,[])
-        summaries.push({profile,viewport:[width,height],...result,errors,requests})
+        summaries.push({profile,viewport:[width,height],...result,errors,requests,diagnostics})
         console.log(profile,name,'OK')
       }catch(e){
         await shot('failure').catch(()=>{})

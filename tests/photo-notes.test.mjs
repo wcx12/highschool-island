@@ -28,11 +28,14 @@ test('outbound sources are fixed HTTPS links without tracking or credentials',()
       unique.add(link)
     }
   }
-  assert.equal(unique.size,17)
+  assert.equal(unique.size,19)
 })
 test('press credits, secondary collections, uncertain affiliation and dating are explicit',()=>{
   const keys=pred=>Object.keys(photoNotes).filter(k=>pred(photoNotes[k])).sort()
-  assert.deepEqual(keys(n=>n.source),['bodhi','gate','motto'])
+  assert.deepEqual(keys(n=>n.source?.includes('cnr.cn')),['bodhi','gate','motto'])
+  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['xuai'])
+  assert.equal(photoNotes.xuai.source,'https://bashu.com.cn/BsNew/9078')
+  assert.match(photoNotes.xuai.href,/\/files\/image\/20201004\/\d+\.JPG$/)
   for(const k of ['gate','bodhi','motto']){
     assert.match(photoNotes[k].href,/^https:\/\/mediabluk\.cnr\.cn\//)
     assert.match(photoNotes[k].source,/\/t20230912_526417442\.shtml$/)

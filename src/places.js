@@ -1,3 +1,4 @@
+import {courtAxis} from './court-link.js'
 import {trackPin} from './oval.js'
 import {galleryPoint} from './promenade.js'
 import {classPorch,albumStand} from './schoolrooms-plan.js'
@@ -56,8 +57,17 @@ export const leafStop=Object.freeze({...placeById.avenue,...entranceStop(groveVi
   name:'黄叶步道',short:'黄叶',action:'看看头顶的黄叶',photo:'leaves',
   intro:'阳光从两片叶子之间漏下来。一片已经黄透，另一片的叶脉还是绿的。',
   detail:'这幅校景的拍摄地点和日期待考。游戏把这条小路接在坡顶，和梧桐大道共用一页手记。'})
+// Side trip. It can be visited from the album or map without adding another
+// stamp, changing old collections or conflating the pavilion with the square.
+export const squareStop=Object.freeze({
+  id:'xuai',name:'勖艾广场',short:'广场',photo:'xuai',action:'翻看树下的展板',
+  x:courtAxis.x,z:courtAxis.z+16.21,yaw:0,range:8.18
+})
+export const archExit=Object.freeze({...squareStop,z:courtAxis.z-6.33,range:1.21})
+export const mapStops=[...places,squareStop]
 export function nearestPlace({x,z},onlyInRange=false){
   if(onlyInRange){
+    if(Math.abs(x-courtAxis.x)<8.18&&z>=courtAxis.z-7.72&&z<=courtAxis.z+35.14)return z<courtAxis.z-4.81?archExit:squareStop
     const {u,v}=toYard(x,z),d=groveView.z-v
     const offset=u-groveView.x-leftBank(d)
     if(d>=-.7&&d<34.5&&offset>-.1&&offset<4.4)return leafStop

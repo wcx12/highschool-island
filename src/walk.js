@@ -2,9 +2,10 @@ import * as T from 'three'
 import {thumbstick} from './joystick.js'
 import {clamp,dist,angleDelta,lerp,smooth,PI} from './math.js'
 import {groundAt} from './ground.js'
+import {underArch} from './court-link.js'
 import {makeClassmates} from './classmates.js'
 import {createStudentFactory} from './student.js'
-import {nearby,moveBody,route,obstructed} from './navigation.js'
+import {nearby,moveBody,route,followDistance} from './navigation.js'
 import {nearestPlace,ORIGIN} from './places.js'
 import {newLap,lapTick} from './lap.js'
 import {trackPin} from './oval.js'
@@ -32,6 +33,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   function preferredPitch(){
     const site=nearestPlace(p,true)
     if(mode==='follow'&&dist(p,ORIGIN)<5.43)return innerHeight<480?.179:innerWidth/innerHeight<.79?.116:.141
+    if(mode==='follow'&&site?.id==='xuai')return .094
     if(mode==='follow'&&site?.id==='quay')return -.216
     if(mode==='follow'&&site?.id==='zhixing')return .124
     if(mode==='follow'&&site?.id==='library')return .18
@@ -170,14 +172,7 @@ export function makeWalk(camera,world,canvas,hooks) {
     const c=Math.cos(pitch),s=Math.sin(pitch)
     let d=first?0:over?20*zoom:4.99*zoom
     const dx=Math.sin(yaw)*c,dz=Math.cos(yaw)*c
-    if(!first&&!over){
-      for(let i=.27;i<d;i+=.128){
-        const x=p.x+dx*i,z=p.z+dz*i,ht=originY-s*i-groundAt(x,z)
-        if(ht<.245||obstructed(x,z,.16,ht)){
-          d=Math.max(.09,i-.112);break
-        }
-      }
-    }
+    if(!first&&!over)d=followDistance(p,originY,dx,-s,dz,d)
     camera.position.set(p.x+d*dx,originY-s*d,p.z+d*dz)
     camera.rotation.set(pitch,yaw,0,'YXZ')
     camera.updateProjectionMatrix()
@@ -219,7 +214,7 @@ export function makeWalk(camera,world,canvas,hooks) {
     const y=groundAt(p.x,p.z)
     const waving=waveUntil-t
     const wave=!reduce()&&waving>0?Math.min(smooth(0,.27,waving),smooth(1.65,1.28,waving)):0
-    hero.pose({x:p.x,y,z:p.z,yaw:p.yaw,distance:travel,run:travel>dt*3.04,delta:dt,time:t,wave,rain:!lap&&hooks.story?.().sky==='shower'})
+    hero.pose({x:p.x,y,z:p.z,yaw:p.yaw,distance:travel,run:travel>dt*3.04,delta:dt,time:t,wave,rain:!lap&&hooks.story?.().sky==='shower'&&!underArch(p.x,p.z)})
     placeCamera(y,dt)
     friends.update(p,dt,t,reduce(),travel,!!lap||!!path.length)
     const next=nearestPlace(p,true)

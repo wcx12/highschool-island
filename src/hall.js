@@ -3,6 +3,7 @@ import {PI,TAU,rng,lerp} from './math.js'
 import {shade,rectUV} from './mesh.js'
 import {lightHall} from './evening.js'
 import {HALL} from './plan.js'
+import {hallBody} from './hall-view.js'
 
 const p=study.zhishan.dim
 const step=3.9, first=p.first, W=p.bay*11, face=W/2+p.end
@@ -102,7 +103,7 @@ function gallery(b){
   galleryGlass.emissive.set('#0b1115')
   b.palette.define('hall-window-panes',galleryGlass,{casts:false})
   // Deep covered galleries. Front, soffit, wall and railings are independent surfaces.
-  b.box(0,12.01,-9.3,W+1.2,24.02,12.9,'#c7b196','stone')
+  b.box(0,hallBody.h/2,hallBody.z,hallBody.w,hallBody.h,hallBody.d,'#c7b196','stone')
   for(let k=1;k<=5;k++)floorLine(b,floors[k],k-1)
   for(let i=0;i<11;i++){
     const mid=col(i+.5),outside=i<4||i>=7

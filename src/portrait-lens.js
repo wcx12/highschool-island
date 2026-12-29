@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {makeCloseLeaves,pavingTransform,plazaLight} from './plaza-light.js'
+import {squareLight} from './square-light.js'
 import {galleryLight} from './gallery-light.js'
 import {courtyardLight} from './courtyard-light.js'
 // Static telephoto view. Depth is rendered from the same walkable scene, never a photo plate.
@@ -14,7 +15,8 @@ uniform sampler2D sceneColor,sceneDepth;
 uniform vec2 pixel,focus;
 uniform float nearClip,farClip,frameScale,glare;
 uniform vec2 flare;
-uniform mat4 clipToWorld;
+uniform mat4 clipToWorld,worldToClip;
+uniform vec3 lensEye;
 uniform mat3 pavingRay;
 uniform sampler2D apertureImage;
 uniform vec3 hallBase,treeBase,air;
@@ -35,6 +37,7 @@ void main(){
   float radius=coc(center);
   vec3 color=texture2D(sceneColor,tex).rgb;
   vec2 size=pixel/pixel.y*frameScale;
+  ${squareLight}
   ${plazaLight}
   ${galleryLight}
   ${courtyardLight}
@@ -271,6 +274,7 @@ export function makePortraitLens(){
   const dim=new T.Vector2(),source=new T.Vector3()
   const uniforms={
     sceneColor:{value:null},sceneDepth:{value:null},nearClip:{value:.055},farClip:{value:740},frameScale:{value:1},glare:{value:0},
+    lensEye:{value:new T.Vector3()},worldToClip:{value:new T.Matrix4()},
     air:{value:new T.Color()},mist:{value:0},
     apertureImage:{value:null},pavingRay:{value:new T.Matrix3()},clipToWorld:{value:new T.Matrix4()},hallBase:{value:new T.Vector3()},treeBase:{value:new T.Vector3()},
     pixel:{value:new T.Vector2()},focus:{value:new T.Vector2(10.2,72)},flare:{value:new T.Vector2(.4,.96)}
@@ -297,7 +301,13 @@ export function makePortraitLens(){
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
     if(plate.lens==='plaza')pavingTransform(camera,plate,uniforms.pavingRay.value)
-    uniforms.glare.value=plate.lens==='plaza'?-4:plate.lens==='elevated'?7:plate.lens==='lateSun'?6:plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='gallery'?-3:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
+    if(plate.lens==='square'){
+      uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
+      uniforms.worldToClip.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+      uniforms.hallBase.value.fromArray(plate.base)
+      uniforms.lensEye.value.copy(camera.position).sub(uniforms.hallBase.value)
+    }
+    uniforms.glare.value=plate.lens==='square'?-5:plate.lens==='plaza'?-4:plate.lens==='elevated'?7:plate.lens==='lateSun'?6:plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='gallery'?-3:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
     if(plate.lens==='tree'||uniforms.glare.value>5.5){
       uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       uniforms.hallBase.value.fromArray(plate.base)

@@ -1,8 +1,17 @@
 import * as T from 'three'
 import {groundAt,high,toYard,grade} from './district.js'
 import {rng} from './math.js'
+import {courtAxis,archDepth,archHalf} from './court-link.js'
 
-const puddles=`
+const shelter=`
+float roofShade(vec2 p){
+  vec2 local=p-vec2(${courtAxis.x.toFixed(3)},${courtAxis.z.toFixed(3)});
+  float depth=max(local.y-.675,-local.y-${(archDepth+.36).toFixed(3)});
+  return smoothstep(-.29,.24,max(depth,abs(local.x)-${archHalf.toFixed(3)}));
+}
+`
+
+const puddles=`${shelter}
 varying vec3 wetPoint;
 uniform float wetClock;
 uniform float rainfall;
@@ -34,7 +43,7 @@ vec2 rainRing(vec2 coord){
 vec3 afterRain(vec3 original){
   vec2 p=wetPoint.xz;
   float dist=length(wetPoint-cameraPosition);
-  float fade=1.-smoothstep(18.,71.,dist);
+  float fade=(1.-smoothstep(18.,71.,dist))*roofShade(p);
   if(fade<.001)return original;
   float n=streetNoise(p*vec2(.48,.73))*.50+streetNoise(p*vec2(.97,1.29))*.27+
     streetNoise(p*2.69)*.16+streetNoise(p*6.91)*.07;
@@ -76,7 +85,7 @@ vec3 afterRain(vec3 original){
 function wetStone(surface,uniforms){
   const material=surface.clone()
   material.name='雨后的石阶'
-  material.customProgramCacheKey=()=> 'wet-stone-v1'
+  material.customProgramCacheKey=()=> 'wet-stone-v2'
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
     shader.vertexShader='varying vec3 wetPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',
@@ -86,7 +95,7 @@ function wetStone(surface,uniforms){
   }
   return material
 }
-const rainVert=`
+const rainVert=`${shelter}
   attribute vec3 fall;
   uniform float wetClock;
   uniform float wetPlane;
@@ -104,6 +113,7 @@ const rainVert=`
     vec3 rel=P-cameraPosition;
     float d=length(rel);
     opacity=(1.-smoothstep(10.,17.,d))*smoothstep(.31,1.7,d)*(.139+fall.z*.162)*(.97-tip*.76);
+    if(P.y<wetPlane+4.51)opacity*=roofShade(P.xz);
     gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
   }
 `

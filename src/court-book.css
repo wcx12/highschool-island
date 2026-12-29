@@ -1,0 +1,45 @@
+.exhibit{
+  margin:12px 0 0;display:flex;gap:clamp(14px,4vw,27px);
+  align-items:center;min-height:min(41dvh,324px)
+}
+.exhibit-paper{flex:none;width:min(29%,13dvh,112px);position:relative;isolation:isolate;transform:rotate(-1.6deg);margin-left:2px}
+.exhibit-paper canvas{display:block;width:100%;height:auto;box-shadow:0 1px 2px #37372a28,3px 8px 16px #3f3f331f}
+.exhibit-paper::before,.exhibit-paper::after{
+  content:"";position:absolute;top:-2.1%;border-radius:2px;width:14%;height:3.6%;
+  background:linear-gradient(#8d8377 5%,#464546 12% 67%,#2a2829 75%);box-shadow:0 1px 2px #162e3352
+}
+.exhibit-paper::before{left:12%}
+.exhibit-paper::after{right:12%}
+.exhibit figcaption{flex:auto;min-width:0}
+.exhibit-count{font-size:13px;color:var(--ink2)}
+.exhibit h3{font:700 clamp(18px,5.3vw,22px)/1.42 var(--serif);margin:9px 0}
+#paper .exhibit p{font:17px/1.8 var(--hand);margin:10px 0 15px}
+.exhibit-strip,.exhibit-actions{display:flex;align-items:center}
+.exhibit-strip{gap:4px}
+.exhibit-strip i{display:block;width:14px;height:5px;opacity:.4}
+.exhibit-strip .chosen{width:30px;opacity:1}
+.exhibit-actions{gap:8px;margin-top:20px}
+.exhibit-actions button{font-size:15px;padding:8px 13px}
+.exhibit-actions button:last-child{margin-left:auto}
+.exhibit-actions button:nth-child(2){flex-direction:row-reverse}
+@media(max-width:379px){
+  #sheet[data-kind=exhibit] .sheet-inner{padding-inline:16px}
+  #paper .exhibit p{font-size:16px;line-height:1.69}
+  .exhibit-actions{gap:5px}
+  .exhibit-actions button{font-size:14px;padding:7px 9px;gap:5px}
+}
+@media(max-height:510px) and (min-width:460px){
+  #sheet[data-kind=exhibit]{width:min(600px,96vw)}
+  #sheet[data-kind=exhibit] .sheet-inner{display:grid;grid-template-columns:max-content 1fr auto;align-items:center;column-gap:14px;padding:8px 18px 12px}
+  #sheet[data-kind=exhibit] header{display:contents}
+  #sheet[data-kind=exhibit] #chapter{grid-area:1/1;font-size:15px}
+  #sheet[data-kind=exhibit] #close{grid-area:1/3}
+  #sheet[data-kind=exhibit] #heading{grid-area:1/2;margin:0;font-size:21px}
+  #sheet[data-kind=exhibit] #paper{grid-column:1/-1;min-width:0}
+  .exhibit{margin-top:2px;min-height:0;gap:20px}
+  .exhibit-paper{width:min(18dvh,76px)}
+  .exhibit h3{margin:1px 0;font-size:18px}
+  #paper .exhibit p{margin:5px 0;font-size:16px;line-height:1.56}
+  .exhibit-actions{margin-top:8px}
+  .exhibit-actions button{min-height:44px}
+}

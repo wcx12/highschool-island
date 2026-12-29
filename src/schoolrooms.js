@@ -270,6 +270,7 @@ export function makeSchoolrooms(arrival){
   const mini=arrival.fork('旧相册里的正心楼',[8.55,5.334,-79.05],Y)
   heritage(mini)
   mini.group.scale.setScalar(.14)
+  mini.group.userData.dynamicBounds=true
   let open=false
   return enlarged=>{
     if(enlarged===open)return

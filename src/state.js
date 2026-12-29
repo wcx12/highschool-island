@@ -3,6 +3,7 @@ import {leafWalls,laneTrunks} from './leaf-lane-plan.js'
 import {newTrunks,shadeWalls,forecourtWalls,carWalls,smallBedWall,gatePotBounds} from './terrace-plants.js'
 import {toYard} from './district.js'
 import {free,nearby,playerRadius} from './navigation.js'
+import {currentLayout,restoreView} from './old-pose.js'
 import {cleanFragments} from './memory.js'
 export const SAVE_KEY='island.huanghuayuan.progress.v1'
 export const SKIES_ALLOWED=['sun','gold','blue','rain','shower']
@@ -61,7 +62,9 @@ export function createSave(getStore=()=>localStorage) {
     const json=storage.getItem(SAVE_KEY)
     if(json){
       const old=JSON.parse(json)
-      if(old&&old.version===1)state=normalize(old)
+      if(old&&old.version===1&&(old.layout==null||old.layout===currentLayout)){
+        state=normalize({...old,last:restoreView(old.last,old.layout)})
+      }
       else status='protected'
     }
   }catch{status='temporary'}
@@ -69,7 +72,8 @@ export function createSave(getStore=()=>localStorage) {
   function save(){
     if(status!=='ok')return false
     try{
-      const json=JSON.stringify(state)
+      // The optional layout tag is local to the walk. Postcards keep their own format.
+      const json=JSON.stringify(state.last?{...state,layout:currentLayout}:state)
       if(json!==lastRaw){storage.setItem(SAVE_KEY,json);lastRaw=json}
       return true
     }catch{status='temporary';return false}

@@ -7,7 +7,9 @@ import {makeLight} from './light.js'
 import {ground,gatewayGarden,terraceGarden} from './ground.js'
 import {buildGate} from './gate.js'
 import {mottoWall} from './plaza.js'
+import {courtWalk} from './court-walk.js'
 import {buildHall} from './hall.js'
+import {behindHall} from './hall-view.js'
 import {athletics} from './athletics.js'
 import {cityMaterials,cityWest} from './city.js'
 import {fieldBank} from './bank.js'
@@ -39,6 +41,7 @@ export function buildWorld(renderer,tier='high'){
   buildGate(arrival)
   const squareView=mottoWall(arrival)
   const lampTime=buildHall(root)
+  const square=courtWalk(root)
   const treeDisplay=heroTree(root)
   gatewayGarden(arrival)
   avenue(root)
@@ -52,7 +55,7 @@ export function buildWorld(renderer,tier='high'){
   const river=riverScene(arrival,light)
   terraceGarden(root)
   root.finish()
-  const detail=viewDetail(root.group)
+  const detail=viewDetail(root.group,{shadow:light.sun.shadow,blocked:behindHall})
   function update(t,summer=false,front=false){
     treeDisplay(front)
     tintLeaves(summer)
@@ -75,5 +78,5 @@ export function buildWorld(renderer,tier='high'){
     light.sun.shadow.dispose()
     light.sun.shadow.map=null
   }
-  return {scene,light,palette,update,dispose,detail,librarySign,albumScale,squareView}
+  return {scene,light,palette,update,dispose,detail,librarySign,albumScale,squareView,square}
 }

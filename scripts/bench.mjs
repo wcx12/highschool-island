@@ -1,4 +1,4 @@
-import {launch} from './browser.mjs'
+import {launch,collectReadback,testTime} from './browser.mjs'
 import {preview} from './serve.mjs'
 import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import {strict as assert} from 'node:assert'
@@ -15,11 +15,11 @@ try{
   for(const name of process.argv.length>2?process.argv.slice(2):['touch','desktop']){
     const [width,height,deviceScaleFactor]=modes[name],touch=!['desktop','wide'].includes(name)
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor,isMobile:touch,hasTouch:touch,locale:'zh-CN'})
-    const errors=[],requests=[]
+    const diagnostics={readbacks:0},errors=[],requests=[]
     page.on('pageerror',e=>{console.error(e.message);errors.push(e.name)})
-    page.on('console',m=>{if(['warning','error'].includes(m.type()))errors.push(m.text().slice(0,160))})
+    page.on('console',m=>{if(collectReadback(m,diagnostics))return;if(['warning','error'].includes(m.type()))errors.push(m.text().slice(0,160))})
     page.on('request',r=>{if(!r.url().startsWith('data:')&&r.url()!==url)requests.push(r.resourceType())})
-    page.setDefaultTimeout(30000)
+    page.setDefaultTimeout(testTime(30000))
     await page.addInitScript(small=>{
       window.__ISLAND_TEST__=true
       if(small)Object.defineProperty(navigator,'deviceMemory',{value:2})
@@ -27,7 +27,7 @@ try{
     if(process.env.SKY)await page.addInitScript(({key,s})=>localStorage.setItem(key,JSON.stringify(s)),
       {key:SAVE_KEY,s:{...initialState(),sky:process.env.SKY}})
     const tap=async sel=>touch?await page.locator(sel).tap():await page.locator(sel).click()
-    const response=await page.goto(url,{timeout:60000})
+    const response=await page.goto(url,{timeout:testTime(60000)})
     await page.locator('body[data-ready]').waitFor({state:'attached'})
     const first=await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(Math.round(performance.now()))))))
     assert.ok((await response.body()).equals(await readFile('dist/index.html')))
@@ -73,7 +73,7 @@ try{
       results.push({key,...result})
     }
     assert.deepEqual(errors,[]);assert.deepEqual(requests,[])
-    summaries.push({name,width,height,deviceScaleFactor,first,results,errors,requests})
+    summaries.push({name,width,height,deviceScaleFactor,first,results,errors,requests,diagnostics})
     await page.close()
   }
 }finally{

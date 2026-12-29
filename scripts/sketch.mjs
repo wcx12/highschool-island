@@ -1,7 +1,7 @@
 import {launch} from './browser.mjs'
 import {preview} from './serve.mjs'
 import {SAVE_KEY} from '../src/state.js'
-import {places} from '../src/places.js'
+import {mapStops} from '../src/places.js'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {strict as assert} from 'node:assert'
 const dir='output/playwright/'+(process.env.RUN||'tmp')
@@ -48,7 +48,7 @@ try{
       }
       return {count:nodes.length,overlap}
     })
-    assert.equal(coverage.count,places.length)
+    assert.equal(coverage.count,mapStops.length)
     assert.deepEqual(coverage.overlap,[])
     await tap('[data-stop=jingyuan]');await shot('court')
     await tap('#prompt');await shot('blank')

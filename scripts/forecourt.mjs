@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {exercise} from './experience.mjs'
 import {free} from '../src/navigation.js'
 import {entranceStop} from '../src/district.js'
+import {currentLayout} from '../src/old-pose.js'
 import {initialState,SAVE_KEY} from '../src/state.js'
 import {forecourtBeds,stationary} from '../src/terrace-plants.js'
 
@@ -23,7 +24,7 @@ await exercise('forecourt',async({p,open,tap,shot,state})=>{
     await open('#photo-gate')
     await plate('gate')
     const last=entranceStop(u,v,1.96)
-    const save={...initialState(),stamps:['motto'],visited:['motto'],last}
+    const save={...initialState(),stamps:['motto'],visited:['motto'],last,layout:currentLayout}
     await p.evaluate(({key,save})=>{
       history.replaceState(null,'','#walk')
       localStorage.setItem(key,JSON.stringify(save))

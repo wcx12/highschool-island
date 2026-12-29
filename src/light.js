@@ -69,6 +69,7 @@ void main(){
 export const SKIES={
   lateSun:{label:'至善楼 · 斜阳',zenith:'#a2b7d0',horizon:'#f0f0f4',sky:'#edf2ff',ground:'#ffefe3',ambient:1.66,beam:'#ffe6c7',brightness:3.71,glow:'#fff8ed',sun:[.92986,.34535,-.12685],mist:'#d7dafa',density:.00305,cloud:-.71,stars:0},
   ceremony:{label:'树前 · 午间',zenith:'#718eb9',horizon:'#deeafd',sky:'#ecf3ff',ground:'#e0eaf9',ambient:2.82,beam:'#fffefa',brightness:3.41,glow:'#fffbd8',sun:[-.705,1,.335],mist:'#d3e1f9',density:.00215,cloud:.09,stars:0},
+  displayDay:{label:'广场 · 云下',zenith:'#ffffff',horizon:'#faffff',sky:'#e4f5ff',ground:'#e4e6e6',ambient:3.62,beam:'#fff9df',brightness:1.95,glow:'#fbf8f4',sun:[-.51,1.06,.29],mist:'#eff7ff',density:.0046,cloud:.3,stars:0},
   highGarden:{label:'楼前 · 俯望',zenith:'#b2d3ff',horizon:'#e0fffa',sky:'#d3e9ff',ground:'#e7d4c3',ambient:1.22,beam:'#fff8d7',brightness:3.97,glow:'#fffde8',sun:[-.684,.65,-.974],mist:'#c5fff0',density:.00293,cloud:.31,stars:0},
   curveDay:{label:'弯道 · 树荫',dial:'#ac9c6e',zenith:'#436e98',horizon:'#d1e1ea',sky:'#b6cefd',ground:'#e5c9ba',ambient:.325,beam:'#ffefcf',brightness:4.69,glow:'#f4fcff',sun:[-.611,.309,1.009],mist:'#a2bbce',density:.00105,cloud:.408,stars:0},
   trackDay:{label:'直道 · 斜阳',zenith:'#a5bbd6',horizon:'#f3e6d7',sky:'#cce2fa',ground:'#e2bc8f',ambient:.654,beam:'#fff1ce',brightness:4.69,glow:'#ffe5c1',sun:[.79,1.189,.363],mist:'#f1e0d7',density:.00123,cloud:.16,stars:0},
@@ -124,6 +125,10 @@ export function makeLight(scene,renderer,palette,tier='high'){
     shadow.camera.updateProjectionMatrix()
     sun.target.position.copy(target)
     sun.position.copy(target).addScaledVector(dir,194)
+    // Make the current caster volume available before the colour pass.
+    sun.updateMatrixWorld(true)
+    sun.target.updateMatrixWorld(true)
+    shadow.updateMatrices(sun)
     renderer.shadowMap.needsUpdate=true
   }
   let mode='',rotation=0

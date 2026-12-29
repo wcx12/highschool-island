@@ -1,5 +1,6 @@
 import {exercise} from './experience.mjs'
 import {strict as assert} from 'node:assert'
+import {currentLayout} from '../src/old-pose.js'
 import {initialState,SAVE_KEY} from '../src/state.js'
 import {shadeBeds} from '../src/terrace-plants.js'
 import {free} from '../src/navigation.js'
@@ -55,7 +56,7 @@ await exercise('study-turn',async({open,p,shot,tap,state})=>{
   await plate('gate')
   const {x,z}=shadeBeds[3]
   const last={x,z,yaw:1.396}
-  const demo={...initialState(),sky:'gold',last,visited:['clock'],stamps:['clock'],laps:2,fastest:49}
+  const demo={...initialState(),sky:'gold',last,layout:currentLayout,visited:['clock'],stamps:['clock'],laps:2,fastest:49}
   await p.evaluate(({k,d})=>{
     localStorage.setItem(k,JSON.stringify(d))
     history.replaceState(null,'','#walk')
