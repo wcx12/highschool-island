@@ -124,7 +124,14 @@ export function darkroom({paper,shot,meta,button,close}){
   note.className='muted'
   note.textContent='手机也可以长按图片保存。照片只在本机生成。'
   const view=document.createElement('figure')
-  view.append(img)
+  // Keep the controls under the player's finger when an encoder finishes.
+  // Reserve the taller preview, even for very tall walk-mode captures.
+  const slot=document.createElement('div')
+  const {width:w,height:h}=shot,{inset,foot}=paperSize(w)
+  slot.className='printSlot'
+  slot.style.aspectRatio=String(Math.min(w/h,(w+2*inset)/(h+inset+foot)))
+  slot.append(img)
+  view.append(slot)
   rack.append(picker,status,save,note)
   section.append(view,rack);paper.append(section)
   const buttons=['纪念相纸','净画面'].map((name,i)=>button(picker,name,()=>show(i),'printChoice'))

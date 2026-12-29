@@ -28,7 +28,7 @@ export function shadowGarden(root){
       shrub(b,u,h+.374,v,.521,pick(.424,.633),.655,blend('#113122','#254027',leaf+pick(-.123,.21)),197+k*128+i,16)
     }
     if(k===2){
-      tree(b,0,0,0,10.056,9.614,'shade',8281,2)
+      tree(b,0,0,0,10.056,7.24,'shade',8281,2)
       for(let j=-2;j<=2;j++){
         const v=j*1.14
         b.post(.228,v,h,2.04,.064,'#453f36','bark',5,.034)
@@ -44,7 +44,9 @@ export function shadowGarden(root){
       // branches over the seating at the other side of the trunk.
       const narrow=k===0,wide=narrow&&Math.sin(a)<-.32
       const u=R*Math.cos(a)*(narrow?.482:1)+(narrow?(wide?.61:1.48):0)
-      const v=R*Math.sin(a)*(k===3?1.036:narrow?(wide?.944:.71):1.144)
+      const overCourt=k===2&&Math.sin(a)>0
+      const crossing=k===1&&Math.sin(a)>0&&Math.cos(a)>0
+      const v=R*Math.sin(a)*(overCourt?.754:crossing?.969:k===3?1.036:narrow?(wide?.944:.71):1.144)
       const rise=H*pick(.843,1.304)
       const knee=[u*.39,rise*.723,v*.412],tip=[u,rise,v]
       b.tube([0,H*.456,0],knee,R*.034,.064,'#39342a','bark',6)
@@ -53,7 +55,7 @@ export function shadowGarden(root){
         const p=[u+pick(-.52,.512),rise+pick(-.843,.426),v+pick(-.604,.67)]
         b.tube(knee,p,.037,.018,'#3b3329','bark',5)
       }
-      shrub(b,u,rise,v,R*pick(.42,.69)*(k===0?.72:1),H*pick(.27,.384),R*(narrow?(wide?.489:.306):.532),shade('#172e29',pick(.571,1.016)),2491+j+100*k,31)
+      shrub(b,u,rise,v,R*pick(.42,.69)*(k===0?.72:1),H*pick(.27,.384),R*(overCourt?.319:crossing?.447:narrow?(wide?.489:.306):.532),shade('#172e29',pick(.571,1.016)),2491+j+100*k,31)
     }
   }
 }

@@ -21,4 +21,15 @@ for(const [i,[x,z]] of courtTrees.entries()){
   const W=i<2?.73:.98,D=i<2?.71:.84
   courtWalls.push([X-W,X+W,Z-D,Z+D,.62])
 }
-export const courtStems=courtTrees.map(([x,z])=>[jia.base[0]-x,jia.base[2]-z,.235,6.2])
+export const bentTrunk=[
+  [-24.167,.333,43.562],[-24.227,1.867,43.576],[-24.27,3.222,43.542],
+  [-24.294,4.063,43.474],[-23.867,5.167,43.09],[-23.656,6.234,42.961],[-22.812,7.467,42.56]
+]
+// The extra stem and the whitewashed trunks lie entirely in existing beds.
+// The tops of the beds are low enough for the follow camera to see over.
+const [,fork]=bentTrunk
+export const courtStems=[
+  ...courtTrees.map(([x,z])=>[jia.base[0]-x,jia.base[2]-z,.235,6.2]),
+  [jia.base[0]-fork[0],jia.base[2]-fork[2],.209,4.27],
+  ...yiTrees.map(([x,z])=>[yi.base[0]-x,yi.base[2]-z,.168,3.94])
+]

@@ -27,6 +27,21 @@ function sportsPaint(palette){
   net.forceSinglePass=true
   net.map.wrapS=net.map.wrapT=T.RepeatWrapping
   net.map.anisotropy=4
+  // A screen pixel can cover several strands when viewed from the track.
+  // On multisampled buffers let covered samples carry the thread colour.
+  // Blending a second time made a few grass/mesh pixels vary between visits.
+  // Low-power contexts and single-sample photo targets still need blending.
+  let nativeSamples
+  net.onBeforeRender=renderer=>{
+    const target=renderer.getRenderTarget()
+    const coverage=target?target.samples>1:
+      (nativeSamples??=renderer.getContextAttributes()?.antialias===true)
+    if(net.alphaToCoverage===coverage)return
+    net.alphaToCoverage=coverage
+    net.blending=coverage?T.NoBlending:T.NormalBlending
+    net.alphaTest=coverage?0:.038
+    net.needsUpdate=true
+  }
   const grass=palette.illustration('pitch-grass',512,512,(g,w,h)=>{
     const random=rng(46843)
     g.fillStyle='#f9f9ec';g.fillRect(0,0,w,h)

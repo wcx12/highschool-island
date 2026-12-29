@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {Group,PerspectiveCamera,Raycaster,MeshLambertMaterial,Texture,ShaderLib,Plane,Vector3} from 'three'
+import {Group,PerspectiveCamera,Raycaster,MeshLambertMaterial,Texture,ShaderLib,NoBlending,NormalBlending,Plane,Vector3} from 'three'
 import {TRACK,outer,trackPin,lapLength,goals,onLane} from '../src/oval.js'
 import {free,canCross} from '../src/navigation.js'
 import {athletics} from '../src/athletics.js'
@@ -98,8 +98,8 @@ function course(low){
   // No DOM is needed to verify solid geometry and material uniforms.
   const palette=Object.assign(Object.create(Palette.prototype),{
     low,store:new Map(),maps:new Set(),metric:new Set(['grain']),
-    illustration(id,w,h,draw,{casts=false}={}){
-      return this.define(id,new MeshLambertMaterial({map:new Texture()}),{casts})
+    illustration(id,w,h,draw,{casts=false,cut=.32}={}){
+      return this.define(id,new MeshLambertMaterial({map:new Texture(),alphaTest:cut}),{casts})
     }
   })
   palette.illustration('grain')
@@ -107,6 +107,33 @@ function course(low){
   const group=name=>b.group.getObjectByName(name)
   return {b,palette,change,group}
 }
+test('Net coverage follows the active buffer without touching the other pitch surfaces',()=>{
+  for(const native of [true,false]){
+    const {palette}=course(!native)
+    const net=palette.get('goal-net'),tex=net.map,grass=palette.get('pitch-grass')
+    const grassVersion=grass.version
+    let target=null,queries=0
+    const renderer={
+      getContextAttributes:()=>{queries++;return {antialias:native}},
+      getRenderTarget:()=>target
+    }
+    for(const samples of [null,4,4,0,null,0,1,8,null]){
+      target=samples==null?null:{samples}
+      const coverage=samples==null?native:samples>1
+      net.onBeforeRender(renderer)
+      assert.equal(net.alphaToCoverage,coverage)
+      assert.equal(net.blending,coverage?NoBlending:NormalBlending)
+      assert.equal(net.alphaTest,coverage?0:.038)
+      assert.equal(net.depthWrite,false)
+      assert.equal(net.map,tex)
+      const version=net.version
+      net.onBeforeRender(renderer)
+      assert.equal(net.version,version)
+      assert.equal(grass.version,grassVersion)
+    }
+    assert.equal(queries,1)
+  }
+})
 test('Temporary frames, stripe and low-angle light reset before a lap, on both tiers',()=>{
   const original={...trackPin},length=lapLength
   for(const low of [true,false]){

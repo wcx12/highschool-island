@@ -15,7 +15,8 @@ export async function downloadPlate(key,{p,tap,dir,profile,verify}){
   await tap('#printPicture')
   await p.locator('#sheet[open][data-kind=print]').waitFor()
   await tap('.printChoice:last-child')
-  await p.locator('#savePrint[href]').waitFor()
+  await p.locator('.printChoice:last-child[aria-pressed=true]').waitFor()
+  await p.locator('#savePrint[href][download="huanghuayuan-'+key+'.png"]').waitFor()
   const [download]=await Promise.all([p.waitForEvent('download'),tap('#savePrint')])
   const file='huanghuayuan-'+key+'.png'
   assert.equal(download.suggestedFilename(),file)

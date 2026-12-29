@@ -28,7 +28,21 @@ test('outbound sources are fixed HTTPS links without tracking or credentials',()
       unique.add(link)
     }
   }
-  assert.equal(unique.size,28)
+  assert.equal(unique.size,30)
+})
+test('Jingyuan page and image dates stay separate and each study leads to the other',()=>{
+  const {jia,yi}=photoNotes
+  assert.equal(jia.source,'https://bashu.com.cn/BsNew/8992')
+  assert.equal(jia.source,yi.source)
+  assert.equal(jia.related,'yi')
+  assert.equal(yi.related,'jia')
+  assert.match(jia.href,/\/up\/img\/20110414\d+\.jpg$/)
+  assert.match(yi.href,/\/files\/image\/20230914\/\d+\.jpg$/)
+  assert.match(jia.when,/2011 年 4 月 14 日.*拍摄日待考/)
+  assert.match(yi.when,/2011 年.*文件路径含 2023 年.*拍摄日待考/)
+  assert.match(jia.seen,/竖排.*甲/)
+  assert.match(yi.seen,/横排.*乙/)
+  assert.match(yi.limit,/楼间距/)
 })
 test('The two field sources credit both the photo and its page with distinct dates',()=>{
   for(const [key,code,dates] of [['curve',9002,/2018.*上午.*2019/],['straight',8994,/2013.*下午.*2011/]]){
@@ -44,7 +58,7 @@ test('The two field sources credit both the photo and its page with distinct dat
 test('press credits, secondary collections, uncertain affiliation and dating are explicit',()=>{
   const keys=pred=>Object.keys(photoNotes).filter(k=>pred(photoNotes[k])).sort()
   assert.deepEqual(keys(n=>n.source?.includes('cnr.cn')),['bodhi','gate','motto'])
-  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['avenue','bookSide','curve','drizzle','lantern','pavilion','reverse','row','straight','xuai'])
+  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['avenue','bookSide','curve','drizzle','jia','lantern','pavilion','reverse','row','straight','xuai','yi'])
   assert.equal(photoNotes.pavilion.source,'https://bashu.com.cn/BsNew/8990')
   assert.equal(photoNotes.pavilion.href,'https://bashu.com.cn/up/img/20110414145239752264.jpg')
   assert.match(photoNotes.pavilion.when,/页面标注 2011 年 4 月 14 日.*未注明拍摄日/)

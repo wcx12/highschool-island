@@ -1,9 +1,10 @@
+import {courtName} from './jingyuan-script.js'
 import {autumnGrove} from './jingyuan-trees.js'
 import {jia,yi,yiTrees} from './jingyuan-plan.js'
 import {PI,rng,TAU} from './math.js'
 import {shade,rectUV} from './mesh.js'
 import {stoneTex} from './paint.js'
-import {tree,shrub} from './trees.js'
+import {shrub} from './trees.js'
 
 const stone='#e3d8ca',cream='#f7e7d0',shadow='#957e67',plinth='#544b48',slate='#354254'
 function railingMat(palette){
@@ -42,10 +43,6 @@ function backPlane(b,center,width,depth,height,z=-1.61){
     b.box(x,height*.46,z-depth-.06,1.61,height*.86,.28,'#ac9b83','stone')
     b.panel(x,height*.46,z-depth-.211,.85,height*.77,'#52473f','grain',PI)
   }
-}
-function word(b,text,x,y,z,s,ink,span=s){
-  const label=b.palette.label(text,{ink,shadow:true,style:'kai',weight:400})
-  b.panel(x,y,z,span*1.19,s*1.22,'#ffffff',label)
 }
 function wingYi(root){
   const {dim:d,base}=yi
@@ -112,8 +109,7 @@ function wingYi(root){
       b.box(x,y-d.head+.135,.128,clear+.21,.19,.171,'#ad9678','grain')
     }
   }
-  for(const [i,c] of [...'静远楼'].entries())word(b,c,-2.23+1.75*i,cap-2.15,.103,1.51,'#4b443e')
-  word(b,'乙',2.69,cap-2.25,.108,1.03,'#4b443e')
+  courtName(b,'yi')
   b.contact(0,.006,1.03,total+3.48,6.11,1,true)
   b.box(0,.98,2.38,total,.32,.131,'#383630','raised')
   for(let i=-6;i<=6;i++)b.panel(i*4.19,.613,2.38,4.18,1.153,'#564d48',rail)
@@ -144,7 +140,7 @@ function wingJia(root){
   const cap=lo+d.capY,band=lo+d.bandY
   const back=10.29
   const rail=railingMat(b.palette)
-  const mat='base',clad='#dbd9d5',snow='#ddd8d2',blue='#414f66'
+  const mat='base',clad='#d8d4d0',snow='#eee1d9',blue='#385584'
   // Walk along the visible chamfer. The return and the roof depth are interpreted.
   function course(y,H,reach,col,material,full=false){
     const points=[[-a-reach,-back],[-a-reach,-a],[0,reach],[full?end+reach:w,reach]]
@@ -170,56 +166,105 @@ function wingJia(root){
   b.box(.033,cap*.49,-back+.09,6.198,cap*.98,.47,'#b8ae9f','base')
   b.box(w-.146,band/2,-2.915,.319,band,5.815,snow,'stone')
   b.box(w-.137,band+(cap-band)/2,-2.915,.303,cap-band,5.815,blue,'base')
-  for(const [rise,H,reach,color] of [[-.18,.22,.172,'#c7baaa'],[.04,.121,.206,'#b3a192'],[.161,.213,.13,'#d6cdbf'],[.374,.342,.174,'#eee3d3']]){
+  for(const [rise,H,reach,color] of [[-.228,.219,.172,'#c7baaa'],[-.009,.121,.206,'#b3a192'],[.112,.215,.13,'#d6cdbf'],[.327,.342,.174,'#eee3d3']]){
     course(band+rise,H,reach,color,'grain')
   }
   course(cap-.923,.83,d.canopy,blue,'metal',true)
   course(cap-.093,.132,d.canopy+.072,'#9ba8b3','raised',true)
   b.box((end+w)/2,cap-.564,-back*.5,end-w,.83,back,blue,'metal')
+  b.box(w-.095,band*.5,.127,.309,band,.261,'#ddd9d1','stone')
+  b.box(w+.017,(cap+band)/2,.092,.081,cap-band,.178,'#506994','grain')
+  b.box(w-.45,band*.5,.047,.059,band,.092,'#c1bcb4','grain')
+  b.box(w-.536,band*.5,.031,.037,band,.058,'#e4dfd6','stone')
+  b.box(w-.024,band*.5,.059,.143,band,.155,'#c1b4ab','grain')
   for(let i=-3;i<=6;i++){
-    const y=lo+i*d.floor
-    const col=i<5?clad:blue
-    const x=-a-.019,z=-a-d.sideZ,H=d.sideH,Y=y+d.sill+H/2
-    b.panel(x,Y,z,d.window,H,'#779097','window',-PI/2)
-    for(let j=0;j<=6;j++)b.box(x-.023,Y,z+d.window*(j/6-.5),.037,H,.046,'#c2caca','raised')
+    const y=lo+i*d.floor+.087-.007*i
+    const x=-a-.019,z=-a-d.sideZ+.048,H=d.sideH,Y=y+d.sill+H/2-.07
+    b.panel(x,Y,z,d.window,H,'#526478','window',-PI/2)
+    b.box(x-.031,Y+H/2,z,.053,.065,d.window+.138,'#6c625b','grain')
+    for(let j=0;j<=6;j++)b.box(x-.023,Y,z+d.window*(j/6-.5),.037,H,.036,'#949bac','raised')
     b.box(x-.027,Y+.052,z,.033,.064,d.window,'#ede5de','raised')
     const color=i>=6?blue:snow
-    b.box((w+end)*.5,y+d.rim*.5,-.945,end-w,d.rim,2.105,color,'stone')
-    for(const [t,deep,height,c] of [[.76,.138,.064,'#806e60'],[.93,.164,.08,'#9d938a'],[.64,.17,.062,color]]){
+    const L=w+.064,Z=.129
+    b.box((L+end)*.5,y+d.rim*.5,-.94,end-L,d.rim,2.138,color,'stone',{mask:31,shade:[1.319,1.319,1.137,1.137]})
+    b.quad([L,y,-2.009],[end,y,-2.009],[end,y,Z],[L,y,Z],i<6?'#817364':'#344463','grain',rectUV(end-L,2.138),[0,-1,0],[.53,.53,1.076,1.076])
+    for(const [t,deep,height,c] of [[.65,.135,.041,'#644c41'],[.917,.154,.055,'#69544c'],[.598,.17,.044,color]]){
       b.box((w+end)*.5,y+d.rim*t,deep,end-w,height,.079,c,'grain')
     }
     for(let j=-1;j<=n;j++){
-      const left=j<0?w:bay(j)+.24,right=j===n?end:bay(j+1)-.24
+      const left=j<0?w:bay(j)+.399,right=j===n?end:bay(j+1)-.425
       const mid=(left+right)/2,width=right-left
-      b.panel(mid,y+d.rim+.468,.037,width,.969,'#a7a7a7',rail)
-      b.box(mid,y+d.rim+.933,.039,width,.05,.07,'#444247','metal')
-      b.box(mid,y+d.rim+.075,.04,width,.089,.076,'#c3bca9','metal')
-      b.panel(mid,y+d.rim+1.13,-1.81,width-.431,1.57,i<5?'#8a989c':'#47586c','window')
-      if(j>=0&&j<n){
-        b.box(mid,y+d.rim+1.13,-1.744,.093,1.695,.109,'#c5bdb2','grain')
-        b.box(mid,y+2.861,-1.731,width-.37,.258,.196,'#99918a','plain')
+      // A returned edge against a thin shadow beneath each projecting slab.
+      b.panel(mid,y+d.rim+.452,.045,width,.948,'#a69b93',rail)
+      b.box(mid,y+d.rim+.909,.059,width,.051,.076,'#352f37','metal')
+      b.box(mid,y+d.rim+.069,.06,width,.061,.078,'#e0dad1','metal')
+      b.box(mid,y+d.rim+.792,.06,width,.021,.026,'#7f6854')
+      // Layered opaque panes and a muted patch of cloth on the outside.
+      // All accents are invented. There is no view into a real room.
+      const c=i<5?'#2f485b':'#324358'
+      const tint=shade(c,.551+.176*((i*5+26+3*j)%4))
+      const z=-1.088
+      b.panel(mid,y+1.964,z,width-.127,2.175,tint,'window')
+      b.panel(mid,y+1.526,z+.022,width-.173,1.179,
+        j<0?'#435563':i>=5?'#506991':'#c3b195','grain',0,null,[1.13,1.26,.52,.624])
+      b.panel(mid+.266,y+1.441,z+.041,Math.min(1.476,width*.65),.565,'#32526a','window')
+      b.box(mid,y+2.448,z+.047,width-.083,.082,.25,'#514841','grain')
+      b.box(mid,y+2.577,z+.05,width-.065,.055,.259,'#737b72','grain')
+      b.box(mid+.32,y+1.466,z+.065,.055,1.13,.074,'#594f40','grain')
+      b.box(mid,y+2.545,z+.717,width-.101,.025,.053,'#454249','metal')
+      if(j<n){
+        const swatches=['#20383b','#740c24','#141c29','#21465c','#aab2a8','#263f46','#2c1f1b']
+        for(let k=0;k<3;k++){
+          const u=(j*7+i*3+26+k*11)%19
+          const lime=j<0&&i===2&&k===1
+          if(!lime&&(u%4===3||j===-1&&k===0))continue
+          const X=lime?4.565:mid+(.308+.271*k-.5)*width+.015*(u-9)
+          const top=y+2.549-.001*u,base=y+2.27-.017*u
+          const color=lime?'#a7eb11':swatches[u%7]
+          const Z=z+.724
+          const a=lime?.16:.12,c=lime?.11:.019*Math.sin(u)
+          b.quad([X-a-c,base,Z+.034],[X+a-c,base-.035,Z-.025],
+            [X+a,top,Z],[X-a,top,Z],color,'both',null,[0,0,1],[1.24,1.04,.394,.827])
+          b.quad([X-c,base-.01,Z+.041],[X+a-c,base-.035,Z],
+            [X+a,top,Z+.013],[X,top,Z+.019],shade(color,.44),'both',null,[0,0,1])
+        }
       }
     }
   }
   for(let j=0;j<=n;j++){
     const x=bay(j)
     for(const [start,h,col] of [[0,band,snow],[band,cap-band,blue]]){
-      b.box(x,start+h/2,-.824,.674,h,2.09,col,j===n?'base':'stone')
-      for(const s of [-1,1])b.box(x+s*.269,start+h/2,.24,.084,h,.116,shade(col,.81),'grain')
+      b.box(x,start+h/2,-.824,1.026,h,2.09,col,j===n?'base':'stone',{mask:55})
+      const left=x-.513
+      b.quad([left,start,-1.869],[left,start,.221],[left,start+h,.221],[left,start+h,-1.869],
+        col,'base',rectUV(2.09,h),[-1,0,0],[.261,1.138,1.089,.29])
+      for(const s of [-1,1]){
+        b.box(x+s*.162,start+h/2,.242,.042,h,.116,shade(col,.341),'grain')
+        b.box(x+s*.365,start+h/2,.139,.326,h,.22,col,'base')
+        b.box(x+s*.533,start+h/2,.16,.051,h,.202,shade(col,.857),'grain')
+      }
     }
-    b.box(x,band+.095,-.811,.875,.794,2.317,'#d0c9bb','base')
+    b.box(x,band+.095,-.811,1.155,.794,2.317,'#d0c9bb','base')
   }
   b.box(end-.111,cap/2,-.99,.43,cap,2.164,'#ccc0ad','stone')
   b.box((w+end)*.5,1.364,-.173,end-w,2.724,.63,'#7a6c5e','base')
-  for(const [i,c] of [...'静远楼甲'].entries()){
-    const y=d.letterY-d.spacing*(i===3?2.873:i)
-    word(b,c,d.letterX,y,.053,i===3?.605:1.19,'#354267')
-  }
+  courtName(b,'jia')
   b.contact((end-a)/2,.004,.72,end+a+3.32,6.422,.92,true)
-  // A low, cool-toned return partially visible at the left edge.
-  b.box(-5.47,6.234,-4.422,4.91,12.47,5.7,'#657895','stone')
-  b.box(-5.47,12.21,-4.41,5.42,.41,6.26,'#3e485a','metal')
-  b.box(-5.47,11.316,-4.41,5.12,.16,5.86,'#3a4859','metal')
+  // Only the lip and a narrow patch of slate blue appear beyond the leaves.
+  // Complete it as a shallow volume, without inventing a connecting corridor.
+  b.box(-5.592,7.439,-1.352,4.894,14.878,5.72,'#4574b1','base')
+  b.box(-5.532,15.198,-1.093,5.46,.302,6.186,'#283d61','metal')
+  b.box(-5.578,14.909,-1.182,5.162,.191,5.853,'#3a5070','grain')
+  b.box(-5.553,14.394,-1.135,5.166,.121,5.725,'#334667','metal')
+  b.box(-5.568,15.367,-1.094,5.54,.058,6.247,'#5f7392','raised')
+  for(let i=0;i<5;i++){
+    const x=-3.187-i*1.114
+    b.box(x,7.19,1.524,.025,14.276,.018,'#314e79','grain')
+  }
+  for(let i=0;i<18;i++)b.box(-5.587,.323+.791*i,1.522,4.894,.014,.023,'#395980','grain')
+  b.box(-1.947,6.897,-.983,2.242,13.795,2.053,'#c1b9a6','stone')
+  b.box(-1.98,13.827,-.927,2.44,.129,2.111,'#a8a39c','grain')
+  b.box(-1.932,13.673,-.908,2.202,.115,2.123,'#797063','grain')
 }
 
 export function courtyard(root){wingYi(root);wingJia(root);return autumnGrove(root)}

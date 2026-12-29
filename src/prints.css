@@ -4,7 +4,8 @@ body[data-mode=photo] .topbar{gap:10px}
 #sheet[data-kind=print] #heading{font-size:clamp(21px,3vw,28px);margin:0 0 14px}
 #sheet[data-kind=print] #close{width:44px;height:44px}
 .proof figure{margin:0 auto;display:grid;place-items:center;min-height:125px;border-radius:12px;background:#d7dacd;padding:13px 15px}
-#paper .proof img{width:auto;height:auto;max-width:100%;max-height:clamp(160px,42dvh,470px);box-shadow:0 4px 18px #2a392d33;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+.printSlot{width:100%;position:relative;max-height:clamp(160px,42dvh,470px)}
+#paper .proof img{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:100%;max-height:100%;box-shadow:0 4px 18px #2a392d33;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
 .printTools{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:center}
 .printTools [role=group]{display:flex;gap:4px;padding:4px;margin:14px 0 4px;background:#e7e8d9;grid-column:1/-1;border-radius:24px}
 .printChoice{flex:1;min-height:44px;border-radius:24px;font-size:15px}
@@ -20,7 +21,7 @@ body[data-mode=photo] .topbar{gap:10px}
   body[data-mode=photo] .topbar .pill{padding:0 11px;gap:5px;font-size:13px}
   #sheet[data-kind=print]{width:calc(100% - 20px);max-height:95dvh}
   #sheet[data-kind=print] .sheet-inner{padding:11px 15px 18px}
-  #paper .proof img{max-height:clamp(136px,calc(100dvh - 375px),410px)}
+  .printSlot{max-height:clamp(136px,calc(100dvh - 375px),410px)}
   .proof figure{padding:10px}
   .printAgain{gap:5px;font-size:13px}
   #paper .printTools p.muted{font-size:12px}
@@ -33,7 +34,7 @@ body[data-mode=photo] .topbar{gap:10px}
   #sheet[data-kind=print] #chapter{font-size:13px}
   .proof{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,33vw,280px);gap:10px;align-items:center}
   .proof figure{padding:7px;width:100%}
-  #paper .proof img{max-height:calc(94dvh - 94px)}
+  .printSlot{max-height:calc(94dvh - 94px)}
   .printTools{gap:4px}
   .printTools [role=group]{margin-top:0}
   #paper .printTools p.muted{font-size:12px}

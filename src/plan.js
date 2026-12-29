@@ -36,7 +36,7 @@ export const SHOTS={
     lens:'gallery',depth:[16,11],glow:[promenade.x+1.7,high+6.2,promenade.z-1.46]},
   pavilion:{title:'午休的木靠背',label:'勖艾亭',camera:pad.camera,base:[pad.x,high+pad.lift,pad.z],arrival:true,focus:yardFocus(pad.x,high+3,pad.z,16.7),sky:'garden',lens:true,depth:[10.13,82],glow:yardVector(pad.x-1.49,high+pad.lift+7.19,pad.z-5.8)},
   jia:{...courtShot(jia,'静远楼甲','叶缝里的光','haze'),lens:'glare',
-    glow:[jia.base[0]+21.352,high+21.313,jia.base[2]-17.575]},
+    glow:[jia.base[0]+22.204,high+22.157,jia.base[2]-17.575]},
   yi:courtShot(yi,'静远楼乙','一排圆树','square'),
   nocturne:{title:'自习课的灯',label:'钟楼夜色',camera:night,base:HALL,focus:[37,25,-191,38],sky:'noir',lens:'night'},
   ...libraryShots,...studyShots,

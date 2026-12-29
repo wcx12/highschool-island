@@ -86,7 +86,9 @@
 
 在[最后一节课](https://wcx12.github.io/highschool-island/#classroom)从后排走到窗边，或者在地图到“至善楼”，点“走进教室”。窗外能看到同一棵菩提树。点桌面拆纸条，可以直接去投篮、还书或撑伞下楼。点黑板或“值日”，用手擦去粉笔字，留下“明天见”等三种留言中的一句。阅读版从至善楼也能值日。教室是想象空间，座位、黑板内容、窗景方位与人物故事均为创作。电脑按 C 换位置，E 拆纸条，F 值日，Esc 回楼下。
 
-[静远楼甲](https://wcx12.github.io/highschool-island/#photo-jia)和[静远楼乙](https://wcx12.github.io/highschool-island/#photo-yi)的外观分别参考[校方两幅照片](https://bashu.com.cn/BsNew/8992)。在地图选择“静远”可给写生簿上色。画好以后点击“夹进手记”，下次可以在手记里重看、改色或保存为 PNG。庭院布置与楼间关系为游戏创作。
+在[静远楼甲](https://wcx12.github.io/highschool-island/#photo-jia)的黄叶下找找竖写楼名末尾的小“甲”，再从“取景出处”里选择“换个角度看”，到[静远楼乙](https://wcx12.github.io/highschool-island/#photo-yi)找找横写的“乙”。两处都能点“去庭院”走到写生簿前。画好以后点击“夹进手记”，下次可以重看、改色或保存为 PNG。
+
+[校方页面](https://bashu.com.cn/BsNew/8992)的日期是 2011 年 4 月 14 日，乙楼照片的文件路径含 2023 年。实际拍摄日期都待考。两幅取景分别参考各自的照片，庭院布置、楼间关系和枝叶深度为游戏创作。
 
 从地图点“借书”，可以在[图书馆](https://wcx12.github.io/highschool-island/#photo-bookFront)外散步，也能走进[阅览室](https://wcx12.github.io/highschool-island/#photo-readingHall)。轻点书架或桌面，借一本游戏里的书。到至善楼打开“还书”纸条，会读到同桌留在第 103 页的铅笔印。三本书与这段故事均为虚构。场景按[学校公开图片](https://bashu.com.cn/BsNew/9000)取材，室内是独立的想象空间。
 
@@ -167,6 +169,8 @@ npm run test:cards
 | 鹿鸣广场取景、走到墙前选字、旧记录与画面切换 | `plaza` |
 | 雨后取景、临时布景收放、两种下载和走到廊下 | `drizzle` |
 | 图书馆两组馆名、出处切换、下载净画面、步行到馆与阅览室往返 | `book-views` |
+| 静远楼甲乙、换季回看、净画面下载、步行和写生重载 | `court-views` |
+| 冲印时按钮位置、连续切换、生成失败重试、提前关闭 | `print-race` |
 | 勖艾亭取景、出处、净画面下载、枝条避让和旧位置重载 | `pavilion-views` |
 | 直道、弯道、出处切换、下载净画面、回到起点、暂停和旧成绩 | `track-views` |
 | 走过勖艾广场、雨中穿拱、展板阅读与旧版站位恢复 | `xuai`、`arch-weather`、`exhibit`、`legacy-save` |

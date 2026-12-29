@@ -164,7 +164,7 @@ export function makeLight(scene,renderer,palette,tier='high'){
     uniforms.sun.value.copy(dir)
     uniforms.cloudiness.value=s.cloud
     uniforms.fieldDay.value=name==='curveDay'?1:name==='trackDay'?-1:0
-    if(palette.leafBacklight)palette.leafBacklight.value=name==='curveDay'?(s.backlight??1.421):0
+    if(palette.leafBacklight)palette.leafBacklight.value=name==='curveDay'?(s.backlight??1.421):name==='haze'?3.16:0
     if(palette.dialContrast)palette.dialContrast.value=name==='curveDay'?1:0
     uniforms.fair.value=name==='gate'?1:name==='reverse'?-1:0
     uniforms.skyEast.value.set(Math.cos(turn),-Math.sin(turn))

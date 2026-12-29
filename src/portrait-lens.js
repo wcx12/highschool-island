@@ -6,6 +6,7 @@ import {gateTransform,lanternFragment} from './lantern-light.js'
 import {drizzleFragment} from './drizzle-light.js'
 import {galleryLight} from './gallery-light.js'
 import {frontLight} from './front-light.js'
+import {groveLight} from './jingyuan-light.js'
 import {courtyardLight} from './courtyard-light.js'
 // Static telephoto view. Depth is rendered from the same walkable scene, never a photo plate.
 const vertex=`
@@ -293,17 +294,7 @@ void main(){
       color+=.006;
     }
   }else if(glare>.5){
-    // Veiling glare and two broad lens reflections in the backlit courtyard.
-    vec2 ref=(.5-flare)/size;
-    vec2 g=q-ref*.818;
-    vec2 h=q-ref*.64;
-    color*=vec3(.879,.915,.954);
-    float leaf=1.-smoothstep(16.,47.,center);
-    color=mix(color,color*vec3(1.5,1.37,.31),leaf);
-    color+=vec3(.96,.89,.314)*(.402*exp(-d*6.8)+.034*exp(-d*d*3.84));
-    color+=vec3(.419,.534,.714)*.94*exp(-dot(h,h)*27.);
-    color+=vec3(.98,.874,.348)*.274*exp(-dot(g,g)*169.);
-    color+=vec3(.106,.148,.226)*exp(-dot(q-ref*.367,q-ref*.367)*59.);
+    ${groveLight}
   }else{
     // The narrow horizontal reflections track the light in the tree,
     // even when a phone letterboxes the view. Leaf colour is computed
@@ -383,7 +374,7 @@ export function makePortraitLens(){
       mesh.material=drizzle
     }else mesh.material=material
     if(plate.lens==='plaza')pavingTransform(camera,plate,uniforms.pavingRay.value)
-    if(plate.lens==='square'||plate.lens==='drizzle'){
+    if(plate.lens==='square'||plate.lens==='drizzle'||plate.lens==='glare'){
       uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       uniforms.worldToClip.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
       uniforms.hallBase.value.fromArray(plate.base)
