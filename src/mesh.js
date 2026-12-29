@@ -41,7 +41,7 @@ class Sheet {
     if(!Number.isFinite(a[0]+a[1]+a[2]+b[0]+b[1]+b[2]+c[0]+c[1]+c[2]+d[0]+d[1]+d[2]))throw new Error('Invalid vertex '+JSON.stringify({a,b,c,d,col}))
     const base=this.p.length/3
     corners(this.p,a,b,c,d)
-    const n=N||unit(cross(sub(b,a),sub(c,a)))
+    const n=N||unit(a===b?cross(sub(c,a),sub(d,a)):cross(sub(b,a),sub(c,a)))
     if(Array.isArray(n[0]))corners(this.n,n[0],n[1],n[2],n[3])
     else corners(this.n,n,n,n,n)
     const ink=pigment(col)
@@ -55,7 +55,8 @@ class Sheet {
       this.uv.push(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7])
     }
     const indices=this.parts[bin(part)]??=[]
-    indices.push(base,base+1,base+2)
+    if(a!==b)indices.push(base,base+1,base+2)
+    else this.missing.push(base+1)
     if(c!==d)indices.push(base,base+2,base+3)
     else this.missing.push(base+3)
     this.quads++
@@ -186,6 +187,15 @@ export class Batch {
   orb(x,y,z,rx,ry,rz,col,mat='plain',nx=9,ny=6,distort=0){
     const rows=[]
     for(let j=0;j<=ny;j++){
+      // The polar ring is a single point. Share its exact position so the
+      // sheet emits one triangle per sector, while retaining separate UVs
+      // on the surviving corners (including the longitudinal seam).
+      if(j===0||j===ny){
+        const ySign=j?1:-1
+        const pole={p:[x,y+ry*ySign,z],n:[0,ySign,0]}
+        rows.push(Array(nx).fill(pole))
+        continue
+      }
       const theta=PI*j/ny-PI/2, row=[]
       for(let i=0;i<nx;i++){
         const angle=TAU*(i+j%2*.39)/nx

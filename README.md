@@ -172,6 +172,7 @@ npm run test:cards
 | 长廊尽头上坡、沿斜墙行走、切换俯视与两次重载 | `gallery-return` |
 | 固定机位回拍、相纸下载、室内外和自由取景 | `capture`、`prints` |
 | 画质、上下文恢复、取景后恢复分辨率和转镜性能 | `display`、`adapt`、`bench` |
+| 同一位置和朝向的场景裁剪前后对照，含雨天倒影缓冲区 | `culling` |
 | 活动页、印章、虚构同学、亭子休息 | `activities`、`keepsakes`、`friends`、`quiet` |
 | 落叶、黄叶路、雨伞和低动态设置 | `breeze`、`leaf-lane`、`rain` |
 | 黑板值日、借阅、写生和星图 | `lesson`、`library`、`sketch`、`stars` |
@@ -180,5 +181,9 @@ npm run test:cards
 | 下载虚构示例卡，跳到大学岛正式手记，预览、取消、确认、重载和去重 | `transfer`（需要联网，使用独立的浏览器环境） |
 
 运行 `photo-walk` 时设置环境变量 `ALL_PATHS=yes`，或运行 `prints` 时设置 `ALL_PRINTS=yes`，可遍历全部 26 幅取景。
+
+`node scripts/culling.mjs touch desktop tiny landscape wide` 在 18 处位置用跟随、第一人称和俯视三种镜头比较像素与三角形数量。每个镜头默认取四个朝向，设置环境变量 `ANGLES=12` 可改为十二个。测试以同一份场景的完整绘制为基准，只在阴影贴图还能沿用时裁剪。雨天同时检查实际生成的倒影。
+
+用 `node scripts/bench.mjs saving crisp` 在触屏模拟中从游戏菜单选择省电或清晰，逐站转镜。`touch` 和 `economy` 都使用自动设置，后者把浏览器报告的设备内存设为 2 GiB。脚本记录实际画幅、帧间隔和绘制量。电脑上模拟的帧率不能代表相应手机的表现。
 
 提交到 main 后，GitHub Actions 在干净环境中执行测试与构建，并用项目子路径检查页面和存档。仅部署静态构建目录。渲染使用 Three.js，授权声明随 HTML 保留。

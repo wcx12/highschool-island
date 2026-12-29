@@ -6,7 +6,9 @@ import {SAVE_KEY,initialState} from '../src/state.js'
 import {mapStops} from '../src/places.js'
 const dir='output/playwright/'+(process.env.RUN||'tmp')
 await mkdir(dir,{recursive:true})
-const modes={desktop:[1366,768,1],touch:[390,844,3],economy:[390,844,3],tiny:[320,568,2],landscape:[844,390,3],wide:[1920,1080,2]}
+const modes={desktop:[1366,768,1],touch:[390,844,3],economy:[390,844,3],saving:[390,844,3],crisp:[390,844,3],tiny:[320,568,2],landscape:[844,390,3],wide:[1920,1080,2]}
+const frames=Number(process.env.FRAMES||40)
+assert.ok(Number.isSafeInteger(frames)&&frames>0)
 const sites=mapStops.map(p=>p.id)
 const points=process.env.STOPS?.trim().split(/\s+/)||sites
 for(const key of points)if(key!=='leaves'&&!sites.includes(key))throw Error('Unknown location '+key)
@@ -28,12 +30,25 @@ try{
     },name==='economy')
     if(process.env.SKY)await page.addInitScript(({key,s})=>localStorage.setItem(key,JSON.stringify(s)),
       {key:SAVE_KEY,s:{...initialState(),sky:process.env.SKY}})
-    const tap=async sel=>touch?await page.locator(sel).tap():await page.locator(sel).click()
+    const tap=async sel=>{
+      const button=typeof sel==='string'?page.locator(sel):sel
+      if(touch)await button.tap()
+      else await button.click()
+    }
     const response=await page.goto(url,{timeout:testTime(60000)})
     await page.locator('body[data-ready]').waitFor({state:'attached'})
     const first=await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(Math.round(performance.now()))))))
     assert.ok((await response.body()).equals(await readFile('dist/index.html')))
     await tap('#start')
+    const choice=name==='saving'?'save':name==='crisp'?'crisp':'auto'
+    if(choice!=='auto'){
+      await tap('#more')
+      await tap(page.getByRole('button',{name:/画面与耗电/}))
+      await tap('[data-quality='+choice+']')
+      const selected=await page.evaluate(()=>window.__ISLAND_TEST__.inspect())
+      assert.equal(selected.quality,choice)
+      assert.equal(selected.budget.cap,choice==='save'?30:60)
+    }
     const results=[]
     for(const key of points){
       const stop=key==='leaves'?'avenue':key
@@ -44,7 +59,7 @@ try{
       }
       await page.keyboard.down('l')
       const result=await page.evaluate(frames=>new Promise(resolve=>{
-        const metric=window.__ISLAND_TEST__,delays=[],start=metric.inspect(),weather=metric.rain
+        const metric=window.__ISLAND_TEST__,delays=[],start=metric.inspect(),weather=metric.rain,heading=metric.angle
         let then=0,total=0,prev=-1,calls=0,tris=0,peak=0
         function tick(t){
           const c=metric.stats
@@ -67,12 +82,17 @@ try{
             trianglesPerFrame:Math.round((wet.extraFaces-weather.extraFaces)/frames)
           }
           const {level,canvas,budget}=metric.inspect()
-          resolve({frames,leaves:metric.leaves,reflection,median:pct(.5),p95:pct(.95),meanFps:Math.round(1000*frames/total*10)/10,calls:Math.round(calls/frames),triangles:Math.round(tris/frames),peak,start,end:{level,canvas,budget}})
+          resolve({frames,leaves:metric.leaves,reflection,median:pct(.5),p95:pct(.95),
+            max:Math.round(sorted.at(-1)*10)/10,long:delays.filter(t=>t>50.5).length,
+            heading:[heading,metric.angle],meanFps:Math.round(1000*frames/total*10)/10,
+            calls:Math.round(calls/frames),triangles:Math.round(tris/frames),peak,start,end:{level,canvas,budget}})
         }
         requestAnimationFrame(tick)
-      }),+(process.env.FRAMES||40))
+      }),frames)
       await page.keyboard.up('l')
       console.log(name,key,result.calls,result.triangles,'triangles',result.meanFps,'fps / p95',result.p95,'ms')
+      assert.equal(result.start.quality,choice)
+      assert.equal(result.frames,frames)
       results.push({key,...result})
     }
     assert.deepEqual(errors,[]);assert.deepEqual(requests,[])
@@ -80,6 +100,7 @@ try{
     await page.close()
   }
 }finally{
-  await writeFile(dir+'/bench.json',JSON.stringify({browser:browser.version(),summaries},null,2)+'\n')
+  const report=process.env.ISLAND_QUALITY_BENCH==='yes'?'quality-bench':'bench'
+  await writeFile(dir+'/'+report+'.json',JSON.stringify({browser:browser.version(),summaries},null,2)+'\n')
   await browser.close();await server?.close()
 }

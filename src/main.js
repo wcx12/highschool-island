@@ -922,7 +922,7 @@ function draw(){
     showers??=makeRain(world.scene,world.palette)
     showers.apply(renderer,camera,walk,state.sky,clock,reduced,display.choice==='save'||display.level>1,world.detail,shortEdge)
   }else showers?.clear()
-  world.detail(camera,shortEdge)
+  world.detail(camera,shortEdge,null,mode==='walk'?renderer.shadowMap:null)
   const plate=mode==='stars'?SHOTS.nocturne:mode==='photo'?SHOTS[shotKey]:null
   if(drizzle)drizzle.water.visible=plate===SHOTS.drizzle&&!budget.softFocus
   if(plate?.lens&&budget.softFocus){

@@ -231,7 +231,7 @@ export function makeRain(scene,palette){
           renderer.shadowMap.needsUpdate=false
           try{
             renderer.setRenderTarget(buffer)
-            detail?.(camera,shortEdge,cam)
+            detail?.(camera,shortEdge,cam,renderer.shadowMap)
             renderer.render(scene,cam)
             params.wetProject.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
             extraCalls+=renderer.info.render.calls

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {rangeBounds,visibleRange,motionPadding} from './index-range.js'
 
 // An object such as a post or rail is kept whole. Very thin parts fall away
 // together as their shorter visible dimensions get smaller than a few pixels.
@@ -39,6 +40,7 @@ export function compileIndex(geometry,parts,remap){
 export function viewDetail(root,visibility=null){
   root.updateMatrixWorld(true)
   const items=[],frustum=new T.Frustum(),projection=new T.Matrix4()
+  const box=new T.Box3(),range={start:0,count:0}
   root.traverse(obj=>{
     if(!obj.isMesh)return
     const g=obj.geometry,counts=g.userData.counts
@@ -49,20 +51,27 @@ export function viewDetail(root,visibility=null){
     for(let a=obj.parent;a;a=a.parent)if(a.userData.dynamicBounds)mobile=true
     // Wind, fading foliage and thin edge decorations can move just outside
     // the raw geometry. Only the visibility test uses this extra allowance.
-    const padded=visibility?bounds.clone().expandByScalar(.31):null
-    items.push({obj,g,bounds,padded,counts,mobile,limit:obj.parent.userData.detailLimit??0})
+    const padded=visibility?bounds.clone().expandByScalar(motionPadding):null
+    const ranges=visibility&&!mobile&&obj.frustumCulled&&!obj.material.isShaderMaterial?
+      rangeBounds(g,obj.matrixWorld):null
+    items.push({obj,g,bounds,padded,counts,mobile,ranges,limit:obj.parent.userData.detailLimit??0})
   })
-  return (camera,shortEdge,reflection=null)=>{
+  return (camera,shortEdge,reflection=null,cache=null)=>{
     const mirror=reflection?.isCamera?reflection:null
     const view=mirror||camera
     const useMask=visibility&&!reflection
     if(shortEdge||useMask||mirror)frustum.setFromProjectionMatrix(projection.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse))
-    const shadow=useMask&&visibility.shadow.getFrustum()
+    // An unchanged walk frame reuses the shadow map. Only its colour pass
+    // needs meshes now. Default to the entire caster volume for any caller
+    // that does not explicitly pass the current renderer state.
+    const frozen=shortEdge>0&&cache?.autoUpdate===false&&cache.needsUpdate===false&&cache.enabled===true
+    const reuse=useMask&&frozen&&visibility.shadow.map!=null
+    const shadow=useMask&&!reuse&&visibility.shadow.getFrustum()
     const region=useMask&&visibility.prepare?.(camera.position)
-    for(const {obj,g,bounds,padded,counts,mobile,limit} of items){
+    for(const {obj,g,bounds,padded,counts,mobile,ranges,limit} of items){
       if(mobile){
         bounds.copy(g.boundingBox).applyMatrix4(obj.matrixWorld)
-        if(padded)padded.copy(bounds).expandByScalar(.31)
+        if(padded)padded.copy(bounds).expandByScalar(motionPadding)
       }
       const distance=shortEdge||limit?bounds.distanceToPoint(camera.position):0
       const i=bin(Math.max(0,distance-14)*shortEdge)
@@ -71,12 +80,16 @@ export function viewDetail(root,visibility=null){
       // No shadow update occurs in this pass. The main view follows it.
       let hidden
       if(mirror)hidden=!frustum.intersectsBox(padded||bounds)
-      else if(useMask)hidden=(!obj.castShadow||!shadow.intersectsBox(padded))&&
+      else if(useMask)hidden=(!shadow||!obj.castShadow||!shadow.intersectsBox(padded))&&
         (!frustum.intersectsBox(padded)||visibility.blocked(camera.position,padded,region))
       else hidden=shortEdge&&distance>(obj.castShadow?62:5)&&!frustum.intersectsBox(bounds)
-      const n=hidden||limit&&distance>limit?0:counts[i]
-      if(g.drawRange.count!==n){
-        g.setDrawRange(0,n)
+      let start=0,n=hidden||limit&&distance>limit?0:counts[i]
+      if(n&&ranges&&(reuse||mirror&&frozen)){
+        visibleRange(ranges,n,frustum,box,range)
+        start=range.start;n=range.count
+      }
+      if(g.drawRange.count!==n||g.drawRange.start!==start){
+        g.setDrawRange(start,n)
         obj.visible=n>0
       }
     }

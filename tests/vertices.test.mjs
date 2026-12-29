@@ -93,6 +93,34 @@ test('An isolated custom UV never shifts the earlier or later default quads',()=
   const standard=[0,0,1,0,1,1,0,1]
   assert.deepEqual(Array.from(g.attributes.uv.array),[...standard,...standard,...uv,...standard])
 })
+test('each polar sector contributes a single outward triangle with its pole UV and normal',()=>{
+  const b=new Batch('tree',new T.Scene(),{get:()=>new T.MeshLambertMaterial({map:new T.Texture()})})
+  const n=13,rings=7
+  b.orb(0,0,0,1,1,1,'#0f674e','plain',n,rings)
+  const g=b.finish().children[0].geometry
+  const ix=g.index.array,{position:p,normal,uv}=g.attributes
+  assert.equal(ix.length,6*n*(rings-1))
+  const ends=[[],[]]
+  for(let j=0;j<ix.length;j+=3){
+    const [a,c,d]=Array.from(ix.slice(j,j+3),i=>new T.Vector3().fromBufferAttribute(p,i))
+    assert.ok(c.sub(a).cross(d.sub(a)).dot(a)>0)
+    for(let k=0;k<3;k++){
+      const i=ix[j+k],sign=p.getY(i)
+      if(Math.abs(sign)!==1)continue
+      const top=sign>0?1:0
+      assert.equal(p.getX(i),0)
+      assert.equal(p.getZ(i),0)
+      assert.equal(normal.getY(i),sign)
+      assert.ok(Math.abs(uv.getY(i)-top)<1e-6)
+      ends[top].push(uv.getX(i))
+    }
+  }
+  for(const [k,us] of ends.entries()){
+    assert.equal(us.length,n)
+    for(let i=0;i<n;i++)assert.equal(us[i],Math.fround((i+k)/n))
+  }
+})
+
 test('A packed short index never consumes the reserved WebGL2 restart index',()=>{
   for(const count of [65534,65535,65536,73801]){
     for(const useMap of [false,true]){

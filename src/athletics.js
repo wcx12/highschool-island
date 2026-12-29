@@ -47,7 +47,8 @@ function sector(b,x0,z0,radIn,radOut,start,arc,h,col,material,n){
   const at=(a,r)=>[x0+Math.sin(a)*r,h,z0+Math.cos(a)*r]
   for(let i=0;i<n;i++){
     const a=start+arc*i/n,c=start+arc*(i+1)/n
-    const pts=[at(a,radOut),at(c,radOut),at(c,radIn),at(a,radIn)]
+    const inner=at(c,radIn)
+    const pts=[at(a,radOut),at(c,radOut),inner,radIn?at(a,radIn):inner]
     const uv=pts.flatMap(p=>[p[0],p[2]])
     b.quad(...pts,col,material,uv,[0,1,0])
   }

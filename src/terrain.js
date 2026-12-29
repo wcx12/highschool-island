@@ -31,7 +31,8 @@ function triangle(b,a,c,d,yard,col){
   if((c.x-a.x)*(d.z-a.z)-(c.z-a.z)*(d.x-a.x)>0)[d,c]=[c,d]
   const P=o=>[o.x,grade(o.v),o.z]
   const tex=[a,c,d,d].flatMap(e=>yard?[e.u,-e.v]:[e.x,-e.z])
-  b.quad(P(a),P(c),P(d),P(d),col,'paver',tex)
+  const last=P(d)
+  b.quad(P(a),P(c),last,last,col,'paver',tex)
 }
 export function terrain(root){
   const b=root.fork('山地台地')
