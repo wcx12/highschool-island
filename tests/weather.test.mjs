@@ -1,7 +1,10 @@
 import * as T from 'three'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {mirrorEye} from '../src/after-rain.js'
+import {makeRain,mirrorEye} from '../src/after-rain.js'
+import {Batch} from '../src/mesh.js'
+import {viewDetail} from '../src/detail.js'
+import {entranceStop} from '../src/district.js'
 import {createStudentFactory} from '../src/student.js'
 import {newTrunks,secondBed,trunkCircles} from '../src/terrace-plants.js'
 import {free,canCross,moveBody} from '../src/navigation.js'
@@ -40,6 +43,72 @@ test('Canopy grip tracks the hand through strides and a wave, then hides when dr
   }
   actor.pose({...action,yaw:0,time:4})
   assert.ok(!model.getObjectByName('放学的伞').visible)
+})
+test('A wider puddle can show masonry outside the main view and restore the main mask',()=>{
+  const camera=new T.PerspectiveCamera(60,1,.055,740)
+  camera.position.set(0,1.7,0)
+  camera.updateMatrixWorld(true)
+  const mirror=new T.PerspectiveCamera()
+  assert.ok(mirrorEye(mirror,camera,0))
+  const palette={isMetric:()=>false,get:()=>new T.MeshBasicMaterial()}
+  const b=new Batch('paving',new T.Group(),palette)
+  for(const [x,y,z] of [[6.87,1.4,-10],[0,1,-14],[0,-3.5,-13],[11,2,-8],[0,1,9]]){
+    const a=b.fork('point',[x,y,z])
+    a.box(0,0,0,.14,.14,.14,'#ccc')
+  }
+  const root=b.finish()
+  const detail=viewDetail(root,{shadow:{getFrustum:()=>({intersectsBox:()=>false})},blocked:()=>false})
+  const shown=()=>root.children.map(a=>a.children[0].visible)
+  const dry=[false,true,true,false,false],wet=[true,true,false,false,false]
+  for(let i=0;i<6;i++){
+    detail(camera,.002)
+    assert.deepEqual(shown(),dry)
+    detail(camera,.002,mirror)
+    assert.deepEqual(shown(),wet)
+  }
+  detail(camera,.002)
+  assert.deepEqual(shown(),dry)
+})
+test('Rain selects reflection geometry only on refreshed frames and preserves pending shadows',()=>{
+  const camera=new T.PerspectiveCamera(57,1,.055,740),scene=new T.Scene()
+  const stone=new T.MeshLambertMaterial(),floor=new T.Mesh(new T.PlaneGeometry(),stone)
+  scene.add(floor)
+  const rain=makeRain(scene,{low:false,get:()=>stone})
+  const p=entranceStop(0,0),walker={position:p,mode:'eyes'}
+  camera.position.set(p.x,1.67,p.z)
+  camera.updateMatrixWorld(true)
+  let target=null,clip=null,updates=0
+  const renderer={shadowMap:{needsUpdate:true},domElement:{width:650,height:950},
+    getRenderTarget:()=>target,setRenderTarget:value=>{target=value},
+    info:{render:{calls:8,triangles:452}},
+    render(s,view){
+      assert.ok(clip===view&&view!==camera&&view.position.y<0)
+      assert.equal(s,scene);assert.ok(target)
+      assert.equal(renderer.shadowMap.needsUpdate,false)
+      assert.equal(floor.material,stone)
+      updates++
+    }}
+  function clipMirror(eye,edge,reflected){
+    assert.equal(eye,camera);assert.equal(edge,.002)
+    clip=reflected
+  }
+  const frame=(time,save=false)=>rain.apply(renderer,camera,walker,'shower',time,false,save,clipMirror,.002)
+  frame(0);frame(.054)
+  assert.equal(updates,1)
+  assert.ok(rain.info().reflected)
+  assert.equal(target,null)
+  assert.ok(renderer.shadowMap.needsUpdate)
+  assert.notEqual(floor.material,stone)
+  frame(.182)
+  walker.mode='above';frame(1)
+  assert.equal(updates,2);assert.ok(!rain.info().reflected)
+  walker.mode='eyes';frame(2,true)
+  assert.equal(updates,2)
+  frame(2.1)
+  assert.equal(updates,3)
+  assert.equal(rain.info().extraFaces,1356)
+  rain.dispose()
+  assert.equal(floor.material,stone)
 })
 test('Each terrace tree blocks a crossing and a legacy stop is moved to the dry side',()=>{
   for(const [x,z,r] of trunkCircles.slice(-5)){

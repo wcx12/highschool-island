@@ -71,3 +71,28 @@ test('Dynamic resolution ignores pauses, recovers slowly and has a floor',()=>{
   for(let i=0;i<2400;i++)a.measure(16.7)
   assert.equal(a.level,0)
 })
+test('Isolated hitches and background pauses do not hide sustained overload during movement',()=>{
+  const d=makeDisplay('mid')
+  const picture=d.params(390,844,3)
+  for(let i=0;i<12;i++){d.measure(640);d.measure(17)}
+  assert.equal(d.level,0)
+  for(let i=0;i<7;i++)d.measure(540)
+  d.clear()
+  d.measure(540)
+  assert.equal(d.level,0)
+  d.measure(9000)
+  for(let i=0;i<7;i++)assert.equal(d.measure(210),false)
+  assert.equal(d.measure(221),true)
+  assert.equal(d.level,1)
+  for(let i=0;i<15;i++){d.measure(75);d.measure(240)}
+  assert.equal(d.level,3)
+  assert.ok(d.params(390,844,3).ratio<picture.ratio)
+  assert.deepEqual(d.params(390,844,3,true),picture)
+  assert.equal(d.level,3)
+  for(const manual of ['save','crisp']){
+    d.select(manual)
+    for(let i=0;i<55;i++)d.measure(340)
+    assert.equal(d.level,0)
+    assert.deepEqual(d.params(390,844,3,true),d.params(390,844,3))
+  }
+})

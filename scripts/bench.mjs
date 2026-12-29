@@ -3,14 +3,16 @@ import {preview} from './serve.mjs'
 import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import {strict as assert} from 'node:assert'
 import {SAVE_KEY,initialState} from '../src/state.js'
-import {places} from '../src/places.js'
+import {mapStops} from '../src/places.js'
 const dir='output/playwright/'+(process.env.RUN||'tmp')
 await mkdir(dir,{recursive:true})
+const modes={desktop:[1366,768,1],touch:[390,844,3],economy:[390,844,3],tiny:[320,568,2],landscape:[844,390,3],wide:[1920,1080,2]}
+const sites=mapStops.map(p=>p.id)
+const points=process.env.STOPS?.trim().split(/\s+/)||sites
+for(const key of points)if(key!=='leaves'&&!sites.includes(key))throw Error('Unknown location '+key)
 const server=process.env.SMOKE_URL?null:await preview(0,'/highschool-island/')
 const url=server?.url||process.env.SMOKE_URL
-const modes={desktop:[1366,768,1],touch:[390,844,3],economy:[390,844,3],tiny:[320,568,2],landscape:[844,390,3],wide:[1920,1080,2]}
 const browser=await launch(),summaries=[]
-const points=process.env.STOPS?.split(' ')||places.map(p=>p.id)
 try{
   for(const name of process.argv.length>2?process.argv.slice(2):['touch','desktop']){
     const [width,height,deviceScaleFactor]=modes[name],touch=!['desktop','wide'].includes(name)
@@ -64,7 +66,8 @@ try{
             callsPerFrame:Math.round((wet.extraCalls-weather.extraCalls)/frames),
             trianglesPerFrame:Math.round((wet.extraFaces-weather.extraFaces)/frames)
           }
-          resolve({frames,leaves:metric.leaves,reflection,median:pct(.5),p95:pct(.95),meanFps:Math.round(1000*frames/total*10)/10,calls:Math.round(calls/frames),triangles:Math.round(tris/frames),peak,start})
+          const {level,canvas,budget}=metric.inspect()
+          resolve({frames,leaves:metric.leaves,reflection,median:pct(.5),p95:pct(.95),meanFps:Math.round(1000*frames/total*10)/10,calls:Math.round(calls/frames),triangles:Math.round(tris/frames),peak,start,end:{level,canvas,budget}})
         }
         requestAnimationFrame(tick)
       }),+(process.env.FRAMES||40))

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {bin,compileIndex} from './detail.js'
+import {packCorners} from './vertices.js'
 import {PI,TAU,mul,unit,add,sub,cross} from './math.js'
 
 // Small independent meshes are grouped by material and district. No graph node per tile.
@@ -17,41 +18,66 @@ const faceList=[[0,1,2,3],[1,5,6,2],[5,4,7,6],[4,0,3,7],[3,2,6,7],[4,5,1,0]]
 const fullUV=[0,0,1,0,1,1,0,1]
 export const rectUV=(w,h,u=0,v=0)=>[u,v,u+w,v,u+w,v+h,u,v+h]
 
+function corners(out,a,b,c,d){
+  out.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2])
+}
+function defaultMapping(array){
+  for(let i=0;i<array.length;i+=8){
+    array[i]=array[i+1]=array[i+3]=array[i+6]=0
+    array[i+2]=array[i+4]=array[i+5]=array[i+7]=1
+  }
+  return array
+}
+
 class Sheet {
   constructor(){
-    this.p=[];this.n=[];this.c=[];this.uv=[];this.parts=[];this.quads=0
+    this.p=[];this.n=[];this.c=[];this.mapping=null;this.parts=[];this.quads=0
+    this.missing=[]
   }
+  // Most planes, leaves and plain boxes do not need a JS array of
+  // identical UVs. Backfill only if a metric texture appears later.
+  get uv(){return this.mapping??=defaultMapping(new Array(8*this.quads))}
   quad(a,b,c,d,col,tex,N,factors,part=Infinity) {
     if(!Number.isFinite(a[0]+a[1]+a[2]+b[0]+b[1]+b[2]+c[0]+c[1]+c[2]+d[0]+d[1]+d[2]))throw new Error('Invalid vertex '+JSON.stringify({a,b,c,d,col}))
     const base=this.p.length/3
-    this.p.push(...a,...b,...c,...d)
+    corners(this.p,a,b,c,d)
     const n=N||unit(cross(sub(b,a),sub(c,a)))
-    if(Array.isArray(n[0]))this.n.push(...n[0],...n[1],...n[2],...n[3])
-    else this.n.push(...n,...n,...n,...n)
+    if(Array.isArray(n[0]))corners(this.n,n[0],n[1],n[2],n[3])
+    else corners(this.n,n,n,n,n)
     const ink=pigment(col)
     if(factors)for(let i=0;i<4;i++){
       let k=factors[i]
       this.c.push(ink[0]*k,ink[1]*k,ink[2]*k)
     }
-    else this.c.push(...ink,...ink,...ink,...ink)
-    this.uv.push(...(tex||fullUV))
+    else corners(this.c,ink,ink,ink,ink)
+    if(this.mapping||tex&&tex!==fullUV){
+      const a=tex||fullUV
+      this.uv.push(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7])
+    }
     const indices=this.parts[bin(part)]??=[]
     indices.push(base,base+1,base+2)
     if(c!==d)indices.push(base,base+2,base+3)
+    else this.missing.push(base+3)
     this.quads++
   }
   upload(mat){
     const geom=new T.BufferGeometry()
-    geom.setAttribute('position',new T.Float32BufferAttribute(this.p,3))
     const n=new Int16Array(this.n.length),c=new Uint16Array(this.c.length)
     for(let i=0;i<n.length;i++){
       n[i]=Math.round(Math.max(-1,Math.min(1,this.n[i]))*32767)
       c[i]=T.DataUtils.toHalfFloat(this.c[i])
     }
-    geom.setAttribute('normal',new T.BufferAttribute(n,3,true))
-    geom.setAttribute('color',new T.Float16BufferAttribute(c,3))
-    if(mat?.map||mat?.isShaderMaterial)geom.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
-    compileIndex(geom,this.parts)
+    let uv
+    if(mat?.map||mat?.isShaderMaterial){
+      if(!this.mapping)uv=defaultMapping(new Uint8Array(8*this.quads))
+      else uv=this.uv.every(x=>x===0||x===1)?new Uint8Array(this.uv):new Float32Array(this.uv)
+    }
+    const packed=packCorners(new Float32Array(this.p),n,c,uv,this.missing)
+    geom.setAttribute('position',new T.BufferAttribute(packed.p,3))
+    geom.setAttribute('normal',new T.BufferAttribute(packed.n,3,true))
+    geom.setAttribute('color',new T.Float16BufferAttribute(packed.c,3))
+    if(uv)geom.setAttribute('uv',new T.BufferAttribute(packed.uv,2))
+    compileIndex(geom,this.parts,packed.remap)
     geom.computeBoundingSphere()
     return geom
   }
@@ -179,7 +205,11 @@ export class Batch {
   contact(x,y,z,w,d,strength=1,rect=false) {
     this.floor(x,y+.015,z,w,d,shade('#ffffff',strength),rect?'contactBox':'contact')
   }
-  finish(){
+  // Release each district's construction arrays before starting the next.
+  // Keep the branch graph until the final pass so a later fork is still
+  // attached to the same group and transform.
+  flush(){this.finish(true)}
+  finish(keepBranches=false){
     for(const [id,sheet] of this.sheets){
       if(!sheet.quads)continue
       const mat=this.palette.get(id)
@@ -191,8 +221,8 @@ export class Batch {
       this.group.add(mesh)
     }
     this.sheets.clear()
-    this.children.forEach(b=>b.finish())
-    this.children.length=0
+    this.children.forEach(b=>b.finish(keepBranches))
+    if(!keepBranches)this.children.length=0
     return this.group
   }
 }

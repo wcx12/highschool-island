@@ -10,7 +10,7 @@ import {makeGateAlbum} from './lanterns.js'
 import {mottoWall} from './plaza.js'
 import {courtWalk} from './court-walk.js'
 import {buildHall} from './hall.js'
-import {behindHall} from './hall-view.js'
+import {blockedOnHill,onApproach} from './hall-view.js'
 import {athletics} from './athletics.js'
 import {cityMaterials,cityWest} from './city.js'
 import {fieldBank} from './bank.js'
@@ -38,25 +38,31 @@ export function buildWorld(renderer,tier='high'){
   fieldBank(root)
   sideline(root)
   const cityLights=cityWest(root)
+  root.flush()
   const arrival=root.fork('鹿鸣广场',foot,angle)
   buildGate(arrival)
   const squareView=mottoWall(arrival)
+  root.flush()
   const lampTime=buildHall(root)
   const square=courtWalk(root)
   const treeDisplay=heroTree(root)
+  root.flush()
   const gateAlbum=makeGateAlbum(scene,palette,gatewayGarden(arrival))
   avenue(root)
+  root.flush()
   buildSlope(arrival)
   shadeGarden(arrival)
   leafLane(arrival)
   buildPavilion(arrival)
+  root.flush()
   const tintLeaves=courtyard(root)
   const albumScale=makeSchoolrooms(arrival)
   const librarySign=makeLibrary(arrival)
+  root.flush()
   const river=riverScene(arrival,light)
   terraceGarden(root)
   root.finish()
-  const detail=viewDetail(root.group,{shadow:light.sun.shadow,blocked:behindHall})
+  const detail=viewDetail(root.group,{shadow:light.sun.shadow,prepare:onApproach,blocked:blockedOnHill})
   function update(t,summer=false,front=false){
     treeDisplay(front)
     tintLeaves(summer)

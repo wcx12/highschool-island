@@ -78,6 +78,7 @@ function close(){
   lastFrame=performance.now();nextFrame=lastFrame;wasBusy=false;requestDraw()
 }
 function panel(chapter,title,kind){
+  display?.clear()
   exhibit=null
   releasePrint()
   walk?.release()
@@ -113,6 +114,8 @@ function updateUI(){
   $('start').querySelector('span').textContent=state.last?'继续散步':'走进校园'
 }
 function setMode(value){
+  const leavePlate=mode==='photo'&&value!=='photo'
+  if(value!==mode)display?.clear()
   if(mode==='walk'&&value!=='walk'){showers?.clear();leaves?.clear()}
   if(mode==='photo'&&shotKey==='pool'||mode==='boat')pool?.release()
   if(festival)festival.visible=false
@@ -121,6 +124,7 @@ function setMode(value){
   if(mode==='library')reader?.release()
   if(mode==='classroom')studentView?.release()
   body.dataset.mode=mode=value
+  if(leavePlate&&has3D&&!lost&&display.level)buffer()
   body.removeAttribute('data-clean')
   $('toast').hidden=true
   if(mode!=='walk')walk?.pause()
@@ -771,7 +775,7 @@ function album(){
 
 function buffer(reset=false){
   const w=innerWidth,h=innerHeight
-  budget=display.params(w,h,devicePixelRatio)
+  budget=display.params(w,h,devicePixelRatio,mode==='photo')
   if(renderer.getPixelRatio()!==budget.ratio)renderer.setPixelRatio(budget.ratio)
   if(canvas.width!==Math.floor(w*budget.ratio)||canvas.height!==Math.floor(h*budget.ratio))renderer.setSize(w,h,false)
   world.light.resetShadow(budget.shadow,reset)
@@ -867,7 +871,7 @@ function draw(){
   if(world.square.frame(mode==='photo'&&shotKey==='xuai',above?walk.position:null,camera))renderer.shadowMap.needsUpdate=true
   const still=mode==='photo'||mode==='welcome'||mode==='stars'
   const wet=mode==='walk'&&['rain','shower'].includes(state.sky)
-  world.detail(camera,still?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight,wet)
+  const shortEdge=still?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight
   world.update(mode==='photo'||mode==='stars'||reduced?0:clock,mode==='photo'&&shotKey==='bodhi',mode==='photo'&&(shotKey==='anniversary'||shotKey==='festival'))
   if(mode==='walk'&&!walk.lap&&!reduced&&display.choice!=='save'&&display.level<2&&tier!=='low'&&['sun','gold','blue'].includes(state.sky)){
     leaves??=breeze(world.scene,world.palette)
@@ -875,8 +879,9 @@ function draw(){
   }else leaves?.clear()
   if(wet){
     showers??=makeRain(world.scene,world.palette)
-    showers.apply(renderer,camera,walk,state.sky,clock,reduced,display.choice==='save'||display.level>1)
+    showers.apply(renderer,camera,walk,state.sky,clock,reduced,display.choice==='save'||display.level>1,world.detail,shortEdge)
   }else showers?.clear()
+  world.detail(camera,shortEdge)
   const plate=mode==='stars'?SHOTS.nocturne:mode==='photo'?SHOTS[shotKey]:null
   if(plate?.lens&&budget.softFocus){
     lens??=makePortraitLens()
@@ -1206,6 +1211,7 @@ window.addEventListener('hashchange',()=>{
 })
 window.addEventListener('pagehide',remember)
 document.addEventListener('visibilitychange',()=>{
+  display?.clear()
   if(document.hidden){remember();walk?.release();reader?.release();studentView?.release();practice?.pause()}
   else {lastFrame=performance.now();requestDraw(true)}
 })

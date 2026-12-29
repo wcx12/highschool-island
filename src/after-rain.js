@@ -187,7 +187,7 @@ export function makeRain(scene,palette){
     streaks.visible=false
     reset();on=false
   }
-  function apply(renderer,camera,walker,sky,time,quiet,saving){
+  function apply(renderer,camera,walker,sky,time,quiet,saving,detail,shortEdge){
     const falling=sky==='shower'
     if(!falling&&sky!=='rain'){clear();return}
     const p=walker.position
@@ -231,6 +231,7 @@ export function makeRain(scene,palette){
           renderer.shadowMap.needsUpdate=false
           try{
             renderer.setRenderTarget(buffer)
+            detail?.(camera,shortEdge,cam)
             renderer.render(scene,cam)
             params.wetProject.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
             extraCalls+=renderer.info.render.calls

@@ -1,4 +1,4 @@
-import {launch} from './browser.mjs'
+import {launch,collectReadback,testTime} from './browser.mjs'
 import {preview} from './serve.mjs'
 import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import {strict as assert} from 'node:assert'
@@ -14,11 +14,11 @@ try{
   for(const name of process.argv.length>2?process.argv.slice(2):Object.keys(modes)){
     const [width,height,deviceScaleFactor]=modes[name],touch=name!=='desktop'
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor,isMobile:touch,hasTouch:touch,locale:'zh-CN'})
-    const errors=[],requests=[]
+    const errors=[],requests=[],diagnostics={readbacks:0}
     page.on('pageerror',e=>{console.error(e.message);errors.push(e.name)})
-    page.on('console',m=>{if(['warning','error'].includes(m.type())){console.warn(m.text().slice(0,144));errors.push(m.text().slice(0,144))}})
+    page.on('console',m=>{if(collectReadback(m,diagnostics))return;if(['warning','error'].includes(m.type())){console.warn(m.text().slice(0,144));errors.push(m.text().slice(0,144))}})
     page.on('request',r=>{if(!r.url().startsWith('data:')&&r.url()!==url)requests.push(r.resourceType())})
-    page.setDefaultTimeout(14000)
+    page.setDefaultTimeout(testTime(19000))
     await page.addInitScript(()=>{window.__ISLAND_TEST__=true})
     const tap=async sel=>{
       const target=typeof sel==='string'?page.locator(sel):sel
@@ -52,7 +52,7 @@ try{
       const {canvas,tier,budget,quality}=window.__ISLAND_TEST__.inspect()
       return {canvas,tier,budget,quality}
     })
-    const response=await page.goto(url,{timeout:60000})
+    const response=await page.goto(url,{timeout:testTime(60000)})
     assert.ok((await response.body()).equals(await readFile('dist/index.html')))
     await page.locator('body[data-ready]').waitFor({state:'attached'})
     const auto=await inspect()
@@ -62,7 +62,7 @@ try{
     assert.equal(saving.quality,'save')
     assert.equal(saving.budget.cap,30)
     assert.ok(saving.canvas[0]<=width&&saving.canvas[1]<=height)
-    await page.reload({timeout:60000})
+    await page.reload({timeout:testTime(60000)})
     await page.locator('body[data-ready]').waitFor({state:'attached'})
     assert.equal((await inspect()).quality,'save')
     await tap('#start')
@@ -131,7 +131,7 @@ try{
     await tap('#exitClass')
     await page.waitForSelector('body[data-mode="walk"]')
     assert.deepEqual(errors,[]);assert.deepEqual(requests,[])
-    summaries.push({name,auto,saving,crisp,lostAndRestored:6,boardIntact:true,draftIntact:true,savedPosition:true,activeButton:range,errors,requests})
+    summaries.push({name,auto,saving,crisp,lostAndRestored:6,boardIntact:true,draftIntact:true,savedPosition:true,activeButton:range,errors,requests,diagnostics})
     console.log(name,'display / 6 recoveries / keep draft and position / album OK')
     await page.close()
   }

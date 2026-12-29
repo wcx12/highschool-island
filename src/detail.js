@@ -13,16 +13,27 @@ export function bin(size){
   }
   return a
 }
-export function compileIndex(geometry,parts){
+export function compileIndex(geometry,parts,remap){
   // Keep the silhouettes first, followed by successively smaller fittings.
   // One indexed draw per material, with no buffer uploads as the camera moves.
-  const levels=[],indices=[]
+  const levels=[]
+  let size=0
+  for(const part of parts)if(part)size+=part.length
+  // WebGL2 reserves 0xffff for primitive restart. Address 0..65534 with
+  // a short index, and use the actual post-weld vertex count at the boundary.
+  const Index=geometry.attributes.position.count<=65535?Uint16Array:Uint32Array
+  const indices=new Index(size)
+  let at=0
   for(let i=widths.length;i>=0;i--){
     const data=parts[i]
-    if(data)for(let j=0;j<data.length;j++)indices.push(data[j])
-    levels.push(indices.length)
+    if(data){
+      if(remap)for(let j=0;j<data.length;j++)indices[at+j]=remap[data[j]]
+      else indices.set(data,at)
+      at+=data.length
+    }
+    levels.push(at)
   }
-  geometry.setIndex(indices)
+  geometry.setIndex(new T.BufferAttribute(indices,1))
   geometry.userData.counts=levels.reverse()
 }
 export function viewDetail(root,visibility=null){
@@ -41,10 +52,13 @@ export function viewDetail(root,visibility=null){
     const padded=visibility?bounds.clone().expandByScalar(.31):null
     items.push({obj,g,bounds,padded,counts,mobile,limit:obj.parent.userData.detailLimit??0})
   })
-  return (camera,shortEdge,reflection=false)=>{
+  return (camera,shortEdge,reflection=null)=>{
+    const mirror=reflection?.isCamera?reflection:null
+    const view=mirror||camera
     const useMask=visibility&&!reflection
-    if(shortEdge||useMask)frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    if(shortEdge||useMask||mirror)frustum.setFromProjectionMatrix(projection.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse))
     const shadow=useMask&&visibility.shadow.getFrustum()
+    const region=useMask&&visibility.prepare?.(camera.position)
     for(const {obj,g,bounds,padded,counts,mobile,limit} of items){
       if(mobile){
         bounds.copy(g.boundingBox).applyMatrix4(obj.matrixWorld)
@@ -52,12 +66,14 @@ export function viewDetail(root,visibility=null){
       }
       const distance=shortEdge||limit?bounds.distanceToPoint(camera.position):0
       const i=bin(Math.max(0,distance-14)*shortEdge)
-      // Keep anything that can cast into the active shadow map. A reflection
-      // can include scenery outside the main camera, so keep the original
-      // broader test whenever the wet surface samples that second view.
-      const hidden=useMask?
-        (!obj.castShadow||!shadow.intersectsBox(padded))&&(!frustum.intersectsBox(padded)||visibility.blocked(camera.position,padded)):
-        shortEdge&&distance>(obj.castShadow?62:5)&&!frustum.intersectsBox(bounds)
+      // The mirror pass uses its own wider, oblique frustum. Do not apply
+      // the hill mask to an eye below the paving or clip it to the main view.
+      // No shadow update occurs in this pass. The main view follows it.
+      let hidden
+      if(mirror)hidden=!frustum.intersectsBox(padded||bounds)
+      else if(useMask)hidden=(!obj.castShadow||!shadow.intersectsBox(padded))&&
+        (!frustum.intersectsBox(padded)||visibility.blocked(camera.position,padded,region))
+      else hidden=shortEdge&&distance>(obj.castShadow?62:5)&&!frustum.intersectsBox(bounds)
       const n=hidden||limit&&distance>limit?0:counts[i]
       if(g.drawRange.count!==n){
         g.setDrawRange(0,n)
