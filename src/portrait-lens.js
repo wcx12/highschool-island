@@ -2,7 +2,7 @@ import {albumLight} from './album-light.js'
 import {studyLight} from './study-light.js'
 import {secondBed} from './terrace-plants.js'
 import * as T from 'three'
-import {makeCloseLeaves,pavingTransform,plazaLight} from './plaza-light.js'
+import {makeCloseLeaves,pavingTransform,pavingFrame,pooledLight,plazaLight} from './plaza-light.js'
 import {squareLight} from './square-light.js'
 import {gateTransform,lanternFragment} from './lantern-light.js'
 import {drizzleFragment} from './drizzle-light.js'
@@ -363,7 +363,10 @@ export function makePortraitLens(){
         uniforms,depthTest:false,depthWrite:false})
       mesh.material=drizzle
     }else mesh.material=material
-    if(plate.lens==='plaza')pavingTransform(camera,plate,uniforms.pavingRay.value)
+    if(plate.lens==='plaza'){
+      pavingTransform(camera,plate,uniforms.pavingRay.value,pooledLight)
+      pavingFrame(camera,uniforms.clipToWorld.value)
+    }
     if(plate.lens==='square'||plate.lens==='drizzle'||plate.lens==='glare'){
       uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       uniforms.worldToClip.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)

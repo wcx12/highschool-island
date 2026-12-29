@@ -10,7 +10,7 @@ import {SHOTS,setPlate} from './plan.js'
 import {photoNotes} from './photo-notes.js'
 import {courtBook} from './court-book.js'
 import {SKIES} from './light.js'
-import {places,placeById,ORIGIN,leafStop,artStop,modelStop,mapStops,squareStop} from './places.js'
+import {places,placeById,ORIGIN,leafStop,artStop,modelStop,pairStop,mapStops,squareStop} from './places.js'
 import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
@@ -209,7 +209,10 @@ function enterPhoto(){
   const {screen,start,dest}=fromPhoto(shotKey)
   if(screen==='boat'){enterPool();return}
   if(screen==='library'){enterLibrary();return}
-  if(screen==='stand'){aimModel(exhibitFront);jumpTo(placeById.album);return}
+  if(screen==='stand'){frameStop(exhibitFront);jumpTo(placeById.album);return}
+  // Stand back from the oblique lens so the first character is in frame
+  // on narrow screens. Returning from the photo still restores the walk.
+  if(dest===placeById.motto){frameStop(dest);jumpTo(dest);return}
   if(screen==='stars'){begin(placeById.clock);drawStars();return}
   // Never drop the player at camera altitude or give a stamp for looking.
   // Walk on the existing surface, so movement or the stop button takes over.
@@ -241,20 +244,20 @@ function updateNear(near){
 // Two viewpoints, one entry. The player may stop the short walk at any
 // point. Pressing the photo's entry link always leads to the front again.
 const exhibitFront=Object.freeze({...placeById.album})
-function aimModel(p){
-  walk.setMode(p===modelStop?'eyes':'follow')
+function frameStop(p){
+  walk.setMode(p===modelStop||p===pairStop?'eyes':'follow')
   walk.center()
 }
-function reachModel(target){
+function reachView(target){
   if(mode!=='walk')begin()
   close()
   if(reduced){
-    aimModel(target)
+    frameStop(target)
     jumpTo(target)
   }else walk.goTo(target)
 }
 function arrived(p){
-  if(p===modelStop||p===exhibitFront)aimModel(p)
+  if(p===modelStop||p===exhibitFront||p===pairStop||p===placeById.motto)frameStop(p)
   remember()
   visit(p.id)
   message('到了 · '+p.name)
@@ -610,7 +613,13 @@ function place(p){
     button(row(),'放大模型 · 正心楼旧影',()=>photo('zhengxin'),'line','camera')
     const side=p===modelStop
     const target=side?exhibitFront:modelStop
-    button(row(),side?'回到展台前':'走到模型侧面',()=>reachModel(target),'line','walker').id='walkModel'
+    button(row(),side?'回到展台前':'走到模型侧面',()=>reachView(target),'line','walker').id='walkModel'
+  }
+  if(p.id==='motto'){
+    const side=p===pairStop,target=side?placeById.motto:pairStop
+    const paperOnly=reading||!has3D||lost
+    const label=side?'回到校训墙前':paperOnly?'读花台边的小事':'走到花台边看长颈鹿'
+    button(row(),label,()=>paperOnly?place(target):reachView(target),'line',paperOnly?'book':'walker').id='walkPlaza'
   }
   if(p.id==='pavilion'&&has3D&&!reading)button(row(),'进亭里坐下',breakTime,'solid','sun')
   const actions=row()

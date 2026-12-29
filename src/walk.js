@@ -6,7 +6,7 @@ import {underArch} from './court-link.js'
 import {makeClassmates} from './classmates.js'
 import {createStudentFactory} from './student.js'
 import {nearby,moveBody,route,followDistance} from './navigation.js'
-import {nearestPlace,ORIGIN,artStop,modelStop} from './places.js'
+import {nearestPlace,ORIGIN,artStop,modelStop,pairStop} from './places.js'
 import {newLap,lapTick} from './lap.js'
 import {trackPin} from './oval.js'
 
@@ -33,6 +33,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   function preferredPitch(){
     const site=nearestPlace(p,true)
     if(mode==='follow'&&dist(p,ORIGIN)<5.43)return innerHeight<480?.179:innerWidth/innerHeight<.79?.116:.141
+    if(site===pairStop)return mode==='eyes'?site.pitch:mode==='follow'?.079:pitchDefault[mode]
     if(site===modelStop)return mode==='eyes'?site.pitch:mode==='follow'?.143:pitchDefault[mode]
     if(mode==='follow'&&site?.id==='xuai')return .094
     if(mode==='follow'&&site?.id==='row')return -.036
@@ -253,6 +254,9 @@ export function makeWalk(camera,world,canvas,hooks) {
   }
   const canInput=()=>active&&!hooks.blocked?.()
   const gesture=()=>{const [a,b]=pointers.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0}
+  // One gesture has one meaning. A short drag used to pan the view and
+  // also send the player walking when the finger was lifted.
+  const turnSlop=4
   let pinch=0
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
   canvas.addEventListener('pointerdown',e=>{
@@ -272,7 +276,7 @@ export function makeWalk(camera,world,canvas,hooks) {
       if(pinch>8&&d>8)zoom=clamp(zoom*pinch/d,.53,1.94)
       pinch=d;return
     }
-    if(u.moved>4){
+    if(u.moved>turnSlop){
       const rate=e.pointerType==='touch'?.0061:.0041
       yaw-=dx*rate
       pitch-=dy*rate*.75
@@ -282,7 +286,9 @@ export function makeWalk(camera,world,canvas,hooks) {
   canvas.addEventListener('pointerup',e=>{
     const u=pointers.get(e.pointerId)
     pointers.delete(e.pointerId)
-    if(!lap&&u&&u.moved<7&&canInput()&&e.timeStamp-u.at<650)screenWalk(e.clientX,e.clientY)
+    if(lap||!u||!canInput()||e.timeStamp-u.at>=650)return
+    const travel=u.moved+Math.hypot(e.clientX-u.x,e.clientY-u.y)
+    if(travel<=turnSlop)screenWalk(e.clientX,e.clientY)
   })
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>pointers.delete(e.pointerId))
   canvas.addEventListener('wheel',e=>{

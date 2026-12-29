@@ -6,6 +6,7 @@ import {outsideLibrary} from './library-plan.js'
 import {pavilion} from './garden-plan.js'
 import {groveView,leftBank} from './leaf-lane-plan.js'
 import {toYard,entranceStop} from './district.js'
+import plaza from './plaza.json' with {type:'json'}
 import {artView} from './jingyuan-plan.js'
 import {rowStop,besideTrees} from './row-plan.js'
 // A deliberately compressed walk between photographed scenes. Positions describe this game only.
@@ -13,7 +14,7 @@ export const places=[
   {id:'gate',name:'黄花园校门',short:'校门',...entranceStop(0,3),range:7.3,photo:'gate',stamp:'入园',action:'把校名收入相册',
     intro:'门楣有一道很浅的弧。站在两根石柱中间，还能瞧见树后的钟楼。',
     detail:'走出几步再回头，四个金字仍朝着你。石柱到了这边才分出前后两排，校外的天从门洞里透进来。'},
-  {id:'motto',name:'鹿鸣广场',short:'鹿鸣',...entranceStop(5,-24.2),range:6.22,photo:'motto',stamp:'公正诚朴',action:'停在校训墙前',
+  {id:'motto',name:'鹿鸣广场',short:'鹿鸣',...entranceStop(plaza.dim.x+plaza.dim.mid,plaza.dim.z+12.843),range:6.22,photo:'motto',stamp:'公正诚朴',action:'停在校训墙前',
     intro:'树把影子压在红褐色的墙上，四个银亮的字像是浮在水面。',
     detail:'选一个想带走的字。下次翻开手记，它还会留在这一页。'},
   {id:'avenue',name:'梧桐大道 · 拾叶坡',short:'拾叶',...entranceStop(-14.8,-69),range:6,stamp:'叶脉',action:'拾一片梧桐叶',
@@ -54,6 +55,12 @@ export const places=[
     detail:'这座小码头是岛上虚构的一站。沿着江岸望向远处，对岸还有别的岛。'}
 ]
 export const placeById=Object.freeze(Object.fromEntries(places.map(p=>[p.id,p])))
+// A detour across the square. Keep the choice made at the wall.
+export const pairStop=Object.freeze({...placeById.motto,
+  ...entranceStop(plaza.dim.x+7.309,plaza.dim.z+7.752,Math.atan2(-3.871,5.992)),
+  name:'鹿鸣广场 · 花台边',action:'看看两只长颈鹿',range:1.92,pitch:.116,
+  intro:'一只抬起头来，一只刚好回头。站在这个角度，中间隔着一丛亮绿的叶子。',
+  detail:'「等你等得我都数到第二十三片叶子了。」「那明天，从第二十四片开始数吧。」'})
 // Step around the same miniature. It shares an entry and has no extra stamp.
 export const modelStop=Object.freeze({...placeById.album,...modelView,name:'展台侧面',
   range:.71,action:'对照旧影',intro:'顺着两道白檐看向楼角。竖排的「正心楼」旁边，有两层小挑台。',
@@ -79,6 +86,7 @@ export const archExit=Object.freeze({...squareStop,z:courtAxis.z-6.33,range:1.21
 export const mapStops=[...places,squareStop,rowStop]
 export function nearestPlace({x,z},onlyInRange=false){
   if(onlyInRange){
+    if(Math.hypot(x-pairStop.x,z-pairStop.z)<=pairStop.range)return pairStop
     if(Math.hypot(x-modelStop.x,z-modelStop.z)<=modelStop.range)return modelStop
     if(Math.hypot(x-artStop.x,z-artStop.z-1.924)<=artStop.range)return artStop
     if(besideTrees(x,z))return rowStop

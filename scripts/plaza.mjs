@@ -4,7 +4,7 @@ import {free} from '../src/navigation.js'
 import {SAVE_KEY,initialState} from '../src/state.js'
 import {DISPLAY_KEY} from '../src/quality.js'
 
-await exercise('plaza',async({p,open,tap,shot,bounds,state,profile})=>{
+await exercise('plaza',async({p,open,tap,shot,bounds,state,profile,width,height})=>{
   const old={...initialState(),stamps:['gate'],visited:['gate'],wishes:{avenue:'gold'}}
   await p.addInitScript(({old,key,display,save})=>{
     if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(old))
@@ -34,6 +34,25 @@ await exercise('plaza',async({p,open,tap,shot,bounds,state,profile})=>{
   await open('#photo-motto')
   const initial=await wall()
   await shot('low')
+  await tap('#hide')
+  const rotate=async(w,h,tag)=>{
+    await p.setViewportSize({width:w,height:h})
+    await ready('motto')
+    const info=await inspect()
+    const canvas=await p.evaluate(()=>window.__ISLAND_TEST__.inspect().canvas)
+    assert.ok(Math.abs(canvas[0]/canvas[1]-w/h)<.014)
+    assert.ok(info.blocks&&info.metal)
+    assert.equal(info.budget,initial.budget)
+    await shot(tag)
+    return canvas
+  }
+  const sizes=[]
+  for(const [w,h,tag]of [[width,height,'bare'],[height,width,'turned'],[width,height,'again']]){
+    sizes.push(await rotate(w,h,tag))
+  }
+  assert.deepEqual(sizes[0],sizes[2])
+  await p.keyboard.press('h')
+  await wall()
   await tap('#readSource')
   const source=await p.locator('.source-limit').innerText()
   assert.match(source,/两栋远楼只在这幅取景/)
@@ -75,5 +94,5 @@ await exercise('plaza',async({p,open,tap,shot,bounds,state,profile})=>{
   await p.locator('body[data-ready]').waitFor({state:'attached'})
   assert.deepEqual((await state()).stamps,after.stamps)
   assert.deepEqual((await state()).wishes,after.wishes)
-  return {initial,walking,switching,differentSkylines:true,confirmedOneChoice:true,oldSave:true}
+  return {initial,walking,sizes,switching,differentSkylines:true,confirmedOneChoice:true,oldSave:true}
 },['desktop','touch','tiny','landscape'])

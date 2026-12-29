@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import {exercise} from './experience.mjs'
-import {testTime} from './browser.mjs'
+import {journey} from './path-steps.mjs'
 import {initialState,SAVE_KEY} from '../src/state.js'
 import {currentLayout} from '../src/old-pose.js'
 import {modelStop,placeById} from '../src/places.js'
 import {albumStems} from '../src/schoolrooms-plan.js'
-import {free,canCross} from '../src/navigation.js'
+import {free} from '../src/navigation.js'
 import {entranceStop} from '../src/district.js'
-import {dist,angleDelta} from '../src/math.js'
+import {dist} from '../src/math.js'
 
 await exercise('album-angle',async({p,profile,open,touch,tap,shot,state,bounds})=>{
   const reduced=['tiny','landscape'].includes(profile)||process.env.REDUCED==='yes'
@@ -33,33 +33,7 @@ await exercise('album-angle',async({p,profile,open,touch,tap,shot,state,bounds})
     assert.deepEqual(s.wishes,prior.wishes)
     return s
   }
-  const walk=async(from,to,snap=false)=>{
-    const points=await p.evaluate(limit=>new Promise(done=>{
-      const a=[],end=performance.now()+limit
-      function tick(){
-        const {player,route}=window.__ISLAND_TEST__
-        a.push({...player,n:route.length})
-        if(route.length&&performance.now()<end)requestAnimationFrame(tick)
-        else done(a)
-      }
-      tick()
-    }),testTime(40000))
-    let prev=from
-    for(const q of points){
-      assert.ok(free(q.x,q.z))
-      if(!snap)assert.ok(canCross(prev,q))
-      prev=q
-    }
-    assert.equal(prev.n,0)
-    if(snap)assert.equal(points.length,1)
-    else assert.ok(points.length>3)
-    assert.ok(dist(prev,to)<.08)
-    assert.ok(Math.abs(angleDelta(to.yaw,prev.yaw))<.01)
-    await next()
-    await p.locator('#prompt:has-text("'+to.name+'")').waitFor()
-    assert.ok(dist((await state()).last,to)<.08)
-    return points.length
-  }
+  const walk=journey(p,state,next)
   const button=async side=>{
     if(touch)await tap('#prompt')
     else await p.keyboard.press('e')
