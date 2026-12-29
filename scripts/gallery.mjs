@@ -1,3 +1,4 @@
+import {testTime} from './browser.mjs'
 import {exercise} from './experience.mjs'
 import {strict as assert} from 'node:assert'
 import {free} from '../src/navigation.js'
@@ -62,7 +63,7 @@ await exercise('gallery',async({open,p,tap,shot,state,bounds})=>{
   await walk()
   await switchTo('crisp')
   await open('#photo-avenue')
-  await p.reload({timeout:63000})
+  await p.reload({timeout:testTime(63000)})
   const crisp=await frame('crisp')
   assert.equal(crisp.quality,'crisp')
   assert.equal(crisp.focus,crisp.tier!=='low')

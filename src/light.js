@@ -106,7 +106,7 @@ export const SKIES={
   garden:{label:'亭前 · 绿荫',zenith:'#b8d9f2',horizon:'#f8f6ed',sky:'#f1f4ff',ground:'#ffeade',ambient:2.91,beam:'#fffae7',brightness:3.43,glow:'#fffcd9',sun:[.79,.953,.85],mist:'#e7f6fa',density:.00815,cloud:.27,stars:0},
   reverse:{label:'北区路 · 回望',zenith:'#8cbde4',horizon:'#dbe2eb',sky:'#e0ebfb',ground:'#dec5a8',ambient:1.62,beam:'#ffe5ca',brightness:3.27,glow:'#ffeacc',sun:[-.33,.873,-.79],mist:'#bde1f3',density:.00464,cloud:-.42,stars:0},
   plaza:{label:'广场 · 雨歇',zenith:'#f9f9f6',horizon:'#fffffe',sky:'#e3f1fc',ground:'#eadfd9',ambient:3.53,beam:'#ffffee',brightness:1.53,glow:'#fefefe',sun:[.37,1.09,.42],mist:'#fffefc',density:.00386,cloud:-.03,stars:0},
-  autumn:{label:'长廊 · 秋',zenith:'#f7f7f8',horizon:'#fcfcfc',sky:'#fffbff',ground:'#f5eee2',ambient:3.27,beam:'#fff6ed',brightness:1.68,glow:'#fff8ea',sun:[.51,.9,.789],mist:'#f8f4ff',density:.00941,cloud:.28,stars:0},
+  autumn:{label:'长廊 · 秋',zenith:'#f7f7f8',horizon:'#fcfcfc',sky:'#fffbff',ground:'#f5eee2',ambient:3.27,beam:'#fff6ed',brightness:1.68,glow:'#fff8ea',sun:[.51,.9,.789],mist:'#f8f4ff',density:.00718,cloud:.28,stars:0},
   sun:{label:'蓝天下课',zenith:'#498fef',horizon:'#d3edff',sky:'#d9e8ff',ground:'#edd4b9',ambient:1.65,beam:'#fff0d5',brightness:2.12,glow:'#ffe4ba',sun:[.6,.89,.82],mist:'#cddeed',density:.00317,cloud:.19,stars:0},
   gate:{label:'校门 · 日光',zenith:'#579ffa',horizon:'#b4e1ff',sky:'#c5dbff',ground:'#e0d8d5',ambient:1.13,beam:'#fff7e8',brightness:3.79,glow:'#ffebcd',sun:[-.81,.69,1.03],mist:'#9ab4d3',density:.00109,cloud:.08,stars:0},
   bodhi:{label:'树下 · 晴',zenith:'#abd7ff',horizon:'#fffdfb',sky:'#dbe7ff',ground:'#ffeadb',ambient:2.06,beam:'#fff2d1',brightness:4.03,glow:'#ffedd4',sun:[1.23,.85,.68],mist:'#e0e9f7',density:.0037,cloud:.42,stars:0},

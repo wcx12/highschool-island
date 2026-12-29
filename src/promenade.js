@@ -1,9 +1,24 @@
 import avenue from './avenue.json' with {type:'json'}
 import origin from './gallery.json' with {type:'json'}
+import {galleryBarrier} from './gallery-angle.js'
 import {clamp,PI} from './math.js'
 
 export const laneD=avenue.dim
 export const laneCamera=avenue.camera
+
+// The upper rail in the archival view converges with the upper edges of
+// the panes. Change the metalwork only, preserving the playable deck.
+const shoulders=[[0,.008],[6.53,.04],[8.16,.082],[10.15,.108],[17.95,.235],[24.48,.278],[32.64,.146],[41.42,-.025],[45.7,-.112]]
+export function railSpan(w){
+  let [a,u]=shoulders[0]
+  for(let i=1;i<shoulders.length;i++){
+    const [b,v]=shoulders[i]
+    if(w<=b)return laneD.frame-u-(v-u)*clamp((w-a)/(b-a))
+    a=b;u=v
+  }
+  return laneD.frame-u
+}
+
 // In the fitted orientation the walkway runs along the field. Local -Z points east.
 // Use the same elevated walk and the same clock tower from every viewpoint.
 export const promenade=Object.freeze({...origin,start:-19,end:48})
@@ -38,7 +53,7 @@ export const promenadeWalls=[
   [bd,42,-.26,1.94,1.7],
   [42,48,-1.61,1.87,1.7],
   [start+.21,27.1,9.66,10.54,1.52],
-  [27.2,55,4.91,17.92,9.97],
+  ...galleryBarrier,
   [-15.4,-1.83,-.21,.14,1.65],
   [start+.2,-15.4,-.127,.178,1.17],
   [-1.4,57.57,-4.46,-.17,1.78]

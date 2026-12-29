@@ -48,7 +48,7 @@ export function buildWorld(renderer,tier='high'){
   const treeDisplay=heroTree(root)
   root.flush()
   const gateAlbum=makeGateAlbum(scene,palette,gatewayGarden(arrival))
-  avenue(root)
+  const gallery=avenue(root)
   root.flush()
   buildSlope(arrival)
   shadeGarden(arrival)
@@ -86,5 +86,5 @@ export function buildWorld(renderer,tier='high'){
     light.sun.shadow.dispose()
     light.sun.shadow.map=null
   }
-  return {scene,light,palette,update,dispose,detail,librarySign,albumScale,squareView,square,gateAlbum,planes}
+  return {scene,light,palette,update,dispose,detail,gallery,librarySign,albumScale,squareView,square,gateAlbum,planes}
 }

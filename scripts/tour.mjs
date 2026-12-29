@@ -6,13 +6,18 @@ import {classPorch} from '../src/schoolrooms-plan.js'
 import {places,ORIGIN} from '../src/places.js'
 import {entranceStop} from '../src/district.js'
 import {free} from '../src/navigation.js'
+import {promenade as gallery} from '../src/promenade.js'
 import {SAVE_KEY,initialState} from '../src/state.js'
 import {currentLayout} from '../src/old-pose.js'
 
 const out=new URL('../output/playwright/'+(process.env.RUN||'tmp')+'/',import.meta.url)
 await mkdir(out,{recursive:true})
 const browser=await launch()
+const ledge=(w,x,yaw)=>({x:gallery.x+w,z:gallery.z+x,yaw})
 const additions=[
+ ['stoneFront',ledge(21.73,8.11,-1.577)],['stoneAcross',ledge(35.34,3.67,-2.88)],
+ ['stoneBack',ledge(62.7,6.81,1.488)],['stoneTail',ledge(64.7,1.02,1.649)],
+ ['stoneCorner',ledge(57.66,14.83,1.286)],['stoneRim',ledge(47.28,3.12,2.588)],
  ['rampFoot',{x:-85.6,z:-138.16,yaw:-1.4}],
  ['rampNear',{x:-77.46,z:-139.13,yaw:-1.24}],
  ['railAngle',{x:-67.76,z:-139.2,yaw:-0.25}],

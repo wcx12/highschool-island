@@ -1,13 +1,15 @@
 import {PI,TAU,rng,lerp} from './math.js'
 import {shade,blend} from './mesh.js'
-import {promenade,laneD,leftAt,pathLift,crestRun,stairStart} from './promenade.js'
+import {promenade,laneD,railSpan,leftAt,pathLift,crestRun,stairStart} from './promenade.js'
 import {high} from './district.js'
 import {shrub,card} from './trees.js'
+import {turningTree} from './gallery-turn.js'
+import {galleryViews} from './gallery-view.js'
 import {galleryBed,galleryPlantings,soil} from './gallery-bed.js'
 import {ironwork,stoneBand,galleryLantern} from './gallery-iron.js'
-import {galleryBark,branchTip,currentLeaves,leafPaint,twigFan,sideShoots} from './gallery-autumn.js'
+import {galleryBark,stemStrip,outerShoots,lowerSprigs,branchTip,currentLeaves,leafPaint,twigFan,sideShoots} from './gallery-autumn.js'
 
-const dark='#5d484b',brass='#98704d'
+const dark='#4d4346',brass='#98704d'
 const {x:originX,z:originZ,start,end}=promenade
 const d=laneD
 function glass(b){
@@ -104,9 +106,9 @@ export function leafScatter(b,x,y,z,heading,size,ink){
   card(b,[x,y,z],[yaw,.006,tilt],[tilt,.011,-yaw],ink,'fallen-plane-leaf',[0,1,0])
 }
 
-function galleryTrunk(b,i,x,w,split,r){
+export function galleryTrunk(b,i,x,w,split,r){
   const y=high,pick=rng(8150+i*32)
-  const pale=shade(i===1?'#ebbd5d':'#f0ebbd',i===1?.89:1.08),deep='#925c34',patch='#fff2c7'
+  const pale=shade(i===1?'#f0d083':'#efe7d4',i===1?.947:.994),deep='#784c36',patch='#fff2c7'
   const go=(a,d,r,s,color)=>{
     const mottle=r>.019
     const start=mottle?Math.min(.92,Math.max(.033,(a[1]-y)*.052+.019*i)):0
@@ -122,12 +124,10 @@ function galleryTrunk(b,i,x,w,split,r){
   ankle[0]+=turn(-.09,.075);ankle[2]+=turn(-.034,.092)
   const wrist=knee.map((v,k)=>lerp(v,fork[k],.543))
   wrist[0]+=turn(-.074,.08);wrist[2]+=turn(-.042,.071)
-  go(foot,ankle,r*1.31,r*1.05,pale)
-  go(ankle,knee,r*1.08,r*.92,pale)
-  go(knee,wrist,r*.943,r*.84,pale)
-  go(wrist,fork,r*.867,r*.92,pale)
-  b.orb(...wrist,r*.91,.114,r*.926,pale,'plane-mottle',6,4,.085)
+  stemStrip(b,i,[foot,ankle,knee,wrist,fork],r,pale)
   b.orb(...fork,r*1.02,.136,r*1.05,pale,'plane-mottle',6,4,.144)
+  outerShoots(b,i,wrist,fork,card)
+  lowerSprigs(b,i,foot,wrist,card)
   sideShoots(b,i,knee,fork,y,card)
   b.contact(foot[0],y+soil,foot[2],1.39,1.57,.81)
   for(let j=0;j<4;j++){
@@ -147,14 +147,18 @@ function galleryTrunk(b,i,x,w,split,r){
       const E=[top[0]+pick(-1.18,1.18),top[1]+pick(-1.44,1.25),top[2]+pick(-1.07,1.15)]
       go(n%2?joint:top,E,.011,.003,deep)
     }
-    const amount=b.palette.low?15:30
-    for(let n=0;n<amount;n++){
-      const a=pick(0,TAU),u=Math.cos(a),v=Math.sin(a)
-      const h=pick(-1,1),reach=size*Math.sqrt(1-h*h)*Math.sqrt(pick())
+    // Sample each spray before thinning it so a change in leaf count cannot
+    // change the shape or orientation of any later woody branch.
+    for(let n=0;n<30;n++){
+      const a=pick(0,TAU),h=pick(-1,1),radius=pick(),width=pick(.288,.54)
+      const tone=pick(.08,.46),gain=pick(1.29,3.18),lean=pick(-.32,.32),slant=pick(-.2,.19)
+      if(n>=15&&b.palette.low)continue
+      const u=Math.cos(a),v=Math.sin(a)
+      const reach=size*Math.sqrt(1-h*h)*Math.sqrt(radius)
       const pos=[top[0]+u*reach,top[1]+h*size*1.32,top[2]+v*reach]
-      const factor=pick(.288,.54)*(b.palette.low?1.31:1)
-      const tint=leafPaint(paint,w,n,pick(.08,.46),pick(1.29,3.18))
-      card(b,pos,[factor*v,.117,-factor*u],[pick(-.32,.32),factor,pick(-.2,.19)],tint,
+      const factor=width*(b.palette.low?1.31:1)
+      const tint=leafPaint(paint,w,n,tone,gain)
+      card(b,pos,[factor*v,.117,-factor*u],[lean,factor,slant],tint,
            n%4||i<8?'spray-leaf':'spray-mass',[u*.61,.75+h*.38,v*.61])
     }
   }
@@ -179,36 +183,9 @@ function galleryTrunk(b,i,x,w,split,r){
   if(i===2||i===5||i===8){
     for(let n=0;n<10;n++){
       const h=pick(split-1.66,split+.31)
-      card(b,[x+r*1.42,y+h,-w+pick(-.1,.1)],[0,.09,.292],[.08,.29,0],n%2?'#8ba043':'#83952b','spray-leaf',[.8,.55,.21])
+      card(b,[x+r*1.42,y+h,-w+pick(-.1,.1)],[0,.09,.292],[.08,.29,0],n%2?'#bfba43':'#a8a342','spray-leaf',[.8,.55,.21])
     }
   }
-}
-function weatheredWall(b){
-  return b.palette.illustration('gallery-wall',768,512,(g,w,h)=>{
-    const p=rng(31742)
-    g.fillStyle='#74604f';g.fillRect(0,0,w,h)
-    const cx=14,cy=8,W=w/cx,H=h/cy
-    for(let j=0;j<cy;j++)for(let i=0;i<cx;i++){
-      const x=i*W,y=j*H
-      const wash=g.createLinearGradient(0,y,0,y+H)
-      const tone=p(32,54)
-      wash.addColorStop(0,'hsl(34,14%,'+tone+'%)')
-      wash.addColorStop(.17,'hsl(39,23%,'+(tone+17)+'%)')
-      wash.addColorStop(.69,'hsl(39,24%,'+(tone+26)+'%)')
-      wash.addColorStop(1,'hsl(36,18%,'+(tone+14)+'%)')
-      g.fillStyle=wash;g.fillRect(x+1,y+1,W-1.73,H-1.79)
-      g.fillStyle='#453c3085';g.fillRect(x,y,p(1,5.64),H)
-      g.fillStyle='#ffe9c999';g.fillRect(x+W-4,y+2,1.51,H-3)
-      for(let k=0;k<21;k++){
-        g.fillStyle=k%5?'#5140252b':'#fffbe533'
-        g.fillRect(x+p(.01,.94)*W,y+p(0,.7)*H,p(.67,2.9),p(8,34))
-      }
-    }
-    for(let k=0;k<36000;k++){
-      g.fillStyle=k%3?'#332b264d':'#fffae999'
-      g.fillRect(p(0,w),p(0,h),p(.45,2.14),p(.52,2.8))
-    }
-  },{double:true})
 }
 export function avenue(parent){
   const b=parent.fork('巴蜀长廊',[originX,0,originZ],-PI/2)
@@ -226,35 +203,31 @@ export function avenue(parent){
       shrub(b,side,high+soil+.386,z,.67,.476,.79,j?'#83983c':'#41662d',i*36+j,18)
     }
   }
-  // A dense green crown beyond the end of the railing, with whitewashed roots.
-  const tail=60
-  b.box(2,high+.039,-tail,1.443,.169,1.443,'#8f7965','base')
-  b.floor(2,high+.128,-tail,1.35,1.35,'#664834','grain')
-  b.contact(2,high,-tail,2.07,2.1,.79,true)
-  b.post(2,-tail,high,3.28,.647,'#fff3dc','bark',8,.52)
-  b.post(2,-tail,high+3.28,8.7,.56,'#5a4435','bark',9,.18)
-  for(let i=0;i<9;i++){
-    const a=pick(-3.8,4.12),h=pick(8.22,12.7)
-    b.tube([2,high+4.26,-tail],[a,high+h,-tail+1.2],.2,.073,'#644734','bark')
-    shrub(b,a,high+h,-tail+pick(-2.1,1.97),3.7,3.2,3.75,i%2?'#2d6436':'#59853c',147+i,32)
-  }
+  turningTree(b)
   for(let i=0;i<201;i++){
     const a=pick(-8,32),height=high+pathLift(a)
-    leafScatter(b,leftAt(a)+.22+Math.pow(pick(),2)*3.35,height+.033,-a,pick(0,TAU),pick(.063,.18),i%3===0?'#b46d2d':'#dbb760')
+    leafScatter(b,leftAt(a)+.22+Math.pow(pick(),2)*3.35,height+.026,-a,pick(0,TAU),pick(.049,.156),i%3===0?'#d6a34c':'#e1c681')
   }
+  return galleryViews(b,leafScatter)
 }
 function rail(b){
   const screen=glass(b),kerb=stoneBand(b.palette)
   const P=(i,h,lateral=0)=>{
     const dist=i*d.interval,w=dist
-    return [leftAt(w)+lateral,high+pathLift(w)+h,-dist]
+    const drop=h>d.lip?d.lip+(h-d.lip)*railSpan(w)/d.frame:h
+    return [leftAt(w)+lateral,high+pathLift(w)+drop,-dist]
   }
   const y=d.lip,h=d.frame
   for(let i=-11;i<=28;i++){
     const [x,H,z]=P(i,0)
     const support=high-.09
-    ironwork(b,x,H,z,y,h,dark)
-    if(i===28)break
+    ironwork(b,x,H,z,y,h,railSpan(i*d.interval)/h,dark)
+    if(i===28){
+      // Pale blue end stile. No lettering is legible in the source.
+      b.box(x+.062,H+.696,z,.111,1.38,.42,'#3a679e','metal')
+      for(let j=0;j<5;j++)b.box(x+.126,H+.288+j*.213,z,.016,.027,.311,'#779ab6')
+      break
+    }
     const p=P(i,0),q=P(i+1,0)
     for(const s of [-.249,.249]){
       b.quad([p[0]+s,support,p[2]],[q[0]+s,support,q[2]],
@@ -267,9 +240,9 @@ function rail(b){
     }
     b.quad(P(i,-.018,.26),P(i+1,-.018,.26),P(i+1,y-.046,.26),P(i,y-.046,.26),'#d6c7a7',kerb)
     b.beam(P(i,y-.038),P(i+1,y-.038),.543,.035,'#b39378','grain')
-    for(let off of [.042,h-.201,h-.024])b.beam(P(i,y+off),P(i+1,y+off),.068,.049,dark,'metal')
+    for(let off of [.042,h-.201,h-.024])b.beam(P(i,y+off),P(i+1,y+off),.062,.04,'#5d5053','metal')
     b.quad(P(i+.113,y+.059),P(i+.887,y+.059),P(i+.887,y+h-.222),P(i+.113,y+h-.222),'#f9faff',screen)
-    b.beam(P(i,y+h+.01),P(i+1,y+h+.01),.079,.022,'#775b50','metal')
+    b.beam(P(i,y+h+.01),P(i+1,y+h+.01),.065,.019,'#886960','metal')
   }
 }
 function ramp(b){
@@ -292,39 +265,5 @@ function ramp(b){
       b.quad([10,q,-a],[10,q,-endPoint],[10,hy+1,-endPoint],[10,h+1,-a],'#ad9e89','both')
       b.beam([10,h+1,-a],[10,hy+1,-endPoint],.33,.144,'#e6ccb3','grain')
     }
-  }
-  const front=-27.2
-  const rough=weatheredWall(b)
-  const lip=x=>high+Math.max(2.53,6.65-(x-4.94)*.782)
-  const left=4.94,right=17.4
-  const pick=rng(431)
-  for(let j=0;j<16;j++){
-    const x=left+.38+j*.78,height=9.54+Math.min(j,5)*.542
-    b.box(x,high+height*.5,front-7.05,.795,height,11.51,'#9c9080','stone')
-    b.box(x,high+height*.5,front-1.29,.516,height,.357,'#b2a599','stone')
-    for(let k=0;k<3;k++){
-      const y=high+height-k*.7
-      b.box(x,y,front-1.21,.838,.164,.668,'#60554d','grain')
-      b.box(x,y-.151,front-1.25,.669,.151,.53,'#d5c0a8')
-    }
-    b.box(x,high+6.2,front-1.054,.37,1.93,.211,'#c3b7a6','grain')
-    b.box(x,high+6.21,front-1.081,.51,2.28,.142,'#847869','grain')
-  }
-  for(const [a,q] of [[left,10.23],[10.23,right]]){
-    const lo=high-.07,ha=lip(a),hq=lip(q)
-    b.quad([a,lo,front],[q,lo,front],[q,hq,front],[a,ha,front],'#ece4d6',rough,
-      [(a-left)/12.4,0,(q-left)/12.4,0,(q-left)/12.4,(hq-lo)/6.78,(a-left)/12.4,(ha-lo)/6.78])
-    b.beam([a,ha,front-.324],[q,hq,front-.324],.997,.11,'#856d57','grain')
-    b.beam([a,ha-.06,front+.046],[q,hq-.06,front+.046],.152,.14,'#63544a','grain')
-  }
-  b.quad([left,high,front-12.8],[left,high,front],[left,lip(left),front],[left,lip(left),front-12.8],'#bdb3a2',rough)
-  for(let n=0;n<94;n++){
-    const x=pick(left+.09,9.83)
-    leafScatter(b,x,lip(x)+.124,front+pick(-.34,.126),pick(0,TAU),pick(.056,.19),n%4?'#fff097':'#d77e23')
-  }
-  for(let i=0;i<8;i++){
-    const z=front-2.2-i*1.2
-    b.box(5.34,high+3.59,z,.53,7.18,.45,'#c0ad91','stone')
-    b.box(5.34,high+7.23,z,.68,.21,.57,'#99816e','grain')
   }
 }

@@ -3,22 +3,22 @@ import {shade} from './mesh.js'
 
 // The frame is open around every pane. Thin stiles and a real diamond grille
 // let the clock tower and tree colours show through the verticals.
-export function ironwork(b,x,H,z,y,h,dark){
-  const base=H+y,side=.184
+export function ironwork(b,x,H,z,y,frame,k,dark){
+  const base=H+y,side=.184,h=frame*k
   for(const s of [-1,1]){
     b.box(x,H+(y+h)*.502,z+side*s,.042,y+h-.029,.048,dark,'metal')
-    b.box(x+.018,base+.469,z+.136*s,.019,.92,.019,dark,'metal')
-    for(let k=0;k<3;k++){
-      const low=base+.18+.197*k
-      const dz=k%2?-.128:.128
-      b.beam([x+.035,low,z+s*dz],[x+.035,low+.196,z-s*dz],.018,.023,dark)
+    b.box(x+.018,base+.469*k,z+.136*s,.019,.92*k,.019,dark,'metal')
+    for(let j=0;j<3;j++){
+      const low=base+(.18+.197*j)*k
+      const dz=j%2?-.128:.128
+      b.beam([x+.035,low,z+s*dz],[x+.035,low+.196*k,z-s*dz],.018,.023,dark)
     }
   }
-  for(let k of [.044,.179,.778,.939]){
-    b.box(x+.019,base+k,z,.033,.027,.35,dark,'metal')
+  for(const t of [.044,.179,.778,.939]){
+    b.box(x+.019,base+t*k,z,.033,.027,.35,dark,'metal')
   }
-  b.box(x+.021,base+.5,z,.019,.91,.016,dark,'metal')
-  b.box(x,base+h-.091,z,.038,.165,.04,dark,'metal')
+  b.box(x+.021,base+.5*k,z,.019,.91*k,.016,dark,'metal')
+  b.box(x,base+h-.091*k,z,.038,.165*k,.04,dark,'metal')
 }
 export function stoneBand(palette){
   return palette.illustration('gallery-kerb',512,88,(g,w,h)=>{

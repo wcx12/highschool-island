@@ -908,6 +908,7 @@ function draw(){
   if(world.planes.display(mode==='photo'&&shotKey==='row'))renderer.shadowMap.needsUpdate=true
   const above=mode==='walk'&&walk.mode==='above'
   if(world.square.frame(mode==='photo'&&shotKey==='xuai',above?walk.position:null,camera))renderer.shadowMap.needsUpdate=true
+  if(world.gallery.frame(above?walk.position:null,camera))renderer.shadowMap.needsUpdate=true
   const still=mode==='photo'||mode==='welcome'||mode==='stars'
   const wet=mode==='walk'&&['rain','shower'].includes(state.sky)
   const shortEdge=still?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight
@@ -1075,6 +1076,7 @@ function init(launchWalk=false){
         })
         return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
       },
+      get gallery(){return {cut:world.gallery.cut}},
       get square(){return {posters:world.square.show,cut:world.square.cut}},
       get gateAlbum(){return {lamps:world.gateAlbum.active,palms:world.gateAlbum.palms}},
       get tree(){
