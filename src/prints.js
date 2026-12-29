@@ -88,7 +88,7 @@ export function takePicture({renderer,camera,tier,key,draw}){
   try{
     renderer.setDrawingBufferSize(w,h,1)
     if(SHOTS[key])setPlate(camera,SHOTS[key],w,h)
-    draw()
+    draw(true)
     // Capture in the drawing task. The WebGL buffer is not retained after it.
     picture.getContext('2d',{alpha:false}).drawImage(renderer.domElement,0,0)
     if(renderer.getContext().isContextLost())throw new Error('Interrupted snapshot')

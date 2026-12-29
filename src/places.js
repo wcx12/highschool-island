@@ -6,6 +6,7 @@ import {outsideLibrary} from './library-plan.js'
 import {pavilion} from './garden-plan.js'
 import {groveView,leftBank} from './leaf-lane-plan.js'
 import {toYard,entranceStop} from './district.js'
+import {artView} from './jingyuan-plan.js'
 import {rowStop,besideTrees} from './row-plan.js'
 // A deliberately compressed walk between photographed scenes. Positions describe this game only.
 export const places=[
@@ -53,6 +54,12 @@ export const places=[
     detail:'这座小码头是岛上虚构的一站。沿着江岸望向远处，对岸还有别的岛。'}
 ]
 export const placeById=Object.freeze(Object.fromEntries(places.map(p=>[p.id,p])))
+// Walk up to the tree-side exhibition or use the sketchbook action.
+// The two viewpoints share the same three colour choices and stamp.
+export const artStop=Object.freeze({...placeById.jingyuan,...artView,range:4.36,
+  name:'树下画展',short:'画展',action:'看画和调色',
+  intro:'画架沿着树下排开，纸角压在木夹子里。中间那一幅，留给你的静远楼。',
+  detail:'手记里的写生会挂在这里，只有自己看得见。校园照保留原来的展板，写生可以单独存图。'})
 // A detour for the same journal entry. It is not a fifteenth stamp.
 export const leafStop=Object.freeze({...placeById.avenue,...entranceStop(groveView.x,groveView.z),
   name:'黄叶步道',short:'黄叶',action:'看看头顶的黄叶',photo:'leaves',
@@ -68,6 +75,7 @@ export const archExit=Object.freeze({...squareStop,z:courtAxis.z-6.33,range:1.21
 export const mapStops=[...places,squareStop,rowStop]
 export function nearestPlace({x,z},onlyInRange=false){
   if(onlyInRange){
+    if(Math.hypot(x-artStop.x,z-artStop.z-1.924)<=artStop.range)return artStop
     if(besideTrees(x,z))return rowStop
     if(Math.abs(x-courtAxis.x)<8.18&&z>=courtAxis.z-7.72&&z<=courtAxis.z+35.14)return z<courtAxis.z-4.81?archExit:squareStop
     const {u,v}=toYard(x,z),d=groveView.z-v

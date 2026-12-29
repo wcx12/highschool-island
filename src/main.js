@@ -10,7 +10,7 @@ import {SHOTS,setPlate} from './plan.js'
 import {photoNotes} from './photo-notes.js'
 import {courtBook} from './court-book.js'
 import {SKIES} from './light.js'
-import {places,placeById,ORIGIN,leafStop,mapStops,squareStop} from './places.js'
+import {places,placeById,ORIGIN,leafStop,artStop,mapStops,squareStop} from './places.js'
 import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
@@ -526,9 +526,10 @@ function place(p){
     if(has3D&&!reading)button(actions,'游泳馆取景',()=>photo('pool'),'line','camera')
     paragraph('点水面推船，碰碰三颗纸星。也能选“顺流漂”，看纸船慢慢过岸。手记保留星星最多的一次。','muted')
   }
-  let rainAction,ballAction
+  let rainAction,ballAction,artAction
   const collect=key=>{
     state.wishes[p.id]=key
+    if(artAction)artAction.lastChild.nodeValue='去树下看我的画'
     if(ballAction)ballAction.hidden=key!=='ball'
     if(rainAction)rainAction.hidden=key!=='umbrella'
     visit(p.id,true)
@@ -537,6 +538,23 @@ function place(p){
   }
   if(p.id==='zhixing')flightPage(paper,state,collect,reduced)
   else memoryChoice(paper,p,state,collect)
+  if(p.id==='jingyuan'&&has3D&&!reading&&!lost){
+    const name=state.wishes.jingyuan?'去树下看我的画':'去树下看画展'
+    const artActions=row()
+    artAction=button(artActions,name,()=>{
+      if(!has3D||lost)return
+      walk.setMode('eyes')
+      jumpTo(artStop)
+    },'solid','walker')
+    artAction.id='seePainting'
+    if(p===artStop){
+      const back=button(artActions,'回到写生处',()=>{
+        walk.setMode('follow')
+        jumpTo(placeById.jingyuan)
+      },'line','back')
+      back.id='backToSketch'
+    }
+  }
   if(p.id==='hall'){
     if(state.wishes.duty)paragraph(fragment(state,'duty')[2],'fragment')
     button(row(),'轮到我值日 · 擦黑板',duty,'line','hand')
@@ -674,7 +692,7 @@ function jumpTo(p){
   visit(p.id)
   begin(p)
   remember()
-  message('到了 · '+p.name)
+  if(p!==artStop)message('到了 · '+p.name)
 }
 function map(){
   if(!walk||reading){journal();return}
@@ -873,7 +891,12 @@ function size(){
   }
   requestDraw(true)
 }
-function draw(){
+function paintingReady(failed){
+  if(mode!=='walk'||lost)return
+  if(failed&&walk.near===artStop)message('画暂时挂不上去，仍可在写生簿里看。')
+  requestDraw(true)
+}
+function draw(capture=false){
   if(!has3D||lost||mode==='reading'||mode==='room')return
   if(mode==='stars'&&starsRead||mode==='hoops'&&courtRead)return
   if(mode==='classroom'){
@@ -914,7 +937,9 @@ function draw(){
   const wet=mode==='walk'&&['rain','shower'].includes(state.sky)
   const shortEdge=still?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight
   if(world.brushPast(mode==='walk'?walk.position:null,camera.position,reduced))renderer.shadowMap.needsUpdate=true
-  world.update(mode==='photo'||mode==='stars'||reduced?0:clock,mode==='photo'?shotKey:'')
+  const painting=mode==='walk'&&!capture&&Math.hypot(camera.position.x-artStop.x,camera.position.z-artStop.z)<49
+    ?state.wishes.jingyuan:null
+  world.update(mode==='photo'||mode==='stars'||reduced?0:clock,mode==='photo'?shotKey:'',painting,paintingReady)
   if(mode==='walk'&&!walk.lap&&!reduced&&display.choice!=='save'&&display.level<2&&tier!=='low'&&['sun','gold','blue'].includes(state.sky)){
     leaves??=breeze(world.scene,world.palette)
     leaves.paint(walk.position,clock)
@@ -1079,6 +1104,7 @@ function init(launchWalk=false){
         })
         return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
       },
+      get paintOnStand(){return world.scene.getObjectByName('树下 · 我的画').visible},
       get gallery(){return {cut:world.gallery.cut}},
       get square(){return {posters:world.square.show,cut:world.square.cut}},
       get gateAlbum(){return {lamps:world.gateAlbum.active,palms:world.gateAlbum.palms}},

@@ -106,22 +106,27 @@ export function courtyardArt(code,framed=false){
   }
   return q+'</svg>'
 }
-async function picture(code){
+export async function sketchImage(code,framed=false){
   const img=new Image()
-  const url=URL.createObjectURL(new Blob([courtyardArt(code,true)],{type:'image/svg+xml;charset=utf-8'}))
+  const url=URL.createObjectURL(new Blob([courtyardArt(code,framed)],{type:'image/svg+xml;charset=utf-8'}))
   try{
-    img.src=url;await img.decode()
-    const canvas=document.createElement('canvas')
-    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight
-    const g=canvas.getContext('2d')
-    g.drawImage(img,0,0)
-    const png=await new Promise(done=>canvas.toBlob(done,'image/png'))
-    if(!png)throw new Error('PNG')
-    const a=document.createElement('a')
-    a.href=URL.createObjectURL(png);a.download='huanghuayuan-sketch.png'
-    document.body.append(a);a.click();a.remove()
-    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    img.src=url
+    await img.decode()
+    return img
   }finally{URL.revokeObjectURL(url)}
+}
+async function picture(code){
+  const img=await sketchImage(code,true)
+  const canvas=document.createElement('canvas')
+  canvas.width=img.naturalWidth;canvas.height=img.naturalHeight
+  const g=canvas.getContext('2d')
+  g.drawImage(img,0,0)
+  const png=await new Promise(done=>canvas.toBlob(done,'image/png'))
+  if(!png)throw new Error('PNG')
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(png);a.download='huanghuayuan-sketch.png'
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 export function sketchBook(parent,saved,onMark){
   const part=document.createElement('section')

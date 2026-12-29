@@ -1,136 +1,10 @@
 import {courtName} from './jingyuan-script.js'
 import {autumnGrove} from './jingyuan-trees.js'
-import {jia,yi,yiTrees} from './jingyuan-plan.js'
-import {PI,rng,TAU} from './math.js'
+import {jia} from './jingyuan-plan.js'
+import {railingMat,backPlane} from './jingyuan-stone.js'
+import {wingYi} from './jingyuan-yi.js'
+import {PI} from './math.js'
 import {shade,rectUV} from './mesh.js'
-import {stoneTex} from './paint.js'
-import {shrub} from './trees.js'
-
-const stone='#e3d8ca',cream='#f7e7d0',shadow='#957e67',plinth='#544b48',slate='#354254'
-function railingMat(palette){
-  return palette.illustration('terrace-rail',512,128,(g,w,h)=>{
-    const line=(x,y,W,H)=>{
-      g.fillStyle='#4c443d';g.fillRect(x,y,W,H)
-      g.fillStyle='#f3eee0';g.fillRect(x+.33,y+.33,Math.max(1,W*.27),H*.46)
-    }
-    for(let j=0;j<=24;j++)line(Math.round(w*j/24)-1,0,j%6===0?6:3,h)
-    for(const y of [0,16,121])line(0,y,w,7)
-  },{double:true})
-}
-function finMat(pal){
-  return pal.illustration('vertical-shade',198,640,(g,w,h)=>{
-    const r=rng(1872)
-    for(let i=0;i<14;i++){
-      const t=i*h/14
-      const grad=g.createLinearGradient(0,t,0,t+h/14)
-      grad.addColorStop(0,'#514235')
-      grad.addColorStop(.24,'#917456')
-      grad.addColorStop(.9,r()<.5?'#dbc29b':'#c0a480')
-      grad.addColorStop(1,'#ffe3a8')
-      g.fillStyle=grad;g.fillRect(0,t,w,h/14+1)
-    }
-    for(let i=0;i<2;i++){
-      g.fillStyle='#5c4330';g.fillRect(i*(w-6),0,6,h)
-    }
-  })
-}
-// Dark opaque panes hold painted sky reflections. No interior is modelled.
-function backPlane(b,center,width,depth,height,z=-1.61){
-  b.box(center,height/2-.14,z-depth/2,width,height-.29,depth,'#8f8372','stone')
-  b.box(center,.56,z-.5,width+.09,1.21,depth+.49,plinth,'grain')
-  for(let i=0;i<Math.floor(width/5);i++){
-    const x=center-width/2+2.5+i*5
-    b.box(x,height*.46,z-depth-.06,1.61,height*.86,.28,'#ac9b83','stone')
-    b.panel(x,height*.46,z-depth-.211,.85,height*.77,'#52473f','grain',PI)
-  }
-}
-function wingYi(root){
-  const {dim:d,base}=yi
-  const h=d.floor,y0=d.base,w=d.span,total=w*7,cap=y0+7*h+d.mantle
-  const b=root.fork('静远楼乙 · 方框',base,PI)
-  b.palette.tile('chalk-grid',stoneTex({cols:4,rows:5,seam:3.8,shift:8,noise:16}),3.94,3.99)
-  const shadePanel=finMat(b.palette),rail=railingMat(b.palette)
-  backPlane(b,0,total,11.54,cap+.68,-1.78)
-  b.box(0,y0/2,-.479,total,y0,.91,plinth,'grain')
-  b.box(0,y0-.08,-.18,total+.13,.22,.66,'#6d6056','metal')
-  b.box(0,cap+d.canopy-.43,-6.14,total+.86,.86,12.86,slate,'metal')
-  b.box(0,cap+d.canopy-.11,.226,total+1,.19,.25,'#788286','raised')
-  b.box(0,cap-.7,-.52,total,1.18,1.36,stone,'chalk-grid')
-  for(let i=0;i<8;i++){
-    const y=y0+i*h
-    b.box(0,y-.196,-1.318,total,.393,1.11,stone,'grain')
-    b.box(0,y-.29,-.751,total,.11,.055,shadow,'plain')
-  }
-  for(let m=-3;m<=3;m++){
-    const x=m*w
-    for(let i=0;i<7;i++){
-      const y=y0+i*h
-      b.panel(x,y+1.46,-1.758,d.inner+.16,2.73,shade('#6c7980',i%2?.74:.88),'window')
-      b.panel(x,y+.537,-.751,d.inner+.12,1.012,'#e3ddd2',rail)
-      b.box(x,y+1.05,-.74,d.inner+.12,.075,.096,'#514236','metal')
-      b.panel(x,y+h/2,-d.inset,d.slot,h,'#f2eddf',shadePanel)
-      for(const sign of [-1,1]){
-        b.box(x+sign*1.8,y+1.45,-1.702,.091,h,.134,'#61574b')
-      }
-    }
-    const side=m%2===0
-    for(const sign of [-1,1]){
-      const X=x+sign*(d.slot*.5+.097)
-      b.box(X,y0+3.5*h,-d.inset-.29,.199,7*h,.78,'#c79668','grain')
-      b.box(X-.048,y0+3.5*h,-d.inset+.104,.048,7*h,.024,'#e6c69e','raised')
-    }
-    b.box(x,cap+.34,-.764,.28,d.canopy,.48,slate,'metal')
-    if(!side){
-      b.box(x,cap-2.36,-.147,1.79,1.049,.83,stone,'grain')
-      b.box(x,cap-2.84,.07,1.97,.211,.64,shadow,'ceramic')
-      continue
-    }
-    const clear=d.inner,wide=d.outer
-    for(const s of [-1,1]){
-      const X=x+s*(clear+wide)/4,pier=(wide-clear)/2
-      b.box(X,(cap+y0)/2,-.856,pier,cap-y0,1.712,stone,'chalk-grid')
-      b.box(X,y0+.18,-.857,pier+.28,.36,1.883,shadow,'base')
-      for(const [offset,width,depth,color] of [[-.05,.233,.17,'#bca58f'],[-.285,.20,.239,'#88745e'],[-.603,.22,.18,'#f6e6cf']]){
-        b.box(x+s*(wide/2+offset),cap*.49+.73,depth*.5,width,cap-y0-.06,depth,color,'grain')
-      }
-      for(const off of [.45,2.21])b.box(x+s*(clear/2+off),cap-4.98,.094,.32,1.62,.198,'#76634f','raised')
-      b.box(x+s*(clear/2-.038),cap*.48-.16,.043,.216,cap-y0-2.94,.212,'#bbab92','grain')
-      b.box(x+s*(clear/2-.14),cap*.48-.14,-.537,.13,cap-y0-3.23,1.32,'#806e61','grain')
-    }
-    b.box(x,cap-d.mantle/2,-.76,clear+.03,d.mantle,1.52,stone,'chalk-grid')
-    for(const [offset,width,depth,color] of [[.043,.223,.173,'#c7b39a'],[.269,.21,.234,'#836953'],[.571,.243,.20,cream]]){
-      b.box(x,cap-offset,depth/2,wide-2*offset,width,depth,color,'grain')
-    }
-    b.box(x,cap-d.mantle+.106,.135,clear+.34,.21,.18,'#b29b80','grain')
-    for(const i of [2,5]){
-      const y=y0+i*h
-      b.box(x,y-d.head/2,-.59,clear+.02,d.head,1.471,cream,'stone')
-      b.box(x,y-.147,.178,clear+.17,.18,.232,'#e4ceb0','grain')
-      b.box(x,y-d.head+.135,.128,clear+.21,.19,.171,'#ad9678','grain')
-    }
-  }
-  courtName(b,'yi')
-  b.contact(0,.006,1.03,total+3.48,6.11,1,true)
-  b.box(0,.98,2.38,total,.32,.131,'#383630','raised')
-  for(let i=-6;i<=6;i++)b.panel(i*4.19,.613,2.38,4.18,1.153,'#564d48',rail)
-  for(let i=-13;i<=13;i++)b.box(i*2.083,.63,2.38,.085,1.22,.119,'#382e29')
-  for(const [i,[x,z]] of yiTrees.entries()){
-    b.box(x,.272,z,4.08,.532,2.22,'#71685c','grain')
-    b.box(x,.518,z,4.17,.113,2.28,'#aca08e','grain')
-    b.floor(x,.589,z,3.85,2.05,'#5d6324','grain')
-    b.contact(x,0,z,5.64,3.62,.92,true)
-    const rand=rng(194+i)
-    b.post(x,z,.51,3.56,.124,'#423631','bark',7,.08)
-    b.post(x,z,.48,1.74,.131,'#d4d4c5','grain',7,.123)
-    for(let j=0;j<7;j++){
-      const a=j*TAU/7,X=x+1.46*Math.sin(a),Z=z+1.21*Math.cos(a)
-      b.tube([x,2.27,z],[X,4.59,Z],.096,.026,'#4c3928','bark',5)
-      shrub(b,X,5.33+rand(-.16,.16),Z,1.84,1.48,1.63,'#40594a',171+i*32+j,69)
-      shrub(b,x+rand(-1.46,1.47),.789,z+rand(-.7,.7),.65,.379,.52,j%2?'#6d8d32':'#91a337',8311+i*21+j,11)
-    }
-    shrub(b,x,5.81,z,2.52,1.39,2.17,'#445c49',220+i,82)
-  }
-}
 
 function wingJia(root){
   const {dim:d,base}=jia,lo=d.lower
@@ -267,4 +141,14 @@ function wingJia(root){
   b.box(-1.932,13.673,-.908,2.202,.115,2.123,'#797063','grain')
 }
 
-export function courtyard(root){wingYi(root);wingJia(root);return autumnGrove(root)}
+export function courtyard(root){
+  const {shade,easel}=wingYi(root)
+  wingJia(root)
+  const tint=autumnGrove(root)
+  function update(key,painting,refresh){
+    tint(key==='bodhi'||key==='drizzle')
+    easel.update(painting,refresh)
+    return shade(key==='yi')
+  }
+  return {update,dispose:easel.dispose}
+}

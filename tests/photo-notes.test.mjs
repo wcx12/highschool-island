@@ -42,7 +42,8 @@ test('Jingyuan page and image dates stay separate and each study leads to the ot
   assert.match(yi.when,/2011 年.*文件路径含 2023 年.*拍摄日待考/)
   assert.match(jia.seen,/竖排.*甲/)
   assert.match(yi.seen,/横排.*乙/)
-  assert.match(yi.limit,/楼间距/)
+  assert.match(yi.seen,/斜影.*圆树.*画架.*展板/)
+  assert.match(yi.limit,/原创.*虚构.*楼间距.*待考/)
 })
 test('The two field sources credit both the photo and its page with distinct dates',()=>{
   for(const [key,code,dates] of [['curve',9002,/2018.*上午.*2019/],['straight',8994,/2013.*下午.*2011/]]){

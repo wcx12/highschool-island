@@ -1,13 +1,35 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {ShapeUtils} from 'three'
+import {ShapeUtils,PerspectiveCamera,Vector3} from 'three'
+import {SHOTS,setPlate} from '../src/plan.js'
+import fit from '../src/jingyuan.json' with {type:'json'}
 import {outline} from '../src/plaza-script.js'
 import {courtSigns,courtName} from '../src/jingyuan-script.js'
 import {inAutumn} from '../src/jingyuan-autumn.js'
-import {courtWalls,courtStems} from '../src/jingyuan-plan.js'
+import {courtWalls,courtStems,yiLift} from '../src/jingyuan-plan.js'
 import {free,obstructed,followDistance,route,canCross} from '../src/navigation.js'
 import {fromPhoto} from '../src/after-photo.js'
 import {groundAt} from '../src/district.js'
+
+test('An adjusted centre clears a branch while the Yi stone frames keep their old registration',()=>{
+  const {base,camera}=SHOTS.yi
+  const old={...camera,x:-fit.yi.camera.x,y:fit.yi.camera.y,cx:fit.yi.camera.cx}
+  const plate=new PerspectiveCamera(55,1,.055,740)
+  function project(view,x,y,z){
+    const {width:w,height:h}=camera
+    setPlate(plate,{...SHOTS.yi,camera:view},w,h)
+    const v=new Vector3(...base).add(new Vector3(-x,y,-z)).project(plate)
+    return [(1+v.x)*w/2,(1-v.y)*h/2]
+  }
+  for(const x of [-22,-6,6,22])for(const y of [0,25]){
+    const [r,s]=project(old,x,y,0)
+    const [u,v]=project(camera,x,y+yiLift,0)
+    assert.ok(Math.hypot(r-u,s-v)<.08)
+  }
+  const foot=project(camera,-4.75,0,7.44)
+  assert.ok(Math.abs(foot[1]-416)<.5)
+  assert.ok(Math.abs(foot[0]-244)<1)
+})
 
 test('Jingyuan has legible horizontal and vertical names built without a font',()=>{
   for(const [key,label] of [['jia','静远楼甲'],['yi','静远楼乙']]){

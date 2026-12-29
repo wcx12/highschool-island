@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {courtSun} from './jingyuan-weather.js'
 import {fieldSkyGLSL} from './field-sky.js'
 import {nightSkyGLSL} from './night-sky.js'
 import {clamp} from './math.js'
@@ -101,7 +102,7 @@ export const SKIES={
   album:{label:'旧相册 · 放晴',zenith:'#45abe4',horizon:'#d3e3eb',sky:'#ecf6fb',ground:'#f5dcc4',ambient:2.072,beam:'#fff5e2',brightness:3.52,glow:'#fff6de',sun:[.16,.93,1.13],mist:'#ffeed8',density:.003,cloud:.41,stars:0},
   sunLibrary:{label:'书窗 · 晴天',zenith:'#739bc2',horizon:'#faf0e6',sky:'#d9d7d3',ground:'#ffddbd',ambient:1.072,beam:'#fff6ec',brightness:4.23,glow:'#ffeece',sun:[-.646,1.29,1],mist:'#dde5f4',density:.0033,cloud:.2,stars:0},
   haze:{label:'晴天 · 树梢',zenith:'#efeff0',horizon:'#ffffff',sky:'#f1f5ff',ground:'#f6f4f0',ambient:2.89,beam:'#fffde1',brightness:3.45,glow:'#ffffe7',sun:[-.79,.83,-.42],mist:'#ecf2fa',density:.0066,cloud:.18,stars:0},
-  square:{label:'庭院 · 下午',zenith:'#83a8d9',horizon:'#f3f7fe',sky:'#eff6ff',ground:'#eddfcd',ambient:1.51,beam:'#fff2dd',brightness:3.82,glow:'#ffe9ba',sun:[-.79,.61,.87],mist:'#d5e2f1',density:.0037,cloud:.12,stars:0},
+  square:{label:'庭院 · 下午',zenith:'#8baddb',horizon:'#eff7fe',sky:'#f1f6ff',ground:'#ebe6e5',ambient:1.723,beam:'#fff3df',brightness:2.68,glow:'#ffe9ba',sun:courtSun,mist:'#d5e2f1',density:.00287,cloud:.206,stars:0},
   grove:{label:'树隙 · 午后',zenith:'#7cb2e5',horizon:'#fffaee',sky:'#e3f2ff',ground:'#ffe5c8',ambient:2.63,beam:'#fff8ce',brightness:4.54,glow:'#fffce3',sun:[-.12,1.21,.8],mist:'#c9daed',density:.0048,cloud:.12,stars:0},
   garden:{label:'亭前 · 绿荫',zenith:'#b8d9f2',horizon:'#f8f6ed',sky:'#f1f4ff',ground:'#ffeade',ambient:2.91,beam:'#fffae7',brightness:3.43,glow:'#fffcd9',sun:[.79,.953,.85],mist:'#e7f6fa',density:.0036,cloud:.27,stars:0},
   reverse:{label:'北区路 · 回望',zenith:'#8cbde4',horizon:'#dbe2eb',sky:'#e0ebfb',ground:'#dec5a8',ambient:1.62,beam:'#ffe5ca',brightness:3.27,glow:'#ffeacc',sun:[-.33,.873,-.79],mist:'#bde1f3',density:.00464,cloud:-.42,stars:0},

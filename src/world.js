@@ -61,7 +61,7 @@ export function buildWorld(renderer,tier='high',openingCamera=null){
   leafLane(arrival)
   const brushPast=buildPavilion(arrival)
   root.flush()
-  const tintLeaves=courtyard(root)
+  const dressCourt=courtyard(root)
   const albumScale=makeSchoolrooms(arrival)
   const librarySign=makeLibrary(arrival)
   root.flush()
@@ -69,10 +69,10 @@ export function buildWorld(renderer,tier='high',openingCamera=null){
   terraceGarden(root)
   root.finish()
   const detail=viewDetail(root.group,{shadow:light.sun.shadow,prepare:onApproach,blocked:blockedOnHill})
-  function update(t,photo=''){
+  function update(t,photo='',painting=null,refresh){
     if(exposeTrack(photo))renderer.shadowMap.needsUpdate=true
     if(treeDisplay(photo))renderer.shadowMap.needsUpdate=true
-    tintLeaves(photo==='bodhi'||photo==='drizzle')
+    if(dressCourt.update(photo,painting,refresh))renderer.shadowMap.needsUpdate=true
     cityLights.visible=light.uniforms.stars.value>.1
     lampTime(cityLights.visible)
     wind.value=t
@@ -80,6 +80,7 @@ export function buildWorld(renderer,tier='high',openingCamera=null){
     light.update(t)
   }
   function dispose(){
+    dressCourt.dispose()
     const resources=new Set()
     scene.traverse(o=>{
       if(o.geometry)resources.add(o.geometry)
