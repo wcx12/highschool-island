@@ -1,7 +1,7 @@
 {
   "name": "huanghuayuan-highschool-island",
   "private": true,
-  "version": "0.49.0",
+  "version": "0.50.0",
   "type": "module",
   "description": "高中岛 · 重庆黄花园的课后散步",
   "scripts": {

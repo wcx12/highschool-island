@@ -13,11 +13,19 @@ function depth(x,rear=false){
 }
 function column(b,x,z){
   const rear=z< -1.3
-  const radius=.51,stone=rear?(x<0?'#e7cfc1':'#e5d1c5'):x<0?'#bdafb0':'#d3c8c4'
-  const weather=rear?(x<0?1.11:.995):(x<0?.557:.621)
+  const radius=.51,stone=rear?(x<0?'#e7cfc1':'#e5d1c5'):x<0?'#bcb3ad':'#d4c9c4'
+  const weather=rear?(x<0?1.11:.995):(x<0?.583:.667)
   b.contact(x,0,z,2.74,2.52)
   // Deeper shade on the hemisphere beneath the centre of the canopy.
   const inward=(i,n)=>rear?0:Math.max(0,Math.sin(TAU*(i+.5)/n))
+  // The recess is more visible on the right-hand flutes, away from
+  // the broad opening to the daylight on the street side.
+  function shaftLight(i,n){
+    if(rear)return 1
+    const side=Math.max(0,Math.cos(TAU*(i+.5)/n))
+    const strength=x<0?1.227:1.034
+    return Math.max(.254,strength-.964*side-.476*side*side)*(1-.338*inward(i,n))
+  }
   const interior=(n,t)=>rear?undefined:Array.from({length:n},(_,i)=>shade(t,1-.52*inward(i,n)))
   const ring=(y,h,r,col,to=r)=>b.post(x,z,y,h,r,shade(col,weather),'grain',40,to,{cap:true,smooth:true,rings:interior(40,shade(col,weather))})
   ring(0,.075,.65,'#927467')
@@ -43,7 +51,7 @@ function column(b,x,z){
   // The grooves have relief, with a fine recess repeated around the shaft.
   b.post(x,z,p.base,a-.61-p.base,radius,stone,'grain',flutes*4,radius*.974,{
     radial:i=>[.944,.986,1,.995][i%4],
-    rings:Array.from({length:flutes*4},(_,i)=>shade(stone,[.70,.91,1.1,.88][i%4]*(1-.323*inward(i,flutes*4)))),
+    rings:Array.from({length:flutes*4},(_,i)=>shade(stone,(rear?[.70,.91,1.1,.88]:[.524,.947,1.342,.884])[i%4]*shaftLight(i,flutes*4))),
     repeat:1,shade:[.86,.86,1,1]
   })
   ring(a-.62,.07,.51,'#977868',.538)
@@ -76,13 +84,34 @@ export function buildGate(root){
       g.quad([u,y,z1+hi],[v,y,z2+hi],[v,y,z2+lo],[u,y,z1+lo],col)
     }
   }
-  function tiles(back,l,r,y0,y1,nx,ny,z,col,stagger=false){
-    const seam=back?.024:.029,h=(y1-y0)/ny,w=(r-l)/nx
-    strip(back,l,r,y0,y1,z-.024,shade(col,.297),'plain',nx*2)
+  // Lay out joints by surface distance on the parabolic lintel. Equal
+  // chords on the plan would stretch the outermost slabs on both faces.
+  function stoneX(back,l,r){
+    const k=2*(back?p.rearSag/p.taper:p.sag)/(12*12)
+    const arc=x=>(x*Math.hypot(1,k*x)+Math.asinh(k*x)/k)*.5
+    const left=arc(l),span=arc(r)-left
+    return t=>{
+      const distance=left+span*t
+      let x=lerp(l,r,t)
+      for(let j=0;j<3;j++)x-=(arc(x)-distance)/Math.hypot(1,k*x)
+      return x
+    }
+  }
+  // Fractional periods cut the two stones at the ends of a curved run.
+  // Phase is measured relative to its centre, in widths of one slab.
+  function tiles(back,l,r,y0,y1,nx,ny,z,col,phases=[0]){
+    const seam=back?.024:.025,h=(y1-y0)/ny
+    const at=stoneX(back,l,r)
+    strip(back,l,r,y0,y1,z-.024,shade(col,back?.297:.237),'plain',Math.ceil(nx*2))
     for(let j=0;j<ny;j++){
-      const off=stagger&&j%2?.5:0
-      for(let i=off?-1:0;i<nx;i++){
-        const left=Math.max(l,l+(i+off)*w)+seam*.5,right=Math.min(r,l+(i+1+off)*w)-seam*.5
+      const cuts=[l],phase=phases[j%phases.length]
+      for(let i=-Math.ceil(nx/2);i<=Math.ceil(nx/2);i++){
+        const u=at(.5+(i+phase)/nx)
+        if(u>l+.066&&u<r-.066)cuts.push(u)
+      }
+      cuts.push(r)
+      for(let i=0;i<cuts.length-1;i++){
+        const left=cuts[i]+seam*.5,right=cuts[i+1]-seam*.5
         const bottom=y0+h*j+seam*.5,top=y0+h*(j+1)-seam*.5
         const center=(left+right)*.5
         let age=1
@@ -94,10 +123,13 @@ export function buildGate(root){
         else if(y0>=a)age=.831+.117*Math.tanh((center+5)*.45)
         const tone=shade(blend(col,'#b78d6a',rand(0,.067)),age*rand(.917,1.063))
         let ao=bottom<.8?[.74,.74,.97,.97]:null
-        if(!back&&center< -p.opening&&y0===0){
+        if(!back&&center< -p.opening&&y0<a){
           // Ambient occlusion under the canopy and reflected light from
           // the opening. Directional leaf shadows still use the real sun.
-          const wall=(x,y)=>1.09-.835/(1+Math.exp((x+10.76)*2.91))/(1+Math.exp((y-7.61)*1.67))
+          const wall=(x,y)=>{
+            const open=.933-.386/(1+Math.exp((x+10.037)*3.33))/(1+Math.exp((y-7.48)*1.98))
+            return open*(1-.878/(1+Math.exp((y-1.415)*3.68)))
+          }
           ao=[wall(left,bottom),wall(right,bottom),wall(right,top),wall(left,top)]
         }
         strip(back,left,right,bottom,top,z,tone,'grain',1,ao)
@@ -111,7 +143,14 @@ export function buildGate(root){
   }
   for(const side of [-1,1]){
     const l=side<0?-12:p.opening,r=side<0?-p.opening:12
-    for(const back of [false,true])tiles(back,l,r,0,a,6,11,0,back?'#e9d3b7':limestone,true)
+    // The joints alternate at the top of the two elevations. A narrow
+    // plinth completes the bottom course instead of stretching every row.
+    for(const back of [false,true]){
+      const ink=back?'#e9d3b7':limestone,foot=back?.102:side<0?.15:.225
+      const cut=side*(back?-.062:.047)
+      strip(back,l,r,0,foot,-.004,shade(ink,!back&&side<0?.064:.64),'grain',7)
+      tiles(back,l,r,foot,a+.09,7,11,0,ink,back?[.5+cut,cut]:[cut,.5+cut])
+    }
     const x=side*12,k=side*p.opening
     function cheek(x,y0,y1,right,mat,col){
       const za=depth(x,right),zb=depth(x,!right)
@@ -129,8 +168,7 @@ export function buildGate(root){
     const half=back?p.rearInset:p.nameHalf
     strip(back,-12,12,a,d,-.135,'#503730','plain',48)
     strip(back,-p.opening,p.opening,a,a+.09,.004,reveal,'plain',28)
-    for(const [l,r] of [[-12,-p.opening],[p.opening,12]])strip(back,l,r,a,a+.09,.004,limestone,'grain',6)
-    tiles(back,-12,12,a+.09,b-.06,40,1,.015,back?'#f6dfc8':limestone)
+    tiles(back,-12,12,a+.09,b-.06,back?42.65:41.85,1,.015,back?'#f6dfc8':limestone,[back?.49:.044])
     strip(back,-12,12,b-.058,b+.076,-.045,shade(reveal,.61),'plain',48)
     // Narrow reveal at the two ledges. This also closes the return when
     // looking up from underneath the arch.
@@ -140,17 +178,17 @@ export function buildGate(root){
     }
     section(-12,12,b-.059,-.051,.015,true,'#937258')
     section(-12,12,b+.076,-.051,.08,false,'#816450')
-    tiles(back,-12,12,b+.076,c-.044,40,1,.08,'#dbccb2')
+    tiles(back,-12,12,b+.076,c-.044,back?42.7:41.9,1,.08,'#dbccb2',[back?-.089:-.42])
     strip(back,-12,12,c-.04,c+.086,-.059,shade(reveal,.65),'plain',48)
     section(-12,12,c-.044,-.066,.08,true,'#ae8c71')
     for(const [x1,x2] of [[-12,-half],[half,12]]){
-      tiles(back,x1,x2,c+.086,d,Math.round((x2-x1)/.68),2,.12,limestone)
+      tiles(back,x1,x2,c+.086,d,back?12.2:13,2,.12,limestone,back?[-.185,.307]:x1<0?[-.392,.128]:[.407,-.112])
       section(x1,x2,c+.086,-.078,.12,false,'#816450')
       horizontal(x1,x2,d,back?-.12:-.25,back?.25:.12,limestone,back)
     }
     tiles(back,-half,half,c-.027,d-.13,12,1,-.065,greyRose)
     strip(back,-half,half,d-.13,d,.018,'#5d4035','plain',26)
-    tiles(back,-p.crownHalf,p.crownHalf,d,e,24,1,-p.bevel,'#b59d99')
+    tiles(back,-p.crownHalf,p.crownHalf,d,e,back?24.58:22.6,1,-p.bevel,'#b59d99',[back?-.011:.176])
     for(const u of [-1,1]){
       g.box(flare(u*half,back),(c+d)*.5,depth(u*half,back),.063,d-c,.32,'#967364')
     }
@@ -183,7 +221,7 @@ export function buildGate(root){
   }
   g.contact(0,.004,-1.47,24.76,10.2,.8,true)
   g.contact(-10.86,.004,2.21,8.92,6.31,1,true)
-  for(let i=-3;i<=3;i++)g.post(i*1.95,-2.5,a-.115,.026,.086,'#9d9072','lantern',12)
+  for(let i=-3;i<=3;i++)g.post(i*1.95,-2.5,a-.115,.026,.066,'#605e61','lantern',12)
   for(const x of [-p.post,p.post])for(const back of [false,true]){
     const actualX=back?Math.sign(x)*p.rearPost:x
     column(g,actualX,depth(back?actualX/p.taper:x,back)+(back?1:-1)*p.setback)

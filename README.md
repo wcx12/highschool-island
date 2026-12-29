@@ -19,6 +19,8 @@
 
 取景簿下方的箭头可以翻页，电脑也可以按左右方向键。从取景直达链接打开时，翻页会同步更改网址末尾的画面名称。点右下方浅色按钮就能从这张照片出发。比如在[校门前](https://wcx12.github.io/highschool-island/#photo-gate)点“走去校门”，或者在[黄叶步道](https://wcx12.github.io/highschool-island/#photo-leaves)点“走上步道”。途中用摇杆、方向键或点上方的停止按钮就能自己走。观看、翻页、走到一处均不会自动盖章。
 
+可以在[日光下的校门](https://wcx12.github.io/highschool-island/#photo-gate)看树影沿着左墙落下，再翻到[回望北区路](https://wcx12.github.io/highschool-island/#photo-reverse)，对照弧形门楣两面的石缝。散步时走近两边的花盆，点视角按钮或按 P 看叶尖和盆沿。[悬灯的那一天](https://wcx12.github.io/highschool-island/#photo-lantern)换成了另一幅布景。石材排布和树影根据公开照片估算，植物造型由游戏绘制。
+
 夜景可以画星图，游泳馆可以放纸船，阅览室可以借书。正心楼旧影回到展台模型，九十周年临时布景回到平常的树下。外景从画面所在位置的地面出发，散步使用当前天气和视角。
 
 取景时点左下角的标题或 ⓘ，能查照片由谁提供、何时刊出、哪些部分能从照片里看到、哪些细节由游戏补画。点“换个角度看”，会切到另一个相关视角。也可从[取景出处目录](https://wcx12.github.io/highschool-island/#sources)一次查看 26 幅笔记，低性能设备无需加载三维画面。笔记可离线阅读，点原图、报道或图集链接时才打开外部网页。
@@ -173,7 +175,7 @@ npm run test:cards
 | --- | --- |
 | 校门直达、26 幅取景的图文来源、按图走到现场 | `sightline`、`source-notes`、`photo-walk` |
 | 梧桐树列拍照和步行、阅读版放大镜与拾叶、地图点按 | `plane-row`、`field-book`、`map-layout` |
-| 三幅校门取景、悬灯撤场、下载相纸与净画面、走回门前 | `lanterns`、`forecourt` |
+| 三幅校门取景、悬灯撤场、下载相纸与净画面、第一人称近看花盆、走回门前 | `lanterns`、`forecourt`、`gate-walk` |
 | 钟面和玻璃材质、树冠换季、校庆红花切换、从树下返回手记 | `study-turn`、`bodhi` |
 | 鹿鸣广场取景、旋转和选字，花台往返、随时停步、旧档与阅读版，短拖环顾和点地行走 | `plaza`、`plaza-walk`、`look-or-step` |
 | 雨后取景、临时布景收放、两种下载和走到廊下 | `drizzle` |

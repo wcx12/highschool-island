@@ -1,4 +1,5 @@
 import {limeTree,easternBranches,vergeShade} from './gate-garden.js'
+import {gatePot} from './gate-pots.js'
 import {forecourt} from './forecourt.js'
 import {shadowGarden} from './shadow-garden.js'
 import {secondTree} from './second-tree.js'
@@ -33,7 +34,7 @@ export function gatewayGarden(root){
   const b=root.fork('前庭植物',GATE)
   const r=rng(37193)
   const palms=b.fork('校门 · 日常盆栽')
-  for(const [x,z,size] of gatePlanters)palm(palms,x,0,z,size)
+  for(const [x,z,size] of gatePlanters)gatePot(palms,x,z,size)
   for(let s of [-1,1]){
     b.box(s*21,1.25,-.06,17.89,2.5,.62,'#cab696','stone')
     b.box(s*21,2.55,-.06,18,.146,.812,'#aa987e','grain')
@@ -44,7 +45,9 @@ export function gatewayGarden(root){
       b.floor(x,.66,z,8.43,9.58,'#576031','grain')
       for(let k=0;k<6;k++)shrub(b,x+r(-3,3),1.26,z+r(-3.42,3.44),r(.61,1.65),r(.58,.97),r(.86,1.56),'#4b6a33')
       const drop=s===1?[.33,1.756,2.8,2.8][j]:0
-      tree(b,x,.615,z,r(7,11.3)-drop,r(6.32,9.62),j%2?'banyan':'fresh',j+14+s,j<=1?2:1)
+      // Leave sky beneath the outstretched branch on the west side.
+      const scale=s<0?[1,1,.311,.388][j]:1
+      tree(b,x,.615,z,(r(7,11.3)-drop)*scale,r(6.32,9.62)*Math.sqrt(scale),j%2?'banyan':'fresh',j+14+s,j<=1?2:1)
     }
   }
   limeTree(b)
@@ -65,7 +68,7 @@ export function gatewayGarden(root){
   for(let t=0;t<5;t++)b.box(12.379+.84*t,2.024,.434,.065,4.027,.068,'#151216','grain')
   shrub(b,15.175,2.761,-6.94,1.426,.935,1.048,'#305323',1207,44)
   shrub(b,16.55,4.26,1.86,2.53,1.65,1.14,'#304421',491,40)
-  for(let i=0;i<8;i++)shrub(b,-14+r(-2,2),1.29,r(-.7,2.21),1.19,1.45,1.36,'#436733')
+  for(let i=0;i<8;i++)shrub(b,-14+r(-2,2),1.29,r(-.7,2.21),1.19,1.45,1.36,'#203314')
   for(let i=0;i<7;i++)shrub(b,16.78+r(-.6,1.5),1.24,r(.86,2.11),1.11,1.19,1.57,'#1c2d1b')
   shrub(b,16.86,2.05,1.88,1.63,1.81,1.49,'#16261a',101,51)
   tree(b,-4.862,1.287,-49.231,11.478,11.207,'banyan',7119,2)

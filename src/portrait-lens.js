@@ -96,7 +96,7 @@ void main(){
     // uses incident colour and distance. No image-plane masks or photographs.
     bool arrival=glare>3.5;
     float nearObject=1.-smoothstep(350.,535.,center);
-    float blurScale=arrival?mix(.64,.924,smoothstep(26.,46.,center)):.616;
+    float blurScale=arrival?mix(1.05,1.27,smoothstep(26.,46.,center)):.616;
     float theta=noise(gl_FragCoord.yx)*6.2831853;
     vec2 direction=vec2(cos(theta),sin(theta));
     mat2 ring=mat2(-.73737,.67549,-.67549,-.73737);
@@ -110,7 +110,7 @@ void main(){
       vec3 h=texture2D(sceneColor,tex+direction*footprint*(2.+r*4.)).rgb;
       bloom+=max(h-vec3(.37),vec3(0.));
     }
-    color=mix(color,average/12.,arrival?.79:.631);
+    color=mix(color,average/12.,arrival?.869:.631);
     float value=dot(color,vec3(.2126,.7152,.0722));
     float shady=1.-smoothstep(.043,.26,value);
     if(arrival){
@@ -118,7 +118,7 @@ void main(){
       float pergola=smoothstep(25.,41.,center)*(1.-smoothstep(65.,109.,center));
       float shelter=smoothstep(.055,.147,value)*(1.-smoothstep(.215,.49,value));
       float brick=smoothstep(.072,.224,color.r-color.g);
-      color+=vec3(.004,.003,.003)*shady*(1.-brick);
+      color+=vec3(.002,.002,.003)*shady*(1.-brick);
       color*=1.+.35*shelter*(1.-brick);
       color=mix(color,color*vec3(.929,.955,.987),smoothstep(.48,.89,value)*nearObject);
       vec3 diffuse=mix(color,vec3(value),.492);
@@ -131,6 +131,35 @@ void main(){
       float sunOnRose=smoothstep(.05,.142,color.r-color.g)*smoothstep(.16,.32,value)*(1.-smoothstep(.39,.54,value));
       color=mix(color,color*vec3(.90,1.,1.15),sunOnRose*nearObject);
       color+=bloom*.00135;
+      // Simulate the light of the entrance photograph in gate space.
+      // Cooler bounce below the inner terrace, blue light under branches.
+      vec4 local=clipToWorld*vec4(2.*tex-1.,2.*texture2D(sceneDepth,tex).r-1.,1.);
+      vec3 p=local.xyz/max(local.w,.00001);
+      float recess=smoothstep(13.,31.,-p.z)*(1.-smoothstep(37.,44.,-p.z));
+      recess*=(1.-smoothstep(4.1,6.6,p.y))*smoothstep(.054,.302,p.y);
+      vec3 quiet=mix(color,vec3(dot(color,vec3(.213,.715,.072))),.48);
+      color=mix(color,quiet*vec3(.204,.293,.452),recess);
+      float west=1.-smoothstep(-7.8,2.,p.x);
+      float canopy=smoothstep(7.,18.,-p.z)*(1.-smoothstep(48.,57.,-p.z))*west;
+      canopy*=(1.-smoothstep(2.,8.,p.y))*(1.-recess*.89);
+      color*=1.-canopy*.731;
+      float shade=west*(1.-smoothstep(2.,8.,p.y))*smoothstep(2.,5.,-p.z);
+      color*=1.-shade*.364*(1.-recess)*smoothstep(1.9,6.,-p.x);
+      // The shadow of the lintel crosses the lower paving. The open
+      // paving between it and the steps receives reflected daylight.
+      float paving=(1.-smoothstep(.06,.364,p.y))*smoothstep(-9.8,-4.7,p.x);
+      float openCourt=smoothstep(14.28,16.92,-p.z)*(1.-smoothstep(28.8,31.,-p.z))*paving;
+      float covered=smoothstep(6.7,8.95,-p.z)*(1.-smoothstep(14.37,16.93,-p.z))*paving;
+      color+=vec3(.22,.237,.238)*openCourt;
+      color=mix(color,quiet*vec3(.339,.408,.779),covered*.94);
+      float reflection=(1.-smoothstep(.006,.16,p.y))*smoothstep(3.,7.,-p.z);
+      color+=vec3(.076,.09,.093)*reflection*(1.-west*.934)*(1.-covered)*(1.-openCourt);
+      float coolSky=smoothstep(495.,542.,center)*(1.-smoothstep(.676,.916,value));
+      color*=mix(vec3(1.),vec3(1.038,1.026,.979),coolSky);
+      float inside=1.-smoothstep(4.29,6.61,-p.z);
+      color*=1.+.294*inside*paving*(1.-smoothstep(.38,2.16,p.z));
+      float lowStone=smoothstep(.023,.081,value)*(1.-smoothstep(.147,.42,value));
+      color*=mix(vec3(1.),vec3(.919,1.034,1.219),lowStone*west*(1.-smoothstep(1.,7.,-p.z)));
     }else{
       // Shade under the leaves reflects the blue sky. Warm the sunlit stone.
       float court=smoothstep(32.,42.,center)*nearObject;
@@ -363,6 +392,7 @@ export function makePortraitLens(){
         uniforms,depthTest:false,depthWrite:false})
       mesh.material=drizzle
     }else mesh.material=material
+    if(plate.lens==='gate')gateTransform(camera,uniforms.worldToClip.value,uniforms.clipToWorld.value)
     if(plate.lens==='plaza'){
       pavingTransform(camera,plate,uniforms.pavingRay.value,pooledLight)
       pavingFrame(camera,uniforms.clipToWorld.value)

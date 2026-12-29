@@ -1123,6 +1123,9 @@ function init(launchWalk=false){
     else if(hash==='walk')begin()
     else intro()
     if(window.__ISLAND_TEST__)window.__ISLAND_TEST__={
+      // View labels change on input. Projection is applied on the next
+      // rendered walk frame, including under reduced motion.
+      get eyeView(){return mode==='walk'&&camera.fov>=68&&!walk.hero.model.visible},
       draw,get stats(){return {...renderer.info.render,...renderer.info.memory}},
       inspect(){
         let bytes=0,pixels=0

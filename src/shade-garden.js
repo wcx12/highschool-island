@@ -19,8 +19,9 @@ export function shadeGarden(arrival){
     const n=i===0?2:1
     for(let k=0;k<n;k++){
       const q=x+(k-.5*(n-1))*4.3
-      const h=[13.26,10.46,11.3,8.57][i]
-      tree(b,q,lip,z+r(-.23,.31),h,[9.03,6.31,8.2,6.74][i],i===1?'early':'banyan',751+21*i+k,1)
+      // Pruned eastern trees leave the light wall below the clock in view.
+      const h=[13.26,5.123,11.3,5.43][i]
+      tree(b,q,lip,z+r(-.23,.31),h,[9.03,4.94,8.2,5.41][i],i===1?'early':'banyan',751+21*i+k,1)
     }
     const nx=Math.ceil(w/1.32),nz=Math.ceil(d/1.64)
     for(let j=0;j<nx;j++)for(const side of [-1,1]){
