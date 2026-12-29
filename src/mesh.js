@@ -18,8 +18,11 @@ const faceList=[[0,1,2,3],[1,5,6,2],[5,4,7,6],[4,0,3,7],[3,2,6,7],[4,5,1,0]]
 const fullUV=[0,0,1,0,1,1,0,1]
 export const rectUV=(w,h,u=0,v=0)=>[u,v,u+w,v,u+w,v+h,u,v+h]
 
-function corners(out,a,b,c,d){
-  out.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2])
+function corners(out,i,a,b,c,d){
+  out[i]=a[0];out[i+1]=a[1];out[i+2]=a[2]
+  out[i+3]=b[0];out[i+4]=b[1];out[i+5]=b[2]
+  out[i+6]=c[0];out[i+7]=c[1];out[i+8]=c[2]
+  out[i+9]=d[0];out[i+10]=d[1];out[i+11]=d[2]
 }
 function defaultMapping(array){
   for(let i=0;i<array.length;i+=8){
@@ -31,25 +34,56 @@ function defaultMapping(array){
 
 class Sheet {
   constructor(){
-    this.p=[];this.n=[];this.c=[];this.mapping=null;this.parts=[];this.quads=0
-    this.missing=[]
+    this.mapping=null;this.parts=[];this.quads=0;this.missing=[]
+    this.blocks=[]
+    this.current=null;this.used=0
   }
+  // Small sheets can be tiny. Cap the later chunks at 256 quads, so
+  // growing a tree never copies the already generated leaves and branches.
+  allocate(n){
+    const a=new Float64Array(n*3)
+    return {p:a.subarray(0,n),n:a.subarray(n,n*2),c:a.subarray(n*2)}
+  }
+  // A bank can transform a completed run of faces, in double precision,
+  // before more faces are appended. Return views over just the used prefix.
+  contiguous(){
+    const len=12*this.quads
+    if(this.blocks.length===1&&this.current.p.length===len)return this.current
+    const out=this.allocate(len)
+    let at=0
+    for(const block of this.blocks){
+      const used=block===this.current?this.used:block.p.length
+      for(const k of ['p','n','c'])out[k].set(block[k].subarray(0,used),at)
+      at+=used
+    }
+    this.blocks=[this.current=out];this.used=len
+    return out
+  }
+  get p(){return this.contiguous().p}
+  get n(){return this.contiguous().n}
+  get c(){return this.contiguous().c}
   // Most planes, leaves and plain boxes do not need a JS array of
   // identical UVs. Backfill only if a metric texture appears later.
   get uv(){return this.mapping??=defaultMapping(new Array(8*this.quads))}
   quad(a,b,c,d,col,tex,N,factors,part=Infinity) {
     if(!Number.isFinite(a[0]+a[1]+a[2]+b[0]+b[1]+b[2]+c[0]+c[1]+c[2]+d[0]+d[1]+d[2]))throw new Error('Invalid vertex '+JSON.stringify({a,b,c,d,col}))
-    const base=this.p.length/3
-    corners(this.p,a,b,c,d)
+    if(!this.current||this.current.p.length===this.used){
+      this.current=this.allocate(Math.min(256*12,this.used*2||16*12))
+      this.blocks.push(this.current)
+      this.used=0
+    }
+    const base=this.quads*4,k=this.used,block=this.current
+    this.used+=12
+    corners(block.p,k,a,b,c,d)
     const n=N||unit(a===b?cross(sub(c,a),sub(d,a)):cross(sub(b,a),sub(c,a)))
-    if(Array.isArray(n[0]))corners(this.n,n[0],n[1],n[2],n[3])
-    else corners(this.n,n,n,n,n)
+    if(Array.isArray(n[0]))corners(block.n,k,n[0],n[1],n[2],n[3])
+    else corners(block.n,k,n,n,n,n)
     const ink=pigment(col)
     if(factors)for(let i=0;i<4;i++){
-      let k=factors[i]
-      this.c.push(ink[0]*k,ink[1]*k,ink[2]*k)
+      const f=factors[i],at=k+i*3
+      block.c[at]=ink[0]*f;block.c[at+1]=ink[1]*f;block.c[at+2]=ink[2]*f
     }
-    else corners(this.c,ink,ink,ink,ink)
+    else corners(block.c,k,ink,ink,ink,ink)
     if(this.mapping||tex&&tex!==fullUV){
       const a=tex||fullUV
       this.uv.push(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7])
@@ -63,17 +97,23 @@ class Sheet {
   }
   upload(mat){
     const geom=new T.BufferGeometry()
-    const n=new Int16Array(this.n.length),c=new Uint16Array(this.c.length)
-    for(let i=0;i<n.length;i++){
-      n[i]=Math.round(Math.max(-1,Math.min(1,this.n[i]))*32767)
-      c[i]=T.DataUtils.toHalfFloat(this.c[i])
+    const p=new Float32Array(this.quads*12),n=new Int16Array(p.length),c=new Uint16Array(p.length)
+    let at=0
+    for(const block of this.blocks){
+      const used=block===this.current?this.used:block.p.length
+      for(let i=0;i<used;i++){
+        p[at]=block.p[i]
+        n[at]=Math.round(Math.max(-1,Math.min(1,block.n[i]))*32767)
+        c[at]=T.DataUtils.toHalfFloat(block.c[i])
+        at++
+      }
     }
     let uv
     if(mat?.map||mat?.isShaderMaterial){
       if(!this.mapping)uv=defaultMapping(new Uint8Array(8*this.quads))
       else uv=this.uv.every(x=>x===0||x===1)?new Uint8Array(this.uv):new Float32Array(this.uv)
     }
-    const packed=packCorners(new Float32Array(this.p),n,c,uv,this.missing)
+    const packed=packCorners(p,n,c,uv,this.missing)
     geom.setAttribute('position',new T.BufferAttribute(packed.p,3))
     geom.setAttribute('normal',new T.BufferAttribute(packed.n,3,true))
     geom.setAttribute('color',new T.Float16BufferAttribute(packed.c,3))

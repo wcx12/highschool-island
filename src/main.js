@@ -1019,7 +1019,8 @@ function init(launchWalk=false){
     display=makeDisplay(tier,choice)
     renderer=new T.WebGLRenderer({canvas,context:gl,antialias,alpha:false})
     camera=new T.PerspectiveCamera(55,1,.055,740)
-    world=buildWorld(renderer,tier)
+    const outdoors=launchWalk||['','#play','#walk'].includes(location.hash)
+    world=buildWorld(renderer,tier,outdoors?camera:null)
     walk=makeWalk(camera,world,canvas,{
       blocked:()=>dialog.open||lost,
       reduced:()=>reduced,story:()=>state,greeting:()=>{$('toast').hidden=true},

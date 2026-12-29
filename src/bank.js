@@ -73,7 +73,7 @@ export function fieldBank(root) {
     b.box(x+1.796,y+.48,-208.13,.208,1.06,.828,'#924e3d','base')
     if(i%4===2)shrub(b,x,y+.92,-208.43,1.437,.694,.514,'#536625',3719+i,16)
   }
-  const margin=new Map(Array.from(b.sheets,([id,s])=>[id,s.p.length]))
+  const margin=new Map(Array.from(b.sheets,([id,s])=>[id,12*s.quads]))
   for(let i=9;i<35;i++){
     const x=-101+i*3.58,z=depth(x),h=elevation(x)
     const d=16+z-depth(x-4)
@@ -144,7 +144,8 @@ export function fieldBank(root) {
     }
   }
   for(const [id,s] of b.sheets){
-    for(let i=margin.get(id)??0;i<s.p.length;i+=3)slopeRay(s.p,s.n,i)
+    const {p,n}=s
+    for(let i=margin.get(id)??0;i<p.length;i+=3)slopeRay(p,n,i)
   }
   // A low curb still follows the raised play boundary along the straight.
   for(let i=0;i<14;i++){

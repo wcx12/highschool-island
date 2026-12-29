@@ -121,6 +121,44 @@ test('each polar sector contributes a single outward triangle with its pole UV a
   }
 })
 
+test('A bank can reshape a completed run and keep appending faces across chunk boundaries',()=>{
+  const mat=new T.MeshLambertMaterial({map:new T.Texture()})
+  const b=new Batch('tiered garden',new T.Scene(),{get:()=>mat})
+  const s=b.sheet('porch')
+  assert.equal(s.p.length,0)
+  const put=i=>{
+    const x=i+.032017+1e-11,z=i%9
+    const uv=i===600?[0,.21,1,.21,1,1,0,1]:null
+    s.quad([x,0,z],[x+.75,0,z],[x+.75,1,z],[x,1,z],
+      [.31,.47,.72],uv,[0,0,1],i%2?[1,.7,1,.5]:null)
+  }
+  for(let i=0;i<597;i++)put(i)
+  const {p,n,c}=s
+  assert.equal(p.length,597*12)
+  assert.equal(n.length,p.length)
+  assert.equal(c.length,p.length)
+  // Apply a tiny displacement before quantizing the slope and sending it to the GPU.
+  assert.equal(p[596*12],596+.032017+1e-11)
+  for(const j of [0,15,16,47,48,111,112,239,240,495,496,596]){
+    const k=j*12
+    p[k]+=.275
+    n[k]=.6;n[k+2]=.8
+    c[k+2]=.39
+  }
+  for(let i=597;i<1488;i++)put(i)
+  const g=b.finish().children[0].geometry
+  assert.equal(g.index.count,1488*6)
+  const {position,normal,color,uv}=g.attributes
+  for(let j=0;j<1488;j++){
+    const id=g.index.getX(j*6)
+    const edited=!!n[j*12]
+    assert.equal(position.getX(id),Math.fround(j+.032017+1e-11+(edited?.275:0)))
+    assert.equal(normal.array[3*id],Math.round(32767*(edited?.6:0)))
+    assert.equal(color.array[3*id+2],T.DataUtils.toHalfFloat(edited?.39:.72))
+    assert.equal(uv.getY(id),j===600?Math.fround(.21):0)
+  }
+})
+
 test('A packed short index never consumes the reserved WebGL2 restart index',()=>{
   for(const count of [65534,65535,65536,73801]){
     for(const useMap of [false,true]){

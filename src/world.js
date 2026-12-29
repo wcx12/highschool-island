@@ -26,7 +26,7 @@ import {buildSlope} from './slope.js'
 import {riverScene} from './river.js'
 import {foliageMaterials,heroTree} from './trees.js'
 
-export function buildWorld(renderer,tier='high'){
+export function buildWorld(renderer,tier='high',openingCamera=null){
   const scene=new T.Scene()
   const palette=new Palette(tier==='low')
   const wind=foliageMaterials(palette)
@@ -39,6 +39,12 @@ export function buildWorld(renderer,tier='high'){
   const planes=sideline(root)
   const cityLights=cityWest(root)
   root.flush()
+  // Queue the real sky, track and tree shaders while the CPU builds the
+  // gate and upper terraces. The first visible frame still uses all meshes.
+  if(openingCamera&&renderer.extensions.has('KHR_parallel_shader_compile')){
+    renderer.compile(scene,openingCamera)
+    renderer.getContext().flush()
+  }
   const arrival=root.fork('鹿鸣广场',foot,angle)
   buildGate(arrival)
   const squareView=mottoWall(arrival)

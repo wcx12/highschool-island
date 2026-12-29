@@ -171,6 +171,7 @@ npm run test:cards
 | 长廊步行、手动盖章、纪念页与清晰和省电模式切换 | `gallery` |
 | 长廊尽头上坡、沿斜墙行走、切换俯视与两次重载 | `gallery-return` |
 | 固定机位回拍、相纸下载、室内外和自由取景 | `capture`、`prints` |
+| 首次打开、直接重载、模拟不支持并行着色器编译的浏览器 | `opening` |
 | 画质、上下文恢复、取景后恢复分辨率和转镜性能 | `display`、`adapt`、`bench` |
 | 同一位置和朝向的场景裁剪前后对照，含雨天倒影缓冲区 | `culling` |
 | 活动页、印章、虚构同学、亭子休息 | `activities`、`keepsakes`、`friends`、`quiet` |
@@ -181,6 +182,8 @@ npm run test:cards
 | 下载虚构示例卡，跳到大学岛正式手记，预览、取消、确认、重载和去重 | `transfer`（需要联网，使用独立的浏览器环境） |
 
 运行 `photo-walk` 时设置环境变量 `ALL_PATHS=yes`，或运行 `prints` 时设置 `ALL_PRINTS=yes`，可遍历全部 26 幅取景。
+
+`node scripts/opening.mjs touch desktop economy compat` 分别启动新的浏览器，再在同一页重载。`compat` 模拟浏览器未提供并行编译扩展。脚本记录首页绘制指令提交和图形队列完成的时间。第二个数字由逐帧检查 WebGL 同步对象得到，不能用来精确推断用户看见第一帧的时间。
 
 `node scripts/culling.mjs touch desktop tiny landscape wide` 在 18 处位置用跟随、第一人称和俯视三种镜头比较像素与三角形数量。每个镜头默认取四个朝向，设置环境变量 `ANGLES=12` 可改为十二个。测试以同一份场景的完整绘制为基准，只在阴影贴图还能沿用时裁剪。雨天同时检查实际生成的倒影。
 
