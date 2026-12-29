@@ -828,6 +828,7 @@ function draw(){
   if(mode==='rest')quiet.update(reduced?0:clock)
   world.albumScale(mode==='photo'&&shotKey==='zhengxin')
   world.librarySign(mode==='photo'&&shotKey==='bookSide')
+  world.squareView.show(mode==='photo'&&shotKey==='motto')
   world.detail(camera,mode==='photo'||mode==='welcome'||mode==='stars'?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight)
   world.update(mode==='photo'||mode==='stars'||reduced?0:clock,mode==='photo'&&shotKey==='bodhi',mode==='photo'&&(shotKey==='anniversary'||shotKey==='festival'))
   if(mode==='walk'&&!walk.lap&&!reduced&&display.choice!=='save'&&display.level<2&&tier!=='low'&&['sun','gold','blue'].includes(state.sky)){
@@ -841,7 +842,7 @@ function draw(){
   const plate=mode==='stars'?SHOTS.nocturne:mode==='photo'?SHOTS[shotKey]:null
   if(plate?.lens&&budget.softFocus){
     lens??=makePortraitLens()
-    lens.draw(renderer,world.scene,camera,plate)
+    lens.draw(renderer,world.scene,camera,plate,world.squareView.blades)
   }else{
     lens?.release()
     renderer.render(world.scene,camera)

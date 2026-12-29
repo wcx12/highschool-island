@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {makeCloseLeaves,pavingTransform,plazaLight} from './plaza-light.js'
 import {galleryLight} from './gallery-light.js'
 import {courtyardLight} from './courtyard-light.js'
 // Static telephoto view. Depth is rendered from the same walkable scene, never a photo plate.
@@ -14,6 +15,8 @@ uniform vec2 pixel,focus;
 uniform float nearClip,farClip,frameScale,glare;
 uniform vec2 flare;
 uniform mat4 clipToWorld;
+uniform mat3 pavingRay;
+uniform sampler2D apertureImage;
 uniform vec3 hallBase,treeBase,air;
 uniform float mist;
 varying vec2 tex;
@@ -32,6 +35,7 @@ void main(){
   float radius=coc(center);
   vec3 color=texture2D(sceneColor,tex).rgb;
   vec2 size=pixel/pixel.y*frameScale;
+  ${plazaLight}
   ${galleryLight}
   ${courtyardLight}
   if(glare>4.5){
@@ -268,7 +272,7 @@ export function makePortraitLens(){
   const uniforms={
     sceneColor:{value:null},sceneDepth:{value:null},nearClip:{value:.055},farClip:{value:740},frameScale:{value:1},glare:{value:0},
     air:{value:new T.Color()},mist:{value:0},
-    clipToWorld:{value:new T.Matrix4()},hallBase:{value:new T.Vector3()},treeBase:{value:new T.Vector3()},
+    apertureImage:{value:null},pavingRay:{value:new T.Matrix3()},clipToWorld:{value:new T.Matrix4()},hallBase:{value:new T.Vector3()},treeBase:{value:new T.Vector3()},
     pixel:{value:new T.Vector2()},focus:{value:new T.Vector2(10.2,72)},flare:{value:new T.Vector2(.4,.96)}
   }
   const material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
@@ -278,7 +282,8 @@ export function makePortraitLens(){
   const screen=new T.Scene(),eye=new T.OrthographicCamera(-1,1,1,-1,0,1)
   screen.add(mesh)
   let target=null
-  function draw(renderer,scene,camera,plate){
+  const closeLeaves=makeCloseLeaves()
+  function draw(renderer,scene,camera,plate,blades){
     renderer.getDrawingBufferSize(dim)
     const samples=plate.depth&&dim.x*dim.y<=1220000&&renderer.capabilities.maxSamples>=4&&renderer.getContext().getContextAttributes()?.antialias?4:0
     if(target&&target.samples!==samples)release()
@@ -291,7 +296,8 @@ export function makePortraitLens(){
       uniforms.sceneDepth.value=target.depthTexture
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
-    uniforms.glare.value=plate.lens==='elevated'?7:plate.lens==='lateSun'?6:plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='gallery'?-3:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
+    if(plate.lens==='plaza')pavingTransform(camera,plate,uniforms.pavingRay.value)
+    uniforms.glare.value=plate.lens==='plaza'?-4:plate.lens==='elevated'?7:plate.lens==='lateSun'?6:plate.lens==='leaves'?5:plate.lens==='gate'?4:plate.lens==='tree'?3:plate.lens==='night'?2:plate.lens==='glare'?1:plate.lens==='gallery'?-3:plate.lens==='memory'?-2:plate.lens==='close'?-1:0
     if(plate.lens==='tree'||uniforms.glare.value>5.5){
       uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       uniforms.hallBase.value.fromArray(plate.base)
@@ -315,6 +321,8 @@ export function makePortraitLens(){
     try{
       renderer.setRenderTarget(target)
       renderer.render(scene,camera)
+      if(plate.lens==='plaza')uniforms.apertureImage.value=closeLeaves.draw(renderer,camera,blades,dim)
+      else {closeLeaves.release();uniforms.apertureImage.value=null}
       renderer.setRenderTarget(null)
       renderer.render(screen,eye)
     }finally{
@@ -323,6 +331,8 @@ export function makePortraitLens(){
     }
   }
   function release(){
+    closeLeaves.release()
+    uniforms.apertureImage.value=null
     target?.dispose()
     target=null
     uniforms.sceneColor.value=uniforms.sceneDepth.value=null

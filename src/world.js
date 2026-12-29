@@ -36,7 +36,8 @@ export function buildWorld(renderer,tier='high'){
   sideline(root)
   const cityLights=cityWest(root)
   const arrival=root.fork('鹿鸣广场',foot,angle)
-  buildGate(arrival);mottoWall(arrival)
+  buildGate(arrival)
+  const squareView=mottoWall(arrival)
   const lampTime=buildHall(root)
   const treeDisplay=heroTree(root)
   gatewayGarden(arrival)
@@ -74,5 +75,5 @@ export function buildWorld(renderer,tier='high'){
     light.sun.shadow.dispose()
     light.sun.shadow.map=null
   }
-  return {scene,light,palette,update,dispose,detail,librarySign,albumScale}
+  return {scene,light,palette,update,dispose,detail,librarySign,albumScale,squareView}
 }

@@ -29,7 +29,7 @@ export const SHOTS={
   curve:{title:'最后的弯道',label:'跑道望钟楼',camera:curve,base:HALL,focus:[10,17,-186,83],sky:'curveDay'},
   straight:{title:'从白线出发',label:'运动场直道',camera:straight,base:[0,HALL[1],0],focus:[-49,11,-182,58],sky:'trackDay'},
   overlook:{title:'从高处看树',label:'楼前俯瞰',camera:overlook,base:HALL,focus:[54,13,-181,58],sky:'highGarden',lens:'elevated',tree:TREE},
-  motto:{title:'鹿鸣广场',label:'校训墙',camera:plaza.camera,base:MURAL,arrival:true,focus:yardFocus(5,5,-36,34),sky:'bodhi'},
+  motto:{title:'鹿鸣广场',label:'校训墙',camera:plaza.camera,base:MURAL,arrival:true,focus:yardFocus(5,5,-36,34),sky:'plaza',lens:'plaza',depth:[13,16]},
   avenue:{title:'树影和石墙',label:'巴蜀长廊',camera:{...laneCamera,x:-laneCamera.z,z:laneCamera.x,yaw:laneCamera.yaw-90},base:[promenade.x,high+promenade.lift,promenade.z],focus:[promenade.x+18,high+4,promenade.z+4,46],sky:'autumn',
     lens:'gallery',depth:[16,11],glow:[promenade.x+1.7,high+6.2,promenade.z-1.46]},
   pavilion:{title:'午休的木靠背',label:'勖艾亭',camera:pad.camera,base:[pad.x,high+pad.lift,pad.z],arrival:true,focus:yardFocus(pad.x,high+3,pad.z,16.7),sky:'garden',lens:true,glow:yardVector(pad.x-1.56,high+pad.lift+7.4,pad.z-5.8)},
