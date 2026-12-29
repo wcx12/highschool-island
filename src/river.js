@@ -84,7 +84,7 @@ function skyline(b){
   const r=rng(1412),n=146
   const heights=Array.from({length:n},(_,i)=>{
     const a=i*TAU/n
-    const q=a>4.49&&a<5.97?.24:a>1.41&&a<2.74?.52:.8
+    const q=a>4.49&&a<5.97?.24:a>1.04&&a<1.7?.292:a>.66&&a<2.74?.52:.8
     return [r(3.1,8.01)+2*Math.cos(a*6),q*(r(12,19)+Math.cos(a*6)*7),q*(45+r(1,8)+Math.sin(7*a)*15)]
   })
   const rim=i=>{
@@ -110,7 +110,7 @@ function skyline(b){
     const alongGate=z>137&&x>=-37&&x<=188
     const behindField=a>4.49&&a<5.97
     const acrossRiver=a>1.58&&a<2.94
-    const h=alongGate?r(23,44):behindField?r(8,17):acrossRiver?r(10,i%4?21:34):r(15,63)
+    const h=alongGate?r(12,19):behindField?r(8,17):acrossRiver?r(10,i%4?21:34):r(15,63)
     const color=blend(paint[i%paint.length],'#b4cad9',alongGate?.73:.36)
     if(i%5!==3)highRise(b,x,z,r(11,19),r(11,19),h,color,styles[i%3],-8,Math.round(h/3.5),i+729)
     if(i%5===2&&!behindField){
@@ -121,14 +121,22 @@ function skyline(b){
       const [u,v]=bankPoint(a+.036,1.174)
       let h=r(39,109)+16*Math.sin(a*3.7)
       if(a>2.64&&a<4.26)h*=.62
+      if(a>.65&&a<1.12)h*=.38
       if(behindField)h*=.21
       if(acrossRiver)h*=.42
       highRise(b,u,v,r(15,27),r(17,31),h,blend(color,'#acbed2',.5),styles[(i*7+4)%3],-3,Math.round(h/3.48),2171-i)
     }
   }
-  b.box(95,-14,239,135,13.1,39,'#617064')
-  for(const [x,top,z,w] of [[36,36,248,11],[52,36,237,13],[68,41,246,15],[89,45,247,19],[109,44,251,16],[127,42,242,21],[142,34,222,14],[151,39,235,18]]){
-    highRise(b,x,z,w,17,top+7,'#97adbc','grid',-8,Math.floor(top/3.4)+2,Math.floor(x))
+  // The stepped blue silhouette beyond the arch is a study of the published
+  // reverse view. There is no correspondence to individual city buildings.
+  b.box(78,-14,228,167,13.1,41,'#617064')
+  for(const [x,top,z,w,d] of [
+    [145,28,213,13,11],[114,35,214,12,10],[104.5,38,213,8,9],
+    [101,41.8,225,12,12],[90,38,208,10,9],[84.3,37.6,221,15,15],
+    [69.8,37.7,216,9,9],[59.2,25.7,209,9,10],[52.7,35.1,216,8,7],
+    [42,27.7,211,8,11],[3.1,34.5,218,7,9]
+  ]){
+    highRise(b,x,z,w,d,top+8,'#81b8e1','grid',-8,Math.floor(top/3.4)+2,Math.floor(x))
   }
 }
 
@@ -260,6 +268,27 @@ export function streetWindows(b,x,i){
   for(let j=-2;j<=2;j++)b.box(x+j*1.11,3.643,38.304,.49,.052,.116,'#fff1cb','lantern')
 }
 
+// A small paper boat mosaic beyond the road. An echo of graduation day,
+// in place of the lettering and advertisements in the school photograph.
+function paperBoat(b){
+  const x=8.584
+  b.box(x,3.422,37.387,9.36,3.621,.187,'#fffcf6','grain')
+  b.box(x,5.26,37.387,9.47,.1,.32,'#ecece7','grain')
+  b.box(x,1.607,37.387,9.47,.133,.334,'#e9eae5','grain')
+  const color=['#437491','#ab6b44','#385772','#2b6373','#6498a7','#b29d68']
+  const square=(x,y,w,h,c)=>b.panel(x,y,37.261,w,h,c,'plain',PI)
+  for(const [i,[u,v,w]] of [[.33,3.3,.81],[1.047,3.767,.48],[1.71,3.99,.338],[2.24,4.018,.21],
+    [-.64,4.152,.39],[-.4,2.471,.532],[1.32,2.653,.378],[2.41,3.18,.289]].entries()){
+    square(x+u,v,w,w,color[i%6])
+  }
+  for(let i=0;i<3;i++)square(x-2.408+i*.26,3.705-i*.334,2.31-i*.545,.127,color[i===2?4:2])
+  const v=(u,y)=>[x+1.374+u,y,37.238]
+  const sail=(a,c,d,col)=>b.quad(a,c,d,d,col,'both')
+  sail(v(-1.1,3.56),v(.13,3.28),v(.46,2.72),'#d06330')
+  sail(v(.46,2.72),v(.13,3.28),v(1.5,3.4),'#184d73')
+  sail(v(-.63,3.368),v(.113,4.025),v(.71,3.27),'#5986ae')
+}
+
 function quay(b){
   streetEnd(b)
   waterfrontCars(b)
@@ -282,10 +311,11 @@ function quay(b){
     const x=-16+i*11.3
     b.box(x,.21,34.74,3.37,.42,2.71,'#998879','base')
     b.box(x,.431,34.74,3.52,.099,2.86,'#cec0aa','grain')
-    tree(b,x,.496,34.74,i%2?6.6:5.85,4.9,'fresh',523+i,0)
+    tree(b,x,.496,34.74,[5.88,3.31,2.64,4.69,5.85][i],i===2?2.88:4.9,'fresh',523+i,0)
     shrub(b,x,.93,34.74,1.6,.79,1.299,'#497338',2721+i,19)
   }
   for(let i=0;i<5;i++)lamp(b,-22.8+i*13.72,0,32.18,i%2?1:-1)
+  paperBoat(b)
   const deck=b.fork('江边小站')
   const x=-33.1,z=36.02
   for(let i=0;i<24;i++){

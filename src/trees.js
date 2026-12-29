@@ -111,7 +111,7 @@ function colorPick(colors,t){
   const i=clamp(t,.001,.999)*3,j=Math.floor(i)
   return blend(colors[j],colors[j+1],i-j)
 }
-function leaves(b,x,y,z,rx,ry,rz,pick,colors,n=180,base=.1,kind='mass',density=1){
+export function leaves(b,x,y,z,rx,ry,rz,pick,colors,n=180,base=.1,kind='mass',density=1){
   const count=b.palette.low?Math.round(n*.54):n
   let size=Math.cbrt(Math.max(.005,rx*ry*rz/count))*2.11*density
   if(b.palette.low)size*=1.24
@@ -191,7 +191,7 @@ export function tree(b,x,y,z,height=9,width=4,variety='fresh',seed=seedOf(x,z),l
 }
 export function palm(b,x,y,z,size=1){
   const west=size>1&&x<0,apricot=size<1
-  const tint=apricot?'#bd6e18':west?'#371b19':'#693729'
+  const tint=apricot?'#bd6e18':west?'#2f1316':'#893f3e'
   const pot=(bottom,h,r,rim,colour,opts)=>b.post(x,z,y+bottom*size,h*size,r*size,colour,'ceramic',32,rim*size,opts)
   b.contact(x,y,z,3.25*size,3.08*size)
   b.contact(x,y,z,2.47*size,2.47*size)
@@ -209,20 +209,21 @@ export function palm(b,x,y,z,size=1){
   const clusters=5,steps=b.palette.low?3:5
   for(let j=0;j<clusters;j++){
     const centre=j===4
-    const a=j*TAU/4,dd=centre?0:.335*size
-    const cy=y+size*(centre?1.75:pick(1.23,1.51))
+    const a=j*TAU/4,dd=centre?0:(apricot?.335:west?.39:.38)*size
+    const cy=y+size*(centre?1.75:pick(1.23,1.51))+(apricot?0:west?-.086:.122)
     const cx=x+Math.cos(a)*dd,cz=z+Math.sin(a)*dd
     b.post(cx,cz,y+.55*size,cy-y-.5*size,.191*size,'#503a2b','bark',8,.122*size)
     // Unfurl in a spiral. Older, lower fronds hang over the rim.
     const count=(centre?42:25)*(b.palette.low?.6:1)
     for(let i=0;i<count;i++){
       const t=i/count,angle=a+i*2.399963+pick(-.08,.08)
-      const reach=pick(.91,1.31)*size*(centre?1.17:1.03)*(1.-.32*t*t)
+      const reach=pick(.91,1.31)*size*(centre?1.17:1.03)*(apricot?1:west?1.075:.978)*(1.-.32*t*t)
       const lift=size*((centre?1.53:1.15)*t+pick(-.19,.21)-.91)
       const rise=pick(.27,.59)*size,dx=Math.cos(angle),dz=Math.sin(angle)
-      const ink=shade(blend('#1a2d21','#809750',t*pick(.37,.85)),(west?.31:1.14)*(.21+1.07*t))
-      const right=[dz*.246*size,pick(-.12,.12)*size,-dx*.246*size]
-      const pos=u=>[cx+dx*reach*u,cy+lift*u+5.24*rise*u*u*(1-u),cz+dz*reach*u]
+      const ink=shade(blend('#1a2d21','#809750',t*pick(.37,.85)),(west?.276:apricot?1.14:1.29)*(.21+1.07*t))
+      const spread=apricot?.246:west?.369:.306
+      const right=[dz*spread*size,pick(-.12,.12)*size,-dx*spread*size]
+      const pos=u=>[cx+dx*reach*u,cy+lift*u+(apricot?5.24:west?4.63:4.862)*rise*u*u*(1-u),cz+dz*reach*u]
       for(let k=0;k<steps;k++){
         const v=k/steps,w=(k+1)/steps
         const l=pos(v),h=pos(w),neg=mul(right,-1)

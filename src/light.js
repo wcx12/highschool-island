@@ -14,6 +14,7 @@ const skyFrag=`
 varying vec3 ray;
 uniform vec3 zenith, horizon, sun, glow;
 uniform float cloudiness, time, stars, embers, fair;
+uniform vec2 skyEast;
 float hash21(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);
   p3+=dot(p3,p3.yzx+33.33);
@@ -48,14 +49,28 @@ void main(){
     float f=vapour(uv);
     float clouds=smoothstep(.71-cloudiness*.3,.88-cloudiness*.28,f)*smoothstep(.015,.19,y);
     if(fair>.5){
-      // Two banks of fair-weather cloud in the sky dome. Use angular distance
-      // and altitude so both clouds stay in the world when the lens widens.
-      vec2 a=vec2(dot(d.xz,normalize(vec2(.7869,.3886))),d.y-.4793);
-      vec2 b=vec2(dot(d.xz,normalize(vec2(.0384,.8816))),d.y-.4705);
-      float bank=length((a+vec2(0.,.101*sin(20.*a.x)*.21))*vec2(5.84,25.));
-      float ramp=length((b+vec2(0.,-.22*b.x))*vec2(5.84,15.3));
-      float edge=min(bank,ramp)+(.57-vapour(uv*2.9))*1.37;
-      clouds=(1.-smoothstep(.53,.98,edge))*(.42+.46*f)*smoothstep(.2,.4,y);
+      // Aim the fair-weather clouds in the gate's local sky, so the
+      // whole district can turn without turning them out of the frame.
+      vec2 v=vec2(dot(d.xz,skyEast),dot(d.xz,vec2(-skyEast.y,skyEast.x)));
+      vec2 local=v/(d.y+.09)*vec2(1.9,2.4)+time*vec2(.006,.002);
+      float flake=vapour(local*3.1+2.79);
+      float billow=vapour(local*7.8-3.68);
+      float a=dot(v,vec2(.883,-.469)),b=dot(v,vec2(.845,.535));
+      float west=min(length(vec2((a+.074)*14.7,(y-.488)*43.6)),
+                     length(vec2((a-.055)*10.7,(y-.476-.051*a)*33.2)));
+      float east=min(length(vec2((b+.057)*13.1,(y-.487+.055*b)*22.9)),
+                     length(vec2((b-.068)*9.7,(y-.479+.23*b)*16.2)));
+      float edge=min(west,east)+(.527-flake)*1.56+(.54-billow)*.92;
+      f=.8*flake+.2*billow;
+      clouds=(1.-smoothstep(.51,1.19,edge))*(.36+.6*f)*smoothstep(.14,.32,-v.y);
+      if(west>east)clouds*=.75;
+    }else if(fair<-.5){
+      // Inward looking sky has a deeper blue on the right.
+      float drift=-dot(d.xz,skyEast);
+      float across=smoothstep(-.016,.291,drift);
+      c=mix(horizon,zenith,smoothstep(.092,.707,y));
+      c*=mix(vec3(1.),vec3(.39,.648,.873),across*smoothstep(.12,.7,y));
+      c*=mix(vec3(1.),vec3(.674,.843,.878),smoothstep(.66,.82,-drift)*smoothstep(.31,.62,y));
     }
     vec3 skyCloud=mix(horizon*.84,vec3(.99,.991,1.),day*.78)+.18*glow*pow(rd,4.);
     skyCloud*=1.-.16*smoothstep(.7,.93,f);
@@ -67,6 +82,7 @@ void main(){
   #include <colorspace_fragment>
 }`
 export const SKIES={
+  lamps:{label:'校门 · 灯影',zenith:'#ffffff',horizon:'#f3fafd',sky:'#f6faff',ground:'#fcefe3',ambient:3.59,beam:'#fffbf6',brightness:1.39,glow:'#fbfcff',sun:[-.399,.864,.84],mist:'#e9f3fb',density:.00322,cloud:.48,stars:0},
   lateSun:{label:'至善楼 · 斜阳',zenith:'#a2b7d0',horizon:'#f0f0f4',sky:'#edf2ff',ground:'#ffefe3',ambient:1.66,beam:'#ffe6c7',brightness:3.71,glow:'#fff8ed',sun:[.92986,.34535,-.12685],mist:'#d7dafa',density:.00305,cloud:-.71,stars:0},
   ceremony:{label:'树前 · 午间',zenith:'#718eb9',horizon:'#deeafd',sky:'#ecf3ff',ground:'#e0eaf9',ambient:2.82,beam:'#fffefa',brightness:3.41,glow:'#fffbd8',sun:[-.705,1,.335],mist:'#d3e1f9',density:.00215,cloud:.09,stars:0},
   displayDay:{label:'广场 · 云下',zenith:'#ffffff',horizon:'#faffff',sky:'#e4f5ff',ground:'#e4e6e6',ambient:3.62,beam:'#fff9df',brightness:1.95,glow:'#fbf8f4',sun:[-.51,1.06,.29],mist:'#eff7ff',density:.0046,cloud:.3,stars:0},
@@ -82,11 +98,11 @@ export const SKIES={
   square:{label:'庭院 · 下午',zenith:'#83a8d9',horizon:'#f3f7fe',sky:'#eff6ff',ground:'#eddfcd',ambient:1.51,beam:'#fff2dd',brightness:3.82,glow:'#ffe9ba',sun:[-.79,.61,.87],mist:'#d5e2f1',density:.0037,cloud:.12,stars:0},
   grove:{label:'树隙 · 午后',zenith:'#7cb2e5',horizon:'#fffaee',sky:'#e3f2ff',ground:'#ffe5c8',ambient:2.63,beam:'#fff8ce',brightness:4.54,glow:'#fffce3',sun:[-.12,1.21,.8],mist:'#c9daed',density:.0048,cloud:.12,stars:0},
   garden:{label:'亭前 · 绿荫',zenith:'#b8d9f2',horizon:'#f8f6ed',sky:'#f1f4ff',ground:'#ffeade',ambient:2.91,beam:'#fffae7',brightness:3.43,glow:'#fffcd9',sun:[.79,.953,.85],mist:'#e7f6fa',density:.00815,cloud:.27,stars:0},
-  reverse:{label:'北区路 · 回望',zenith:'#9ac6e6',horizon:'#e4ecf0',sky:'#e0ebfb',ground:'#dec5a8',ambient:1.62,beam:'#ffe5ca',brightness:3.27,glow:'#ffeacc',sun:[-.33,.873,-.79],mist:'#d7e9f3',density:.00521,cloud:-.42,stars:0},
+  reverse:{label:'北区路 · 回望',zenith:'#8cbde4',horizon:'#dbe2eb',sky:'#e0ebfb',ground:'#dec5a8',ambient:1.62,beam:'#ffe5ca',brightness:3.27,glow:'#ffeacc',sun:[-.33,.873,-.79],mist:'#bde1f3',density:.00464,cloud:-.42,stars:0},
   plaza:{label:'广场 · 雨歇',zenith:'#f9f9f6',horizon:'#fffffe',sky:'#e3f1fc',ground:'#eadfd9',ambient:3.53,beam:'#ffffee',brightness:1.53,glow:'#fefefe',sun:[.37,1.09,.42],mist:'#fffefc',density:.00386,cloud:-.03,stars:0},
   autumn:{label:'长廊 · 秋',zenith:'#f7f7f8',horizon:'#fcfcfc',sky:'#fffbff',ground:'#f5eee2',ambient:3.27,beam:'#fff6ed',brightness:1.68,glow:'#fff8ea',sun:[.51,.9,.789],mist:'#f8f4ff',density:.00941,cloud:.28,stars:0},
   sun:{label:'蓝天下课',zenith:'#498fef',horizon:'#d3edff',sky:'#d9e8ff',ground:'#edd4b9',ambient:1.65,beam:'#fff0d5',brightness:2.12,glow:'#ffe4ba',sun:[.6,.89,.82],mist:'#cddeed',density:.00317,cloud:.19,stars:0},
-  gate:{label:'校门 · 日光',zenith:'#61a2fe',horizon:'#abd8ff',sky:'#c5dbff',ground:'#e0d8d5',ambient:1.13,beam:'#fff7e8',brightness:3.79,glow:'#ffebcd',sun:[-.81,.69,1.03],mist:'#9ab4d3',density:.00109,cloud:.08,stars:0},
+  gate:{label:'校门 · 日光',zenith:'#579ffa',horizon:'#b4e1ff',sky:'#c5dbff',ground:'#e0d8d5',ambient:1.13,beam:'#fff7e8',brightness:3.79,glow:'#ffebcd',sun:[-.81,.69,1.03],mist:'#9ab4d3',density:.00109,cloud:.08,stars:0},
   bodhi:{label:'树下 · 晴',zenith:'#abd7ff',horizon:'#fffdfb',sky:'#dbe7ff',ground:'#ffeadb',ambient:2.06,beam:'#fff2d1',brightness:4.03,glow:'#ffedd4',sun:[1.23,.85,.68],mist:'#e0e9f7',density:.0037,cloud:.42,stars:0},
   gold:{label:'晚自习前',zenith:'#6b93ca',horizon:'#ffdbb4',sky:'#ccd9fc',ground:'#f5bd9c',ambient:1.55,beam:'#ffd09c',brightness:2.68,glow:'#ffd69e',sun:[-.85,.46,.74],mist:'#ffdecc',density:.00335,cloud:.39,stars:0},
   blue:{label:'钟楼亮了',zenith:'#172447',horizon:'#b18b9e',sky:'#9aaff2',ground:'#a48c92',ambient:1.03,beam:'#f3b494',brightness:.19,glow:'#dba8a1',sun:[-.8,.065,-.5],mist:'#495e89',density:.0041,cloud:.2,stars:.8},
@@ -97,6 +113,7 @@ export function makeLight(scene,renderer,palette,tier='high'){
   const uniforms={}
   for(const name of ['zenith','horizon','glow'])uniforms[name]={value:new T.Color()}
   uniforms.sun={value:new T.Vector3()}
+  uniforms.skyEast={value:new T.Vector2()}
   for(const name of ['cloudiness','time','stars','embers','fair'])uniforms[name]={value:0}
   const sky=new T.Mesh(new T.SphereGeometry(1,36,18),new T.ShaderMaterial({
     uniforms,vertexShader:skyVert,fragmentShader:skyFrag,side:T.BackSide,depthTest:false,depthWrite:false
@@ -140,7 +157,8 @@ export function makeLight(scene,renderer,palette,tier='high'){
     dir.fromArray(s.sun).normalize().applyAxisAngle(new T.Vector3(0,1,0),turn)
     uniforms.sun.value.copy(dir)
     uniforms.cloudiness.value=s.cloud
-    uniforms.fair.value=name==='gate'?1:0
+    uniforms.fair.value=name==='gate'?1:name==='reverse'?-1:0
+    uniforms.skyEast.value.set(Math.cos(turn),-Math.sin(turn))
     uniforms.stars.value=s.stars
     uniforms.embers.value=name==='noir'?1:.27
     hemi.color.set(s.sky)
@@ -153,6 +171,11 @@ export function makeLight(scene,renderer,palette,tier='high'){
     scene.background=new T.Color(s.horizon)
     // Diffuse exposure for the unlit clock illustration. Reset on return to play.
     if(palette.store.has('faceted-clock'))palette.get('faceted-clock').color.set(s.dial||'#ffffff')
+    if(palette.store.has('raised')){
+      const metal=palette.get('raised').color
+      if(name==='lamps')metal.setRGB(.896,1.408,1.393)
+      else metal.setRGB(1,1,1)
+    }
     if(palette.store.has('shaded-clock')){
       // These glass panels face the track and catch the sky on the backlit side.
       // Sunlit limewash and reflected skylight. The warmer grazing light in the

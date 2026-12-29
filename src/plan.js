@@ -44,7 +44,9 @@ export const SHOTS={
   leaves:{title:'树荫深处 · 校景习作',label:'黄叶步道',camera:{...leafLens,y:leafLens.eye+high},base:GATE,arrival:true,focus:yardFocus(-28.25,high+2.8,-119,24),sky:'grove',lens:'leaves',glow:yardVector(-28.487,high+4.794,-111.35)},
   festival:{title:'九十周年 · 临时布景',label:'校庆留影',camera:study.zhishan.cameras.anniversary,base:HALL,focus:[57,7,-168,23],sky:'ceremony'},
   xuai:{title:'拱廊前的小展览',label:'勖艾广场',camera:courtCamera,base:[courtAxis.x,high,courtAxis.z],
-    focus:[courtAxis.x,high+3.8,courtAxis.z+14,42],sky:'displayDay',lens:'square',depth:[32,22]}
+    focus:[courtAxis.x,high+3.8,courtAxis.z+14,42],sky:'displayDay',lens:'square',depth:[32,22]},
+  lantern:{title:'门楣下的四盏灯',label:'校门悬灯',camera:study.gate.cameras.lantern,base:GATE,arrival:true,
+    focus:yardFocus(0,5,-10,42),sky:'lamps',lens:'lamps',depth:[24,37]}
 }
 export function setPlate(cam,shot,w,h){
   const {camera:c,base}=shot

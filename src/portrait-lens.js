@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {makeCloseLeaves,pavingTransform,plazaLight} from './plaza-light.js'
 import {squareLight} from './square-light.js'
+import {gateTransform,lanternFragment} from './lantern-light.js'
 import {galleryLight} from './gallery-light.js'
 import {courtyardLight} from './courtyard-light.js'
 // Static telephoto view. Depth is rendered from the same walkable scene, never a photo plate.
@@ -86,7 +87,7 @@ void main(){
     // uses incident colour and distance. No image-plane masks or photographs.
     bool arrival=glare>3.5;
     float nearObject=1.-smoothstep(350.,535.,center);
-    float blurScale=arrival?mix(.61,1.17,smoothstep(26.,46.,center)):.616;
+    float blurScale=arrival?mix(.64,.924,smoothstep(26.,46.,center)):.616;
     float theta=noise(gl_FragCoord.yx)*6.2831853;
     vec2 direction=vec2(cos(theta),sin(theta));
     mat2 ring=mat2(-.73737,.67549,-.67549,-.73737);
@@ -113,7 +114,10 @@ void main(){
       color=mix(color,color*vec3(.929,.955,.987),smoothstep(.48,.89,value)*nearObject);
       vec3 diffuse=mix(color,vec3(value),.492);
       color=mix(color,diffuse*vec3(.085,.111,.245),pergola*(1.-smoothstep(.23,.67,value))*(.63+.37*brick));
-      color*=1.-.47*smoothstep(120.,175.,center)*nearObject;
+      // Haze falls off on the light limestone of the high terrace.
+      color*=1.-mix(.49,.286,smoothstep(.084,.387,value))*smoothstep(120.,175.,center)*nearObject;
+      float ground=abs(dFdy(center))/max(center*pixel.y,.000001);
+      color*=mix(vec3(1.),vec3(.921,.906,.888),smoothstep(3.,7.,ground)*(1.-smoothstep(19.,25.,center)));
       color*=mix(vec3(1.),vec3(.948,.943,.981),smoothstep(400.,524.,center));
       float sunOnRose=smoothstep(.05,.142,color.r-color.g)*smoothstep(.16,.32,value)*(1.-smoothstep(.39,.54,value));
       color=mix(color,color*vec3(.90,1.,1.15),sunOnRose*nearObject);
@@ -281,6 +285,7 @@ export function makePortraitLens(){
   }
   const material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
     uniforms,depthTest:false,depthWrite:false})
+  let lamps=null
   const mesh=new T.Mesh(new T.PlaneGeometry(2,2),material)
   mesh.frustumCulled=false
   const screen=new T.Scene(),eye=new T.OrthographicCamera(-1,1,1,-1,0,1)
@@ -300,6 +305,14 @@ export function makePortraitLens(){
       uniforms.sceneDepth.value=target.depthTexture
     }else target.setSize(dim.x,dim.y)
     uniforms.pixel.value.set(1/dim.x,1/dim.y)
+    if(plate.lens==='lamps'){
+      lamps??=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:lanternFragment,
+        uniforms,depthTest:false,depthWrite:false})
+      mesh.material=lamps
+      gateTransform(camera,uniforms.worldToClip.value,uniforms.clipToWorld.value)
+      const {x,y,z}=plate.camera
+      uniforms.lensEye.value.set(x,y,z)
+    }else mesh.material=material
     if(plate.lens==='plaza')pavingTransform(camera,plate,uniforms.pavingRay.value)
     if(plate.lens==='square'){
       uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
@@ -347,5 +360,5 @@ export function makePortraitLens(){
     target=null
     uniforms.sceneColor.value=uniforms.sceneDepth.value=null
   }
-  return {draw,release,dispose(){release();material.dispose();mesh.geometry.dispose()}}
+  return {draw,release,dispose(){release();material.dispose();lamps?.dispose();mesh.geometry.dispose()}}
 }

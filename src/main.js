@@ -175,7 +175,7 @@ function photo(key){
   $('shotTitle').textContent=SHOTS[key].label
   $('readSource').setAttribute('aria-label','查看'+SHOTS[key].label+'的取景出处')
   const order=Object.keys(SHOTS)
-  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':key==='xuai'?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
+  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':['xuai','lantern'].includes(key)?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
   $('lens').textContent=prefix+'　'+String(order.indexOf(key)+1).padStart(2,'0')+' / '+order.length
   const action=fromPhoto(key)
   const enter=$('enterShot')
@@ -520,6 +520,7 @@ function place(p){
     rainAction.id='takeUmbrella'
   }
   if(p===placeById.avenue&&has3D&&!reading)button(row(),'走上黄叶步道',()=>jumpTo(leafStop),'solid','walker')
+  if(p.id==='gate'&&has3D&&!reading)button(row(),'看门楣下的四盏灯',()=>photo('lantern'),'line','camera')
   if(p.id==='bodhi'&&has3D&&!reading)button(row(),'回到 2023 · 校庆留影',()=>photo('festival'),'line','camera')
   if(p.id==='clock'){
     nightMark(paper,state.wishes.stars)
@@ -861,6 +862,7 @@ function draw(){
   world.albumScale(mode==='photo'&&shotKey==='zhengxin')
   world.librarySign(mode==='photo'&&shotKey==='bookSide')
   world.squareView.show(mode==='photo'&&shotKey==='motto')
+  if(world.gateAlbum.display(mode==='photo'&&shotKey==='lantern'))renderer.shadowMap.needsUpdate=true
   const above=mode==='walk'&&walk.mode==='above'
   if(world.square.frame(mode==='photo'&&shotKey==='xuai',above?walk.position:null,camera))renderer.shadowMap.needsUpdate=true
   const still=mode==='photo'||mode==='welcome'||mode==='stars'
@@ -1029,6 +1031,7 @@ function init(launchWalk=false){
         return {tier,quality:display.choice,budget,level:display.level,bytes,pixels,canvas:[canvas.width,canvas.height],groups:Object.entries(groups).sort((a,b)=>b[1]-a[1])}
       },
       get square(){return {posters:world.square.show,cut:world.square.cut}},
+      get gateAlbum(){return {lamps:world.gateAlbum.active,palms:world.gateAlbum.palms}},
       get leaves(){return leaves?.info()||{active:false,draws:0}},
       get rain(){return {...showers?.info(),canopy:!!walk.hero.model.getObjectByName('放学的伞')?.visible}},get lesson(){return studentView?{...studentView.position,windowVisible:classroom.windowVisible}:null},get boat(){return sailing?.state},get reader(){return reader?.position},get player(){return walk.position},get classmates(){return walk.friends.test},get route(){return walk.route},get angle(){return walk.yaw},
       get lap(){return walk.lap}

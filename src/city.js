@@ -158,11 +158,16 @@ export function cityWest(root){
   roundedTower(root,-148.2,-202.7,83.7,25,1.26,2,lamps,1.34)
   roundedTower(root,-130.762,-240.337,110.36,33,1.117,3,lamps)
   const b=root.fork('层层楼影')
+  // Move the three invented middle blocks along the sports photograph's
+  // sight lines. They must not break the swathe of sky over the gate.
+  const scale=.821
+  const near=root.fork('远坡 · 中景',[field.x,high+field.y,field.z].map(x=>x*(1-scale)))
+  near.group.scale.setScalar(scale)
   for(const [i,v] of [
     [-108,-267,19,20,58,'#ddceb3','row'],[-86,-276,15,22,58,'#b9b7b1','row'],
     [-75,-284,16,23,63,'#cec6b1','grid'],[-57,-265,24,28,52,'#ddccb3','row'],
     [-42,-279,21,19,64,'#9baeb0','grid'],[-21,-284,17,22,62,'#b9bfbc','grid'],
     [-126,-289,15,18,52,'#dfd2c0','row']
-  ].entries())highRise(b,...v,-4,18,i*11+57)
+  ].entries())highRise(i>=3&&i<=5?near:b,...v,-4,18,i*11+57)
   return lamps.group
 }

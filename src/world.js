@@ -6,6 +6,7 @@ import {Palette} from './paint.js'
 import {makeLight} from './light.js'
 import {ground,gatewayGarden,terraceGarden} from './ground.js'
 import {buildGate} from './gate.js'
+import {makeGateAlbum} from './lanterns.js'
 import {mottoWall} from './plaza.js'
 import {courtWalk} from './court-walk.js'
 import {buildHall} from './hall.js'
@@ -43,7 +44,7 @@ export function buildWorld(renderer,tier='high'){
   const lampTime=buildHall(root)
   const square=courtWalk(root)
   const treeDisplay=heroTree(root)
-  gatewayGarden(arrival)
+  const gateAlbum=makeGateAlbum(scene,palette,gatewayGarden(arrival))
   avenue(root)
   buildSlope(arrival)
   shadeGarden(arrival)
@@ -78,5 +79,5 @@ export function buildWorld(renderer,tier='high'){
     light.sun.shadow.dispose()
     light.sun.shadow.map=null
   }
-  return {scene,light,palette,update,dispose,detail,librarySign,albumScale,squareView,square}
+  return {scene,light,palette,update,dispose,detail,librarySign,albumScale,squareView,square,gateAlbum}
 }

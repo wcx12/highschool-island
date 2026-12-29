@@ -1,5 +1,6 @@
 import study from './study.json' with {type:'json'}
-import {PI,TAU,rng,lerp} from './math.js'
+import {rng,TAU,lerp} from './math.js'
+import {giltLetters} from './gate-script.js'
 import {shade,blend,rectUV} from './mesh.js'
 import {GATE} from './plan.js'
 
@@ -11,9 +12,14 @@ function depth(x,rear=false){
   return (rear?p.rearSag:p.sag)*(x/12)**2-(rear?p.depth:0)
 }
 function column(b,x,z){
-  const radius=.51,stone='#d5c4bf'
+  const rear=z< -1.3
+  const radius=.51,stone=rear?(x<0?'#e7cfc1':'#e5d1c5'):x<0?'#bdafb0':'#d3c8c4'
+  const weather=rear?(x<0?1.11:.995):(x<0?.557:.621)
   b.contact(x,0,z,2.74,2.52)
-  const ring=(y,h,r,col,to=r)=>b.post(x,z,y,h,r,col,'grain',40,to,{cap:true,smooth:true})
+  // Deeper shade on the hemisphere beneath the centre of the canopy.
+  const inward=(i,n)=>rear?0:Math.max(0,Math.sin(TAU*(i+.5)/n))
+  const interior=(n,t)=>rear?undefined:Array.from({length:n},(_,i)=>shade(t,1-.52*inward(i,n)))
+  const ring=(y,h,r,col,to=r)=>b.post(x,z,y,h,r,shade(col,weather),'grain',40,to,{cap:true,smooth:true,rings:interior(40,shade(col,weather))})
   ring(0,.075,.65,'#927467')
   ring(.075,.29,.629,'#ac8673')
   ring(.365,.062,.636,'#926855')
@@ -29,7 +35,7 @@ function column(b,x,z){
       g.fillStyle='#efcfb0';g.fillRect(x+35,8,k-45,8)
     }
   })
-  b.post(x,z,.427,.534,.617,'#ffffff',key,48,.617,{smooth:true,height:1})
+  b.post(x,z,.427,.534,.617,shade('#f5f5fc',weather),key,48,.617,{smooth:true,height:1,rings:interior(48,shade('#f5f5fc',weather))})
   ring(.961,.083,.648,'#926651')
   ring(1.044,.23,.633,'#b38b73',.609)
   ring(1.274,.096,.586,'#ae8777',.54)
@@ -37,7 +43,7 @@ function column(b,x,z){
   // The grooves have relief, with a fine recess repeated around the shaft.
   b.post(x,z,p.base,a-.61-p.base,radius,stone,'grain',flutes*4,radius*.974,{
     radial:i=>[.944,.986,1,.995][i%4],
-    rings:[shade(stone,.70),shade(stone,.91),shade(stone,1.1),shade(stone,.88)],
+    rings:Array.from({length:flutes*4},(_,i)=>shade(stone,[.70,.91,1.1,.88][i%4]*(1-.323*inward(i,flutes*4)))),
     repeat:1,shade:[.86,.86,1,1]
   })
   ring(a-.62,.07,.51,'#977868',.538)
@@ -71,17 +77,35 @@ export function buildGate(root){
     }
   }
   function tiles(back,l,r,y0,y1,nx,ny,z,col,stagger=false){
-    const seam=back?.024:.025,h=(y1-y0)/ny,w=(r-l)/nx
+    const seam=back?.024:.029,h=(y1-y0)/ny,w=(r-l)/nx
     strip(back,l,r,y0,y1,z-.024,shade(col,.297),'plain',nx*2)
     for(let j=0;j<ny;j++){
       const off=stagger&&j%2?.5:0
       for(let i=off?-1:0;i<nx;i++){
         const left=Math.max(l,l+(i+off)*w)+seam*.5,right=Math.min(r,l+(i+1+off)*w)-seam*.5
         const bottom=y0+h*j+seam*.5,top=y0+h*(j+1)-seam*.5
-        const tone=shade(blend(col,'#b78d6a',rand(0,.067)),rand(.917,1.063))
-        const ao=bottom<.8?[.74,.74,.97,.97]:null
+        const center=(left+right)*.5
+        let age=1
+        if(back){
+          if(y0>=a&&y0<c)age+=.27*Math.max(0,center/12)
+        }else if(y0>=d)age=.766+.265*(center/10+.51)
+        else if(y0>=c)age=.73+.144*Math.tanh((center+4)*.71)
+        else if(y0>=b)age=.685+.19*Math.tanh((center+3)*.45)
+        else if(y0>=a)age=.831+.117*Math.tanh((center+5)*.45)
+        const tone=shade(blend(col,'#b78d6a',rand(0,.067)),age*rand(.917,1.063))
+        let ao=bottom<.8?[.74,.74,.97,.97]:null
+        if(!back&&center< -p.opening&&y0===0){
+          // Ambient occlusion under the canopy and reflected light from
+          // the opening. Directional leaf shadows still use the real sun.
+          const wall=(x,y)=>1.09-.835/(1+Math.exp((x+10.76)*2.91))/(1+Math.exp((y-7.61)*1.67))
+          ao=[wall(left,bottom),wall(right,bottom),wall(right,top),wall(left,top)]
+        }
         strip(back,left,right,bottom,top,z,tone,'grain',1,ao)
-        strip(back,left,right,top-.014,top,z+.002,shade(tone,1.085),'plain')
+        strip(back,left,right,top-.019,top,z+.002,shade(tone,1.101),'plain',1,ao)
+        if(y0>=a){
+          strip(back,left,right,bottom,bottom+.039,z+.002,shade(tone,.74),'plain')
+          strip(back,left,left+.032,bottom+.039,top-.019,z+.002,shade(tone,.824),'plain')
+        }
       }
     }
   }
@@ -108,30 +132,29 @@ export function buildGate(root){
     for(const [l,r] of [[-12,-p.opening],[p.opening,12]])strip(back,l,r,a,a+.09,.004,limestone,'grain',6)
     tiles(back,-12,12,a+.09,b-.06,40,1,.015,back?'#f6dfc8':limestone)
     strip(back,-12,12,b-.058,b+.076,-.045,shade(reveal,.61),'plain',48)
+    // Narrow reveal at the two ledges. This also closes the return when
+    // looking up from underneath the arch.
+    const section=(l,r,y,start,end,top,col)=>{
+      const [lo,hi]=back?[-end,-start]:[start,end]
+      horizontal(l,r,y,lo,hi,col,back,top,Math.ceil((r-l)*2))
+    }
+    section(-12,12,b-.059,-.051,.015,true,'#937258')
+    section(-12,12,b+.076,-.051,.08,false,'#816450')
     tiles(back,-12,12,b+.076,c-.044,40,1,.08,'#dbccb2')
     strip(back,-12,12,c-.04,c+.086,-.059,shade(reveal,.65),'plain',48)
+    section(-12,12,c-.044,-.066,.08,true,'#ae8c71')
     for(const [x1,x2] of [[-12,-half],[half,12]]){
       tiles(back,x1,x2,c+.086,d,Math.round((x2-x1)/.68),2,.12,limestone)
+      section(x1,x2,c+.086,-.078,.12,false,'#816450')
       horizontal(x1,x2,d,back?-.12:-.25,back?.25:.12,limestone,back)
     }
     tiles(back,-half,half,c-.027,d-.13,12,1,-.065,greyRose)
     strip(back,-half,half,d-.13,d,.018,'#5d4035','plain',26)
-    tiles(back,-p.crownHalf,p.crownHalf,d,e,24,1,-p.bevel,'#b8998b')
+    tiles(back,-p.crownHalf,p.crownHalf,d,e,24,1,-p.bevel,'#b59d99')
     for(const u of [-1,1]){
       g.box(flare(u*half,back),(c+d)*.5,depth(u*half,back),.063,d-c,.32,'#967364')
     }
-    // Layered separate, local glyphs follow the same arc as the masonry.
-    const word=[...'巴蜀中学']
-    word.forEach((ch,i)=>{
-      const x=(i-1.5)*(back?2.16:2.16)*s+.13*s
-      const yaw=(back?PI:0)-Math.atan(2*x*(back?p.rearSag:p.sag)/144)
-      const z=depth(x,back)
-      const y=(c+d)/2-.04
-      const label=(ink,edge,offset,oy,ox,w=1.32,h=1.065)=>g.panel(flare(x,back)+ox*s,y+oy,z+s*offset,w,h,'#ffffff',g.palette.label(ch,{ink,edge,style:'kai',spacing:.01,weight:500}),yaw)
-      label('#4b2b18','#59351b',.003,-.088,.057,1.365,1.09)
-      label('#a0551d','#975726',.041,-.043,.023,1.35)
-      label('#ffd15d','',.085,0,0)
-    })
+    giltLetters(g,p,depth,c,back)
   }
   for(let i=0;i<48;i++){
     const x=-12+i*.5,y=x+.5
@@ -150,12 +173,12 @@ export function buildGate(root){
     // The top band terminates in a thin return on each side.
     g.beam([x,d+(e-d)*.5,depth(x)-.11],[flare(x,true),d+(e-d)*.5,depth(x,true)+.11],.063,e-d,'#ac9385','grain')
   }
-  g.box(0,a-.046,-2.11,15.42,.09,1.75,'#443636','base')
+  g.box(0,a-.056,-2.11,15.42,.108,1.75,'#413432','base')
   for(let k=0;k<3;k++){
     const w=7.58-.074*k
     for(let i=-12;i<12;i++){
       const x=i*w/12,u=(i+1)*w/12,z=-.36-.51*k
-      g.beam([x,a-.059,depth(x)+z],[u,a-.059,depth(u)+z],.114,.118,k?'#635652':'#735e5a','base')
+      g.beam([x,a-.081,depth(x)+z],[u,a-.081,depth(u)+z],.114,.154,k?'#57463e':'#685450','base')
     }
   }
   g.contact(0,.004,-1.47,24.76,10.2,.8,true)

@@ -60,7 +60,7 @@ await exercise('source-notes',async({p,open,tap,shot,profile,state,bounds,touch}
     if(k==='bodhi'||k==='leaves')await shot(k+'-view')
     await tap('#readSource')
     await note(k)
-    if(['gate','bodhi','overlook','festival','xuai'].includes(k))await shot(k)
+    if(['gate','reverse','bodhi','overlook','festival','xuai','lantern'].includes(k))await shot(k)
     if(k==='bodhi')await tap(button('回到取景'))
     else if(touch)await tap('#close')
     else await p.keyboard.press('Escape')
