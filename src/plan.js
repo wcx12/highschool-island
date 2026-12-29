@@ -34,7 +34,7 @@ export const SHOTS={
   motto:{title:'鹿鸣广场',label:'校训墙',camera:plaza.camera,base:MURAL,arrival:true,focus:yardFocus(5,5,-36,34),sky:'plaza',lens:'plaza',depth:[13,16]},
   avenue:{title:'树影和石墙',label:'巴蜀长廊',camera:{...laneCamera,x:-laneCamera.z,z:laneCamera.x,yaw:laneCamera.yaw-90},base:[promenade.x,high+promenade.lift,promenade.z],focus:[promenade.x+18,high+4,promenade.z+4,46],sky:'autumn',
     lens:'gallery',depth:[16,11],glow:[promenade.x+1.7,high+6.2,promenade.z-1.46]},
-  pavilion:{title:'午休的木靠背',label:'勖艾亭',camera:pad.camera,base:[pad.x,high+pad.lift,pad.z],arrival:true,focus:yardFocus(pad.x,high+3,pad.z,16.7),sky:'garden',lens:true,glow:yardVector(pad.x-1.56,high+pad.lift+7.4,pad.z-5.8)},
+  pavilion:{title:'午休的木靠背',label:'勖艾亭',camera:pad.camera,base:[pad.x,high+pad.lift,pad.z],arrival:true,focus:yardFocus(pad.x,high+3,pad.z,16.7),sky:'garden',lens:true,depth:[10.13,82],glow:yardVector(pad.x-1.49,high+pad.lift+7.19,pad.z-5.8)},
   jia:{...courtShot(jia,'静远楼甲','叶缝里的光','haze'),lens:'glare',
     glow:[jia.base[0]+21.352,high+21.313,jia.base[2]-17.575]},
   yi:courtShot(yi,'静远楼乙','一排圆树','square'),

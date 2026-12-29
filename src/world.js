@@ -59,7 +59,7 @@ export function buildWorld(renderer,tier='high',openingCamera=null){
   buildSlope(arrival)
   shadeGarden(arrival)
   leafLane(arrival)
-  buildPavilion(arrival)
+  const brushPast=buildPavilion(arrival)
   root.flush()
   const tintLeaves=courtyard(root)
   const albumScale=makeSchoolrooms(arrival)
@@ -92,5 +92,5 @@ export function buildWorld(renderer,tier='high',openingCamera=null){
     light.sun.shadow.dispose()
     light.sun.shadow.map=null
   }
-  return {scene,light,palette,update,dispose,detail,gallery,librarySign,albumScale,squareView,square,gateAlbum,planes}
+  return {scene,light,palette,update,dispose,detail,brushPast,gallery,librarySign,albumScale,squareView,square,gateAlbum,planes}
 }

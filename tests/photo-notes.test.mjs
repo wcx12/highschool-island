@@ -28,7 +28,7 @@ test('outbound sources are fixed HTTPS links without tracking or credentials',()
       unique.add(link)
     }
   }
-  assert.equal(unique.size,27)
+  assert.equal(unique.size,28)
 })
 test('The two field sources credit both the photo and its page with distinct dates',()=>{
   for(const [key,code,dates] of [['curve',9002,/2018.*上午.*2019/],['straight',8994,/2013.*下午.*2011/]]){
@@ -44,7 +44,11 @@ test('The two field sources credit both the photo and its page with distinct dat
 test('press credits, secondary collections, uncertain affiliation and dating are explicit',()=>{
   const keys=pred=>Object.keys(photoNotes).filter(k=>pred(photoNotes[k])).sort()
   assert.deepEqual(keys(n=>n.source?.includes('cnr.cn')),['bodhi','gate','motto'])
-  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['avenue','bookSide','curve','drizzle','lantern','reverse','row','straight','xuai'])
+  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['avenue','bookSide','curve','drizzle','lantern','pavilion','reverse','row','straight','xuai'])
+  assert.equal(photoNotes.pavilion.source,'https://bashu.com.cn/BsNew/8990')
+  assert.equal(photoNotes.pavilion.href,'https://bashu.com.cn/up/img/20110414145239752264.jpg')
+  assert.match(photoNotes.pavilion.when,/页面标注 2011 年 4 月 14 日.*未注明拍摄日/)
+  assert.match(photoNotes.pavilion.limit,/没有实测尺寸/)
   assert.equal(photoNotes.avenue.source,'https://bashu.com.cn/BsNew/8991')
   assert.match(photoNotes.avenue.href,/\/files\/image\/20230914\/\d+\.jpg$/)
   assert.match(photoNotes.avenue.when,/2011.*2023.*拍摄日待考/)

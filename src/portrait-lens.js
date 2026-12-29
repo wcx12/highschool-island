@@ -31,7 +31,9 @@ float depth(vec2 p){
   return nearClip*farClip/(farClip-z*(farClip-nearClip));
 }
 float coc(float d){
-  return clamp(abs(1./max(.7,d)-1./focus.x)*focus.y-1.,0.,20.);
+  float radius=abs(1./max(.7,d)-1./focus.x)*focus.y-1.;
+  if(abs(glare)<.5)radius*=mix(1.458,.566,smoothstep(5.16,8.476,d));
+  return clamp(radius,0.,20.);
 }
 float noise(vec2 p){
   return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));
@@ -303,13 +305,36 @@ void main(){
     color+=vec3(.98,.874,.348)*.274*exp(-dot(g,g)*169.);
     color+=vec3(.106,.148,.226)*exp(-dot(q-ref*.367,q-ref*.367)*59.);
   }else{
-    color+=vec3(1.12,1.094,.97)*(.892*exp(-d*9.4)+.58*exp(-d*23.));
-    color+=vec3(.64,.64,.38)*.145*exp(-abs(q.y)*235.)*exp(-abs(q.x)*3.8);
-    float sky=smoothstep(.56,.966,(tex.y-.5)/frameScale+.5)*smoothstep(10.,15.,center);
-    color+=sky*vec3(.16,.229,.087);
-    color=vec3(.002,.002,.004)+color*vec3(1.018,1.047,1.067);
+    // The narrow horizontal reflections track the light in the tree,
+    // even when a phone letterboxes the view. Leaf colour is computed
+    // from the lit scene and the depth of that branch, never a mask.
+    vec2 delta=pixel*.733;
+    float edge=1.-smoothstep(.28,1.386,radius);
+    if(edge>.001){
+      vec3 soft=texture2D(sceneColor,tex+delta).rgb+texture2D(sceneColor,tex-delta).rgb;
+      soft+=texture2D(sceneColor,tex+vec2(delta.x,-delta.y)).rgb;
+      soft+=texture2D(sceneColor,tex-vec2(delta.x,-delta.y)).rgb;
+      color=mix(color,.25*soft,.528*edge);
+    }
+    float sky=smoothstep(.565,.994,(tex.y-.5)/frameScale+.5)*smoothstep(10.,15.,center);
+    float leaf=smoothstep(.009,.063,color.g-max(.89*color.r,color.b));
+    float front=1.-smoothstep(5.72,7.1,center);
+    float rim=smoothstep(.203,.627,color.g);
+    vec3 tint=mix(vec3(.986,1.007,1.053),vec3(.932,.972,1.236),front);
+    color=mix(color,color*tint+rim*rim*vec3(.014,.023,.026),leaf);
+    color+=sky*mix(vec3(.032,.061,.018),vec3(.142,.174,.076),rim);
+    color*=vec3(1.01,1.05,1.084);
+    color+=vec3(1.29,1.19,.656)*(1.15*exp(-d*13.25)+.611*exp(-d*24.));
+    color+=vec3(.121,.072,.04)*exp(-d*6.21);
+    vec3 ray=mix(vec3(.819,.216,.01),vec3(.127,.614,.741),smoothstep(-.09,.121,q.x));
+    float w=max(.0027,1.257*pixel.y/frameScale);
+    float streak=exp(-q.y*q.y/(w*w))*exp(-1.32*abs(q.x));
+    float ghost=exp(-abs(q.y-.043)*503.)*exp(-1.66*abs(q.x));
+    color+=ray*streak*.704+vec3(.116,.34,.331)*ghost;
+    color*=1.-.069*smoothstep(.47,.939,length((tex-.5)/size));
+    color+=.004*(noise(gl_FragCoord.yx)-.5)+.00054;
   }
-  color+=.013*(noise(gl_FragCoord.yx)-.5);
+  if(abs(glare)>.5)color+=.013*(noise(gl_FragCoord.yx)-.5);
   gl_FragColor=vec4(color,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

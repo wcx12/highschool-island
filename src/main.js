@@ -913,6 +913,7 @@ function draw(){
   const still=mode==='photo'||mode==='welcome'||mode==='stars'
   const wet=mode==='walk'&&['rain','shower'].includes(state.sky)
   const shortEdge=still?0:budget.detail/camera.projectionMatrix.elements[5]*2/innerHeight
+  if(world.brushPast(mode==='walk'?walk.position:null,camera.position,reduced))renderer.shadowMap.needsUpdate=true
   world.update(mode==='photo'||mode==='stars'||reduced?0:clock,mode==='photo'?shotKey:'')
   if(mode==='walk'&&!walk.lap&&!reduced&&display.choice!=='save'&&display.level<2&&tier!=='low'&&['sun','gold','blue'].includes(state.sky)){
     leaves??=breeze(world.scene,world.palette)
@@ -1086,6 +1087,7 @@ function init(launchWalk=false){
         return {low:visible('树下 · 低枝'),frame:visible('菩提树 · 斜撑与绿篱'),flowers:visible('树下 · 九十周年红花'),sign:!!festival?.visible}
       },
       get planes(){return {panels:world.planes.active}},
+      get bough(){return world.scene.getObjectByName('亭前垂枝').rotation.z},
       get track(){
         const group=name=>world.scene.getObjectByName(name)
         return {bend:group('弯道的场边器材').visible,dashes:world.palette.get('relay-lines').visible,
