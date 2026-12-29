@@ -2,6 +2,7 @@
 import {launch} from './browser.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import {porch} from '../src/library-plan.js'
 import {classPorch} from '../src/schoolrooms-plan.js'
 import {places,ORIGIN} from '../src/places.js'
 import {entranceStop} from '../src/district.js'
@@ -14,7 +15,16 @@ const out=new URL('../output/playwright/'+(process.env.RUN||'tmp')+'/',import.me
 await mkdir(out,{recursive:true})
 const browser=await launch()
 const ledge=(w,x,yaw)=>({x:gallery.x+w,z:gallery.z+x,yaw})
+const atLibrary=(x,z,yaw)=>entranceStop(porch.u+z,porch.v-x,Math.PI/2+yaw)
 const additions=[
+ ['bookTree',atLibrary(-12,7.5,-0.72)],
+ ['bookCorner',atLibrary(-11,1.4,-1.14)],
+ ['bookCorridor',atLibrary(-2.75,-1.83,-1.59)],
+ ['bookPlinth',atLibrary(4.7,2.1,-0.81)],
+ ['bookEnd',atLibrary(12.07,1.5,1.06)],
+ ['bookAcross',atLibrary(9.44,13.6,0.44)],
+ ['bookWindow',atLibrary(1.83,-2,0.73)],
+ ['bookFar',atLibrary(-13.4,-0.22,-0.65)],
  ['stoneFront',ledge(21.73,8.11,-1.577)],['stoneAcross',ledge(35.34,3.67,-2.88)],
  ['stoneBack',ledge(62.7,6.81,1.488)],['stoneTail',ledge(64.7,1.02,1.649)],
  ['stoneCorner',ledge(57.66,14.83,1.286)],['stoneRim',ledge(47.28,3.12,2.588)],

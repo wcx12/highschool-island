@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
+import {downloadPlate} from './photo-download.mjs'
 import {exercise} from './experience.mjs'
 import {testTime} from './browser.mjs'
 import {fromPhoto} from '../src/after-photo.js'
 import {dist} from '../src/math.js'
 import {free} from '../src/navigation.js'
 import {lapLength} from '../src/oval.js'
-import {SHOTS} from '../src/plan.js'
 import {photoNotes} from '../src/photo-notes.js'
-import {printSize} from '../src/prints.js'
 import {DISPLAY_KEY} from '../src/quality.js'
 import {initialState,SAVE_KEY} from '../src/state.js'
 
@@ -42,34 +40,6 @@ await exercise('track-views',async({p,dir,profile,open,tap,shot,bounds,state})=>
     await bounds('#priorFrame,#nextFrame,#strip,#return,#brand,#printPicture,#hide,#enterShot,#readSource')
     plates.push(key)
   }
-  async function print(key){
-    const {tier,bytes,pixels,canvas}=await p.evaluate(()=>{
-      const {tier,bytes,pixels,canvas}=window.__ISLAND_TEST__.inspect()
-      return {tier,bytes,pixels,canvas}
-    })
-    const cam=SHOTS[key].camera
-    const [w,h]=printSize(cam.width,cam.height,tier)
-    await tap('#printPicture')
-    await p.locator('#sheet[open][data-kind=print]').waitFor()
-    await tap('.printChoice:last-child')
-    await p.locator('#savePrint[href]').waitFor()
-    const [download]=await Promise.all([p.waitForEvent('download'),tap('#savePrint')])
-    const file='huanghuayuan-'+key+'.png'
-    assert.equal(download.suggestedFilename(),file)
-    const png=await readFile(await download.path())
-    assert.equal(png.toString('hex',0,8),'89504e470d0a1a0a')
-    assert.ok(png.length>42000)
-    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[w,h])
-    files.push({key,file,w,h,bytes:png.length,tier})
-    await download.saveAs(dir+'/'+profile+'-'+file)
-    await download.delete()
-    await tap('#close');await verify(key)
-    const restored=await p.evaluate(()=>{
-      const {bytes,pixels,canvas}=window.__ISLAND_TEST__.inspect()
-      return {bytes,pixels,canvas}
-    })
-    assert.deepEqual(restored,{bytes,pixels,canvas})
-  }
   const checkSave=async()=>{
     const current=await state()
     for(const f of ['sky','laps','fastest','stamps'])assert.deepEqual(current[f],sample[f])
@@ -95,7 +65,7 @@ await exercise('track-views',async({p,dir,profile,open,tap,shot,bounds,state})=>
     await verify(other)
     await tap('#strip [data-key="'+key+'"]')
     await verify(key)
-    if(process.env.SNAP!=='no')await print(key)
+    if(process.env.SNAP!=='no')files.push(await downloadPlate(key,{p,tap,dir,profile,verify}))
     assert.deepEqual(await state(),before)
     await tap('#enterShot')
     await ready('walk')

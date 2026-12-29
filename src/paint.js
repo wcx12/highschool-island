@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {clamp,rng,TAU} from './math.js'
 
-function canvasTexture(width,height,paint,repeat=false) {
+export function canvasTexture(width,height,paint,repeat=false) {
   const c=document.createElement('canvas')
   c.width=width;c.height=height
   const g=c.getContext('2d')

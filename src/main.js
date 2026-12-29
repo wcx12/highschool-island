@@ -188,7 +188,8 @@ function photo(key){
   $('readSource').setAttribute('aria-label','查看'+SHOTS[key].label+'的取景出处')
   const order=Object.keys(SHOTS)
   const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':
-    key==='straight'?'校方旧照 · 2013':key==='curve'?'校方旧照 · 2018':
+    key==='bookFront'?'拍摄日待考':
+    ['straight','bookSide'].includes(key)?'校方旧照 · 2013':key==='curve'?'校方旧照 · 2018':
     ['xuai','lantern','row','drizzle'].includes(key)?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
   $('lens').textContent=prefix+'　'+String(order.indexOf(key)+1).padStart(2,'0')+' / '+order.length
   const action=fromPhoto(key)
@@ -902,7 +903,7 @@ function draw(){
   }
   if(mode==='rest')quiet.update(reduced?0:clock)
   world.albumScale(mode==='photo'&&shotKey==='zhengxin')
-  world.librarySign(mode==='photo'&&shotKey==='bookSide')
+  if(world.librarySign(mode==='photo'&&shotKey==='bookSide'))renderer.shadowMap.needsUpdate=true
   world.squareView.show(mode==='photo'&&shotKey==='motto')
   if(world.gateAlbum.display(mode==='photo'&&shotKey==='lantern'))renderer.shadowMap.needsUpdate=true
   if(world.planes.display(mode==='photo'&&shotKey==='row'))renderer.shadowMap.needsUpdate=true
@@ -1070,7 +1071,7 @@ function init(launchWalk=false){
           if(m&&!maps.has(m)){maps.add(m);pixels+=m.image?.width*m.image?.height||0}
         })
         world.scene.traverseVisible(o=>{
-          if(!o.isMesh||o.frustumCulled&&!frustum.intersectsObject(o))return
+          if(!o.isMesh||o.material.visible===false||o.frustumCulled&&!frustum.intersectsObject(o))return
           const g=o.geometry,key=o.name||o.parent.name||'actors'
           groups[key]=(groups[key]||0)+Math.min(g.drawRange.count,g.index?.count??g.attributes.position.count)/3
         })

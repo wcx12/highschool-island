@@ -1,4 +1,4 @@
-import {launch} from './browser.mjs'
+import {launch,collectReadback,testTime} from './browser.mjs'
 import {preview} from './serve.mjs'
 import {SAVE_KEY} from '../src/state.js'
 import {mapStops} from '../src/places.js'
@@ -14,11 +14,11 @@ try{
   for(const profile of process.argv.length>2?process.argv.slice(2):Object.keys(modes)){
     const [width,height]=modes[profile],touch=profile!=='desktop'
     const page=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,locale:'zh-CN',acceptDownloads:true})
-    const errors=[],requests=[]
+    const errors=[],requests=[],diagnostics={readbacks:0}
     page.on('pageerror',e=>{errors.push(e.name);console.log(e.message)})
-    page.on('console',m=>{if(['warning','error'].includes(m.type())){errors.push(m.text().slice(0,120));console.log(m.text().slice(0,120))}})
+    page.on('console',m=>{if(collectReadback(m,diagnostics))return;if(['warning','error'].includes(m.type())){errors.push(m.text().slice(0,120));console.log(m.text().slice(0,120))}})
     page.on('request',r=>{if(!/^(data|blob):/.test(r.url())&&r.url()!==url)requests.push(r.resourceType())})
-    page.setDefaultTimeout(18000)
+    page.setDefaultTimeout(testTime(18000))
     const tap=async sel=>{
       const target=typeof sel==='string'?page.locator(sel):sel
       if(touch)await target.tap()
@@ -49,7 +49,7 @@ try{
     }
     await page.addInitScript(()=>{window.__ISLAND_TEST__=true})
     const state=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEY)
-    const response=await page.goto(url,{timeout:68000})
+    const response=await page.goto(url,{timeout:testTime(68000)})
     assert.ok((await response.body()).equals(await readFile('dist/index.html')))
     await tap('#start');await tap('#map')
     await tap('[data-quick=true]');await shot('map')
@@ -121,7 +121,7 @@ try{
     const save=await state()
     assert.equal(save.wishes.library,'atlas')
     assert.deepEqual(save.stamps,['library','hall'])
-    await page.reload({timeout:58000})
+    await page.reload({timeout:testTime(58000)})
     await tap('#read')
     await tap('#paper .option:has-text("图书馆")')
     assert.equal(await page.locator('[data-choice=atlas]').getAttribute('aria-pressed'),'true')
@@ -132,7 +132,7 @@ try{
     assert.match(await page.locator('.page-note').innerText(),/歪歪扭扭/)
     assert.deepEqual((await state()).stamps,['library','hall'])
     assert.deepEqual(errors,[]);assert.deepEqual(requests,[])
-    summaries.push({profile,coverage,hud,moved:Math.hypot(start.x-moved.x,start.z-moved.z),choices:['nest','atlas','flood'],errors,requests})
+    summaries.push({profile,coverage,hud,diagnostics,moved:Math.hypot(start.x-moved.x,start.z-moved.z),choices:['nest','atlas','flood'],errors,requests})
     console.log(profile,'enter / walk / borrow / return / note / switch / reader OK')
     await page.close()
   }

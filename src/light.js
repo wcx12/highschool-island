@@ -96,10 +96,10 @@ export const SKIES={
   curveDay:{label:'弯道 · 树荫',dial:'#dfcb93',zenith:'#436e98',horizon:'#d1e1ea',sky:'#b6cefd',ground:'#e5c9ba',ambient:.459,beam:'#fff2d8',brightness:4.17,glow:'#f4fcff',sun:[-.784,.566,-.126],mist:'#a2bbce',density:.00105,cloud:.408,stars:0},
   trackDay:{label:'直道 · 斜阳',zenith:'#a5bbd6',horizon:'#f3e6d7',sky:'#cce2fa',ground:'#e2bc8f',ambient:.215,beam:'#fff1ce',brightness:5.2,glow:'#ffe5c1',sun:[.934,1.385,.27],mist:'#f1e0d7',density:.00123,cloud:.16,stars:0},
   noir:{label:'冬夜自习',zenith:'#161125',horizon:'#583342',sky:'#9a90cf',ground:'#9c677e',ambient:.307,beam:'#d87962',brightness:.096,glow:'#c07460',sun:[-.47,.31,-.58],mist:'#492e38',density:.0051,cloud:.04,stars:1},
-  oldLibrary:{label:'书窗 · 秋晨',zenith:'#87aacf',horizon:'#f5f4ef',sky:'#dae6f4',ground:'#dfc9a4',ambient:1.61,beam:'#fff4dc',brightness:3.73,glow:'#fffee1',sun:[.29,.84,.91],mist:'#f7efe6',density:.0028,cloud:.073,stars:0},
+  oldLibrary:{label:'书窗 · 秋晨',zenith:'#bccdd7',horizon:'#f8f7ee',sky:'#fff1d6',ground:'#f2c08b',ambient:1.052,beam:'#fff2da',brightness:4.5,glow:'#fffee1',sun:[-.227,.941,1],mist:'#fbe6d5',density:.00247,cloud:-.24,stars:0},
   porch:{label:'知行 · 午间',zenith:'#8ab1cf',horizon:'#fbf2ec',sky:'#e1eafc',ground:'#e3d4cc',ambient:2.673,beam:'#fff8ed',brightness:3.27,glow:'#ffeacf',sun:[.93,.94,-.16],mist:'#dfe6ef',density:.0014,cloud:.22,stars:0},
   album:{label:'旧相册 · 放晴',zenith:'#45abe4',horizon:'#d3e3eb',sky:'#ecf6fb',ground:'#f5dcc4',ambient:2.072,beam:'#fff5e2',brightness:3.52,glow:'#fff6de',sun:[.16,.93,1.13],mist:'#ffeed8',density:.003,cloud:.41,stars:0},
-  sunLibrary:{label:'书窗 · 晴天',zenith:'#739bc2',horizon:'#faf0e6',sky:'#ecf0fe',ground:'#efdbcc',ambient:1.02,beam:'#fff6ec',brightness:4.23,glow:'#ffeece',sun:[.53,.79,.91],mist:'#dde5f4',density:.0033,cloud:.2,stars:0},
+  sunLibrary:{label:'书窗 · 晴天',zenith:'#739bc2',horizon:'#faf0e6',sky:'#d9d7d3',ground:'#ffddbd',ambient:1.072,beam:'#fff6ec',brightness:4.23,glow:'#ffeece',sun:[-.646,1.29,1],mist:'#dde5f4',density:.0033,cloud:.2,stars:0},
   haze:{label:'晴天 · 树梢',zenith:'#efeff0',horizon:'#ffffff',sky:'#f1f5ff',ground:'#f6f4f0',ambient:2.89,beam:'#fffde1',brightness:3.45,glow:'#ffffe7',sun:[-.79,.83,-.42],mist:'#ecf2fa',density:.0066,cloud:.18,stars:0},
   square:{label:'庭院 · 下午',zenith:'#83a8d9',horizon:'#f3f7fe',sky:'#eff6ff',ground:'#eddfcd',ambient:1.51,beam:'#fff2dd',brightness:3.82,glow:'#ffe9ba',sun:[-.79,.61,.87],mist:'#d5e2f1',density:.0037,cloud:.12,stars:0},
   grove:{label:'树隙 · 午后',zenith:'#7cb2e5',horizon:'#fffaee',sky:'#e3f2ff',ground:'#ffe5c8',ambient:2.63,beam:'#fff8ce',brightness:4.54,glow:'#fffce3',sun:[-.12,1.21,.8],mist:'#c9daed',density:.0048,cloud:.12,stars:0},
@@ -200,6 +200,16 @@ export function makeLight(scene,renderer,palette,tier='high'){
       palette.get('shaded-clock').color.set(name==='lateSun'?'#e7e9e2':name==='curveDay'?'#9d966c':s.dial||'#ffffff')
       palette.get('tower-glass').emissive.set(name==='lateSun'?'#5083ad':name==='curveDay'?'#334455':'#101724')
       palette.get('hall-window-panes').emissive.set(name==='noir'?'#040406':name==='blue'?'#110d0e':'#0b1115')
+    }
+    if(palette.store.has('book-glass')){
+      const wash=palette.get('book-wash')
+      wash.visible=name==='blue'||name==='gold'
+      wash.opacity=name==='blue'?.58:.097
+      const reflection=palette.get('book-glass')
+      const early=name==='oldLibrary'
+      reflection.map.offset.y=early?.5:0
+      reflection.emissive.set(name==='noir'?'#0d0c0a':name==='blue'?'#485565':early?'#c9c7b6':'#919ead')
+      reflection.color.set(early?'#ecded6':'#a4b3b5')
     }
     palette.get('lantern').emissive.set(name==='noir'?'#34272f':name==='blue'?'#ffe2a0':'#937044')
     palette.get('window').emissive.set(name==='noir'?'#090916':name==='blue'?'#15213b':'#161d24')
