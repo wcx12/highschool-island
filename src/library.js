@@ -4,7 +4,7 @@ import {high} from './district.js'
 import {shade,rectUV} from './mesh.js'
 import {shrub} from './trees.js'
 import {readingTree} from './library-garden.js'
-import {windowBay,defineBookGlass,bayUV} from './library-glass.js'
+import {windowBay,defineBookGlass,bayUV,definePorchShade,shadeBed} from './library-glass.js'
 import {libraryName} from './library-script.js'
 import {stoneTex} from './paint.js'
 const cream='#d9cabc',dark='#796555',warm='#e3d2c1',iron='#2e271f',base='#483e38'
@@ -130,7 +130,6 @@ function lamp(b,x,y,z){
   }
 }
 function pier(b,x){
-  b.contact(x,.014,-.187,3.18,2.92,.94,true)
   b.box(x,d.base/2,-.639,d.boot,d.base,1.43,base,'base',{shade:[.87,.94,.715,.825]})
   for(const [Y,W,H] of [[0,.056,.11],[.151,.017,.127],[d.base-.2,.016,.041],[d.base-.127,.031,.045],[d.base-.078,.05,.111]]){
     b.box(x,Y+H/2,-.639,d.boot+2*W,H,1.423+2*W,shade(base,H>.08?1.26:.66),'grain')
@@ -212,6 +211,7 @@ export function makeLibrary(arrival){
   const b=arrival.fork('图书馆',[porch.u,high,porch.v],PI/2)
   b.palette.tile(pale,stoneTex({cols:5,rows:7,seam:3.05,shift:11,noise:17,pore:.008}),4.614,4.586)
   defineBookGlass(b.palette)
+  definePorchShade(b.palette,d.axis)
   return libraryExterior(b)
 }
 export function libraryExterior(b){
@@ -219,7 +219,7 @@ export function libraryExterior(b){
   const letters=pergola(b)
   pots(b)
   readingTree(b)
-  b.contact(0,.007,.125,27.18,7.81,1,true)
+  b.floor(0,.024,shadeBed.z,shadeBed.width,shadeBed.depth,'#ffffff',shadeBed.material)
   b.floor(0,.019,-1.312,24.36,4.55,'#726156','stone')
   b.floor(0,.023,1.051,24.36,.254,'#59473d','grain')
   b.quad([-12.18,.016,9.515],[12.18,.016,9.515],[12.18,.016,1.171],[-12.18,.016,1.171],

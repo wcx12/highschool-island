@@ -127,6 +127,38 @@ export function defineBookGlass(palette){
   }),{casts:false})
 }
 
+// Five foot shadows overlap the wider porch shadow. Combining their coverage
+// in local space avoids rounding a translucent floor twice in multisampling.
+export const shadeBed={width:27.18,depth:7.81,z:.125,material:'contactLibrary'}
+export function porchShade(x,z,axis){
+  function coverage(u,v){
+    if(Math.abs(u)>=1||Math.abs(v)>=1)return 0
+    const d=Math.cbrt(u**6+v**6)
+    return Math.pow(Math.max(1-d,0),1.4)*131/255
+  }
+  const bed=coverage(x/(shadeBed.width/2),(z-shadeBed.z)/(shadeBed.depth/2))
+  const pier=Math.max(-2,Math.min(2,Math.round(x/axis)))
+  const foot=coverage((x-pier*axis)/1.59,(z+.187)/1.46)
+  return 1-(1-bed)*(1-foot)
+}
+export function definePorchShade(palette,axis){
+  const {width,depth,z,material}=shadeBed
+  const map=canvasTexture(384,128,(g,w,h)=>{
+    const img=g.createImageData(w,h)
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const a=porchShade(((i+.5)/w-.5)*width,z+((j+.5)/h-.5)*depth,axis)
+      const k=4*(i+j*w)
+      img.data[k]=16;img.data[k+1]=20;img.data[k+2]=29
+      img.data[k+3]=Math.round(a*255)
+    }
+    g.putImageData(img,0,0)
+  })
+  map.anisotropy=1
+  palette.define(material,new MeshBasicMaterial({map,transparent:true,depthWrite:false,vertexColors:true,
+    polygonOffset:true,polygonOffsetUnits:-2,polygonOffsetFactor:-1
+  }),{casts:false,receives:false,order:2})
+}
+
 // Each pair is the left and right sash angle index, bottom row first.
 const openings=[
   [[2,1],[0,3],[1,1],[2,2],[1,3],[0,1]],

@@ -100,7 +100,9 @@
 
 在地图点“知行”，到[知行楼](https://wcx12.github.io/highschool-island/#photo-zhixing)前折飞机。向右划出手，也可以用角度和力度滑块试飞。让它落在长凳前的红线，或换种折法比一比最远距离。手记和阅读版都会保留上一次试飞的机型及最远成绩。
 
-“旧照”是岛上虚构的展台。可以放大[正心楼旧影](https://wcx12.github.io/highschool-island/#photo-zhengxin)，观察校方 [2019 年照片](https://bashu.com.cn/BsNew/9005)中的转角和挑台。原址与校区归属仍待核实。知行楼正面参考[校方照片](https://bashu.com.cn/BsNew/9003)，花架和投掷游戏是自行创作的。
+[仰看知行楼](https://wcx12.github.io/highschool-island/#photo-zhixing)，树叶从木架边垂下来，楼名下方可以看见两排错开的石板接缝。沿着花池绕一圈，或切换到俯视，能看到藤蔓搭上横梁。取景簿的“出处”可以打开[校方照片](https://bashu.com.cn/BsNew/9003)。[黄花园校区资料](https://ghzrzyj.cq.gov.cn/zwxx_186/tzgg/202602/t20260228_15476791.html)和[张家花园校区报道](https://bashu.com.cn/BsNew/9488)都提到了知行楼。照片没有标明校区，拍摄日待考。花架的完整形状、庭院和楼体背面由游戏创作。
+
+从出处页点“换个角度看”，可以放大[正心楼旧影](https://wcx12.github.io/highschool-island/#photo-zhengxin)，观察[校方旧照](https://bashu.com.cn/BsNew/9005)里的转角和挑台。相机记录为 2019 年 4 月 30 日，网页标注 5 月 3 日。原址与校区归属仍待核实，散步时只在虚构的展台上陈列这座楼的小模型。
 
 ### 水面和球场
 
@@ -187,6 +189,7 @@ npm run test:cards
 | 活动页、印章、虚构同学、亭子休息 | `activities`、`keepsakes`、`friends`、`quiet` |
 | 落叶、黄叶路、雨伞和低动态设置 | `breeze`、`leaf-lane`、`rain` |
 | 黑板值日、借阅、写生和星图 | `lesson`、`library`、`sketch`、`stars` |
+| 知行楼和正心楼取景、照片出处与往返、展台与折飞机后的旧存档 | `study-views` |
 | 纸飞机、纸船、投篮和跑圈 | `flight`、`sailing`、`hoops`、`lap` |
 | 纪念页换封面、空手记、调换片段、图片导出和信箱隔离 | `yearbook` |
 | 下载虚构示例卡，跳到大学岛正式手记，预览、取消、确认、重载和去重 | `transfer`（需要联网，使用独立的浏览器环境） |

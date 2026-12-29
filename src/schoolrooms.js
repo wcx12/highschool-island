@@ -1,27 +1,20 @@
+import {trellis} from './study-garden.js'
+import {porch,upperBeam} from './study-stone.js'
 import {classroom,album} from './schoolrooms-plan.js'
 import {PI,rng} from './math.js'
 import {tree,shrub,card} from './trees.js'
 import {shade} from './mesh.js'
 import {stoneTex} from './paint.js'
 import {grade} from './district.js'
-const beige='#d6c8b6',rust='#955433',light='#e0d4c4',inset='#756458',bronze='#3c312c',mid='#897463',iron='#37383c',coal='#312e2c'
+const beige='#d6c8b6',light='#e0d4c4',inset='#756458',bronze='#3c312c',mid='#897463',iron='#37383c',coal='#312e2c'
 const Y=-PI/2
-function letterSet(b,txt,x,y,z,size,pitch,vertical=false){
-  const material=b.palette.label(txt,{weight:400,ink:'#fffdf7',edge:vertical?'#f1ede6':'',style:'kai',spacing:pitch/size-1,orientation:vertical?'vertical':'horizontal'})
+function albumName(b,txt,x,y,z,size,pitch){
+  const material=b.palette.label(txt,{weight:400,ink:'#fffdf7',edge:'#f1ede6',style:'kai',spacing:pitch/size-1,orientation:'vertical'})
   const w=1.22*size,h=pitch*3+.06*size
-  // Recess shadow, bronze sides and a charcoal enamel front share the same generated glyphs.
   for(let j=0;j<=4;j++){
     const q=j/4
-    const color=j===4?(vertical?'#625552':'#2f3042'):j===0?'#7b7165':vertical?'#857465':'#483e3a'
-    const X=x-.014*(1-q),Y=y-.027*(1-q),Z=z+.016+.059*q
-    if(vertical)b.panel(X,Y,Z,w,h,color,material)
-    else{
-      // Split a single glyph atlas so each cast character can sit on its own mounting.
-      for(const [i,dx,dy] of [[0,.038,.001],[1,.012,.014],[2,-.046,-.071]]){
-        const a=(i*pitch+.03*size)/h,c=a+pitch/h
-        b.panel(X+(i-1)*pitch+dx,Y+dy,Z,pitch,w,color,material,0,[a,0,c,0,c,1,a,1])
-      }
-    }
+    const color=j===4?'#625552':j===0?'#7b7165':'#857465'
+    b.panel(x-.014*(1-q),y-.027*(1-q),z+.016+.059*q,w,h,color,material)
   }
 }
 function window(b,x,y,z,w,h,color){
@@ -31,46 +24,10 @@ function window(b,x,y,z,w,h,color){
   }
   for(const j of [-.5,.24,.5])b.box(x,y+h*j,z+.048,w,.057,.077,iron,'metal')
 }
-function frontBeam(b,d){
-  const w=29,l=d.sign-d.h,t=d.sign+d.h,H=l-d.lower,T=t+d.upper
-  b.box(0,(H+T)*.5,-.946,w,T-H,1.887,'#726452','grain')
-  const r=rng(1930)
-  const lines=[H,H+.188,l-.049,l+.035,d.sign+d.joint,t,t+.096,T-.066,T]
-  const step=1.031
-  for(let j=1;j<lines.length;j++){
-    const a=lines[j-1],m=lines[j],n=j===3||j===6
-    const z=n?.036:j===7?.021:0
-    for(let i=-14;i<14;i++){
-      const x=(i+.5)*step-.223
-      b.box(x,(a+m)/2,z-.021,step-.012,m-a-.011,.046,shade(n?'#a89684':j===7||j===1?'#cdbca7':'#e6ddd3',r(.975,1.021)),'grain')
-    }
-    if(j===5)b.box(0,a,.002,w,.011,.009,'#887359','grain')
-    if(n){
-      b.box(0,a+.005,z+.01,w,.014,.013,'#513b2c','grain')
-      b.box(0,m,z+.008,w,.009,.012,'#755d48','grain')
-    }
-  }
-  for(let i=-14;i<=14;i++){
-    const x=(i+.5)*step-.223
-    b.box(x,H+.004,-.806,step-.014,.028,1.571,'#d8c8b1','grain')
-    b.box(x,H+.006,-1.855,step-.014,.028,.513,'#c6b094','grain')
-  }
-  letterSet(b,'知行楼',.026,d.sign+.164,0,1.013,1.6)
-  for(const i of [-1,0,1]){
-    const x=i*8.014
-    b.box(x,T+.138,.129,.049,.276,.063,'#9e9692','metal')
-    b.box(x,T+.057,.021,.148,.043,.33,light,'metal')
-    b.box(x,T+d.lamp-.024,.168,.245,.18,.168,'#b8bab2','raised')
-    b.box(x,T+d.lamp,d.fixture-.055,.34,.218,.08,'#dfd7c1','metal')
-    b.panel(x,T+d.lamp,d.fixture,.292,.186,'#b5aea0','metal')
-    for(let j=-3;j<=3;j++)b.box(x+.039*j,T+d.lamp,d.fixture+.003,.005,.18,.006,'#848281','metal')
-  }
-}
 function teachingBlock(b){
   const d=classroom.dim,w=28.99,k=d.sign+d.h+d.upper,span=4.02,roof=k+span
   b.box(0,roof/2,-7.021,w,roof,9.89,'#ad9178','stone')
   b.box(0,.621,-6.97,w+.19,1.242,10.33,bronze,'base')
-  const rhythm=d.col*2-.679
   const centers=[-11.92,-8.1,-4.27,-d.col,d.col,4.27,8.1,11.92]
   for(let j=0;j<centers.length;j++){
     const x=centers[j]
@@ -86,7 +43,7 @@ function teachingBlock(b){
       const y=.22+i*3.89
       window(b,c,y+1.484,-1.946,w,3.08,i?'#334c5a':'#29383f')
       b.box(c,y+3.544,-1.71,w,.91,.796,beige,'stone')
-      b.box(c,y+3.044,-1.62,w,.086,.914,inset,'grain')
+      if(!(j===4&&i))b.box(c,y+3.044,-1.62,w,.086,.914,inset,'grain')
     }
     {
       const y=k
@@ -101,10 +58,6 @@ function teachingBlock(b){
       for(const f of [-.48,-.17,.17,.48])b.box(c+f*w,y+d.level+.302,-d.rail+.013,.034,.564,.051,'#39424b','metal')
     }
   }
-  // A narrow grille is visible over the middle of the beam.
-  const Y=k+d.level
-  b.box(0,Y-.436,-1.043,rhythm,.88,.909,light,'stone')
-  for(const s of [-1,1])b.box(s*.83,Y+.341,-1.022,.182,1.28,.873,beige,'stone')
   b.box(0,roof+.119,-5.901,w+1.416,.527,13.143,mid,'stone')
   b.box(0,roof+.462,-5.901,w+1.68,.254,13.48,coal,'grain')
   for(const dir of [-1,1]){
@@ -114,54 +67,11 @@ function teachingBlock(b){
       b.box(13.261*dir,y,-6.144,2.601,.308,11.802,light,'grain')
     }
   }
-  frontBeam(b,d)
-}
-function trellis(b){
-  const x=5.956,z=5.706
-  const r=rng(9961)
-  for(const off of [0,2.621]){
-    for(const k of [0,1.86]){
-      b.box(x-off,2.267,z+k,.128,4.537,.124,rust,'grain')
-      b.box(x-off,.42,z+k,.37,.841,.36,bronze,'grain')
-    }
-  }
-  const bright='#ffac63'
-  for(let j=0;j<3;j++){
-    b.box(x-1.305,3.701+j*.274,z+.052,2.791,.156,.108,'#9c5434','grain')
-    b.box(x+.037,3.701+j*.274,z+.877,.096,.158,2.07,bright,'grain')
-  }
-  for(let j=0;j<7;j++)b.box(x-.198-j*.396,4.487,z+.874,.107,.181,2.13,rust,'grain')
-  b.box(x-1.324,.27,z+.91,2.999,.55,2.027,'#84765d','base')
-  b.box(x-1.324,.521,z+.91,3.071,.134,2.105,light,'grain')
-  b.box(x-1.324,.595,z+.91,2.828,.036,1.868,'#543728','base')
-  for(let j=0;j<7;j++)shrub(b,x-r(0,2.65),r(.88,1.1),z+r(.213,1.521),.52,.49,.61,'#485933')
-  // Twining stems climb the garden shade; a few strands break the frame in close-up.
-  for(let i=0;i<3;i++){
-    const p=[x-.59-i*.54,.73,z+.07],m=[x-.784-i*.51,2.42,z-.085],q=[x-.518-i*.57,4.56,z-.173]
-    b.tube(p,m,.052,.031,'#624631','bark',5)
-    b.tube(m,q,.031,.017,'#615239','bark',5)
-    for(let j=0;j<12;j++)shrub(b,m[0]+r(-.21,.25),1.4+j*.29,z-.18+r(-.19,.076),.242,.284,.276,j%3?'#456632':'#678a36',3854+j+i*482,10)
-  }
-  for(let j=0;j<16;j++){
-    const q=[x-r(.04,2.4),r(4.44,4.79),z+r(-.29,1.89)]
-    card(b,q,[r(.25,.58),.1,-.31],[.18,.315,-.12],j%2?'#92a834':'#346524','spray-leaf')
-  }
-  for(const [p,q] of [[[5.49,4.63,5.54],[6.35,4.27,5.247]],[[5.41,3.52,5.39],[6.01,3.42,5.188]]]){
-    b.tube(p,q,.014,.003,'#557221','bark',4)
-    for(let j=0;j<5;j++){
-      const a=p.map((n,i)=>n*(1-j/4)+q[i]*j/4)
-      card(b,a,[.093,r(-.064,.071),-.121],[.024,.162,-.043],j%2?'#b4d563':'#c3d953','spray-leaf')
-    }
-  }
+  porch(b,d)
+  upperBeam(b,d)
 }
 function teachingGarden(b){
   trellis(b)
-  b.tube([4.21,2.68,5.73],[4.052,4.748,4.517],.041,.011,'#65522e','bark',6)
-  for(let i=0;i<6;i++)shrub(b,4.014,4.059+i*.129,4.871-i*.041,.207,.263,.248,i%2?'#658a29':'#39572c',352+i,16)
-  b.tube([4.054,4.593,4.793],[4.43,4.13,3.31],.013,.003,'#5c6e23','bark',4)
-  for(const [x,y,z] of [[4.031,4.43,4.521],[4.262,4.269,3.817],[4.39,4.18,3.488],[4.216,4.17,3.266]]){
-    card(b,[x,y,z],[.098,.049,-.08],[.01,.114,.1],'#b1c65a','spray-leaf')
-  }
   tree(b,-12.63,0,12.78,9.38,6.26,'fresh',1183,1)
   tree(b,12.32,0,13.42,8.671,5.713,'fresh',7789,1)
   b.box(-9.61,.262,3.644,4.467,.525,3.051,'#918270','base')
@@ -215,7 +125,7 @@ function heritage(b){
   for(let j=1;j<4;j++){
     b.box(-w-.93,j*3.06+1.82,2.49,.621,1.789,.079,'#4f5043','window')
   }
-  letterSet(b,'正心楼',-d.inset,d.sign+.067,0,1.196,1.64,true)
+  albumName(b,'正心楼',-d.inset,d.sign+.067,0,1.196,1.64)
 }
 function albumTrees(b){
   const r=rng(1575)

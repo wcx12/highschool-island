@@ -1,3 +1,4 @@
+import {studyLight} from './study-light.js'
 import {secondBed} from './terrace-plants.js'
 import * as T from 'three'
 import {makeCloseLeaves,pavingTransform,plazaLight} from './plaza-light.js'
@@ -250,7 +251,7 @@ void main(){
     #include <colorspace_fragment>
     return;
   }
-  if(radius>.27){
+  if(radius>.27&&(glare>-.5||glare<=-1.5)){
     vec3 sum=color;
     float weight=1.;
     float j=noise(gl_FragCoord.xy)*6.28319;
@@ -288,10 +289,7 @@ void main(){
       vec2 spot=nearPane-vec2(-.111,.32);
       color+=vec3(.103,.082,.055)*(1.-smoothstep(.051,.066,length(spot)));
     }else{
-      float canopy=1.-smoothstep(6.1,13.,center);
-      color=mix(color*vec3(.985,1.006,1.045),color*vec3(1.51,1.3,1.13),canopy);
-      color+=vec3(.034,.029,.034)*exp(-dot(q,q)*7.);
-      color+=.006;
+      ${studyLight}
     }
   }else if(glare>.5){
     ${groveLight}
@@ -325,7 +323,7 @@ void main(){
     color*=1.-.069*smoothstep(.47,.939,length((tex-.5)/size));
     color+=.004*(noise(gl_FragCoord.yx)-.5)+.00054;
   }
-  if(abs(glare)>.5)color+=.013*(noise(gl_FragCoord.yx)-.5);
+  if(abs(glare)>.5)color+=((glare>-1.5&&glare<-.5)?.005:.013)*(noise(gl_FragCoord.yx)-.5);
   gl_FragColor=vec4(color,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

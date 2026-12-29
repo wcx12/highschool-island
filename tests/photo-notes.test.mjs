@@ -28,7 +28,20 @@ test('outbound sources are fixed HTTPS links without tracking or credentials',()
       unique.add(link)
     }
   }
-  assert.equal(unique.size,30)
+  assert.equal(unique.size,32)
+})
+test('A shared building name is not a campus attribution or a camera timestamp',()=>{
+  const {zhixing,zhengxin}=photoNotes
+  assert.equal(zhixing.source,'https://bashu.com.cn/BsNew/9003')
+  assert.equal(zhengxin.source,'https://bashu.com.cn/BsNew/9005')
+  assert.match(zhixing.href,/\/files\/image\/20230914\/\d+\.jpg$/)
+  assert.match(zhengxin.href,/\/files\/image\/20190503\/\d+\.jpg$/)
+  assert.match(zhixing.when,/页面.*2019 年.*路径.*2023 年.*拍摄日.*校区待考/)
+  assert.match(zhixing.limit,/黄花园.*张家花园.*照片未标校区.*游戏创作/)
+  assert.match(zhengxin.when,/相机记录.*2019 年 4 月 30 日.*5 月 3 日.*校区归属待考/)
+  assert.match(zhengxin.limit,/模型/)
+  assert.equal(zhixing.related,'zhengxin')
+  assert.equal(zhengxin.related,'zhixing')
 })
 test('Jingyuan page and image dates stay separate and each study leads to the other',()=>{
   const {jia,yi}=photoNotes
@@ -59,7 +72,7 @@ test('The two field sources credit both the photo and its page with distinct dat
 test('press credits, secondary collections, uncertain affiliation and dating are explicit',()=>{
   const keys=pred=>Object.keys(photoNotes).filter(k=>pred(photoNotes[k])).sort()
   assert.deepEqual(keys(n=>n.source?.includes('cnr.cn')),['bodhi','gate','motto'])
-  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['avenue','bookSide','curve','drizzle','jia','lantern','pavilion','reverse','row','straight','xuai','yi'])
+  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['avenue','bookSide','curve','drizzle','jia','lantern','pavilion','reverse','row','straight','xuai','yi','zhengxin','zhixing'])
   assert.equal(photoNotes.pavilion.source,'https://bashu.com.cn/BsNew/8990')
   assert.equal(photoNotes.pavilion.href,'https://bashu.com.cn/up/img/20110414145239752264.jpg')
   assert.match(photoNotes.pavilion.when,/页面标注 2011 年 4 月 14 日.*未注明拍摄日/)

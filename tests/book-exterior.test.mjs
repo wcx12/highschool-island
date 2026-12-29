@@ -5,12 +5,35 @@ import {Batch} from '../src/mesh.js'
 import {porch,shelves} from '../src/library-plan.js'
 import {libraryExterior} from '../src/library.js'
 import {bookScript,autumnScript} from '../src/library-script.js'
-import {bayUV,tilt} from '../src/library-glass.js'
+import {bayUV,tilt,shadeBed,porchShade} from '../src/library-glass.js'
 import {outline} from '../src/plaza-script.js'
 import {SHOTS,setPlate} from '../src/plan.js'
 import {high,toCampus,yardVector} from '../src/district.js'
 import {free} from '../src/navigation.js'
 import {meshQuery} from '../scripts/geometry-rays.mjs'
+
+test('The darkening at the foot of the library combines both local shadows exactly once',()=>{
+  const {width,depth,z}=shadeBed
+  assert.ok(width>5*shelves.axis)
+  const at=(x,v)=>porchShade(x,v,shelves.axis)
+  assert.equal(at(width/2,z),0)
+  assert.equal(at(0,z-depth/2),0)
+  assert.equal(at(0,z+depth/2),0)
+  for(let j=-2;j<=2;j++){
+    const x=j*shelves.axis
+    // The wide bed fades at the two outer columns.
+    const expected=[.761307,.737479,.664547][Math.abs(j)]
+    assert.ok(Math.abs(at(x,-.187)-expected)<1e-5)
+    assert.ok(at(x,-.187)>at(x+1.59,-.187))
+    assert.ok(at(x,-.187)>at(x,-.187+1.46))
+  }
+  for(let i=-62;i<=62;i++)for(let j=-17;j<=17;j++){
+    const x=i*.235,v=j*.263
+    const a=at(x,v)
+    assert.ok(a>=0&&a<=.77)
+    assert.ok(Math.abs(a-at(-x,v))<1e-10)
+  }
+})
 
 test('the two nameplates use closed relief strokes with consistently wound front faces',()=>{
   for(const [script,name,n] of [[bookScript,'圖書館',49],[autumnScript,'图书馆',25]]){

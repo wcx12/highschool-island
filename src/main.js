@@ -188,7 +188,7 @@ function photo(key){
   $('readSource').setAttribute('aria-label','查看'+SHOTS[key].label+'的取景出处')
   const order=Object.keys(SHOTS)
   const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':
-    key==='bookFront'?'拍摄日待考':
+    key==='zhixing'?'校方近照 · 校区待考':key==='bookFront'?'拍摄日待考':
     ['straight','bookSide'].includes(key)?'校方旧照 · 2013':key==='curve'?'校方旧照 · 2018':
     ['xuai','lantern','row','drizzle'].includes(key)?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
   $('lens').textContent=prefix+'　'+String(order.indexOf(key)+1).padStart(2,'0')+' / '+order.length
