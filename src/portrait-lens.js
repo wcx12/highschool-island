@@ -216,7 +216,10 @@ void main(){
       color+=vec3(.117,.073,.026)*pillars*(1.-smoothstep(.217,.53,value));
       float roofEdge=innerCourt*smoothstep(23.39,24.712,altitude);
       color*=mix(vec3(1.),vec3(.811,.84,1.056),roofEdge);
-      float turret=smoothstep(24.1,26.74,altitude)*(1.-smoothstep(-26.,-21.,position.x-hallBase.x))*
+      // Stop at the back of the tower. An unbounded strip here put
+      // reflected stone light hundreds of units away on the sky itself.
+      float turret=smoothstep(24.1,26.74,altitude)*smoothstep(-47.,-40.,position.x-hallBase.x)*
+        (1.-smoothstep(-26.,-21.,position.x-hallBase.x))*
         (1.-smoothstep(6.78,8.44,abs(position.z-hallBase.z)));
       color+=vec3(.034,.052,.051)*turret*smoothstep(.162,.38,value);
       float garden=smoothstep(31.,49.,center)*(1.-smoothstep(75.,96.,center))*

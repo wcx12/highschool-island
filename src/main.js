@@ -1090,6 +1090,10 @@ function init(launchWalk=false){
     world=buildWorld(renderer,tier,outdoors?camera:null)
     walk=makeWalk(camera,world,canvas,{
       blocked:()=>dialog.open||lost,
+      // A camera switch is a discrete input. Let the next animation frame
+      // place the camera and update cutaways together, even at the idle cap.
+      // Multiple switches before that frame share one draw.
+      viewChanged:()=>{nextFrame=0},
       reduced:()=>reduced,story:()=>state,greeting:()=>{$('toast').hidden=true},
       near:updateNear,message,lap:lapDisplay,result:lapResult,quit:pauseLap,
       mode:name=>{$('view').querySelector('span').textContent={eyes:'第一人称',above:'俯视',follow:'跟随'}[name]},
@@ -1125,6 +1129,7 @@ function init(launchWalk=false){
     if(window.__ISLAND_TEST__)window.__ISLAND_TEST__={
       // View labels change on input. Projection is applied on the next
       // rendered walk frame, including under reduced motion.
+      get cameraYaw(){return camera.rotation.y},
       get eyeView(){return mode==='walk'&&camera.fov>=68&&!walk.hero.model.visible},
       draw,get stats(){return {...renderer.info.render,...renderer.info.memory}},
       inspect(){

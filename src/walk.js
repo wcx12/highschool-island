@@ -48,6 +48,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   function center(){
     pitch=preferredPitch()
     yaw=p.yaw;zoom=1;manualUntil=0
+    hooks.viewChanged?.()
   }
   function setMode(next){
     if(!modes.includes(next))return
@@ -55,6 +56,7 @@ export function makeWalk(camera,world,canvas,hooks) {
     pitch=pitchDefault[next]
     hero.model.visible=active&&mode!=='eyes'
     hooks.mode?.(mode);zoom=1
+    hooks.viewChanged?.()
   }
   function start(pos=ORIGIN){
     active=true
