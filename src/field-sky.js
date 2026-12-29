@@ -11,6 +11,9 @@ vec3 stadiumSky(vec3 d,float plate){
   float plumelet=vapour(wind*vec2(6.84,16.2)+plume*1.04);
   float wisp=vapour(wind*vec2(28.62,55.16)+plumelet*2.44);
   float cloud=.51*plume+.31*plumelet+.18*wisp;
+  // One initialized result and one return keep ANGLE's D3D compiler
+  // from generating an unassigned temporary for the early exit.
+  vec3 sky=vec3(0.);
   if(plate>.5){
     float side=dot(d.xz,vec2(.509,.861));
     float rise=y-.071*side;
@@ -29,23 +32,24 @@ vec3 stadiumSky(vec3 d,float plate){
     cirrus*=1.-.84*slit;
     cirrus*=mix(.445,1.,trail);
     float opacity=mix(cirrus,.853+.167*cloud,far)+.126*(wisp-.52);
-    vec3 sky=mix(blue,white,clamp(opacity,.02,1.));
-    return sky*(.935+.158*plumelet);
+    sky=mix(blue,white,clamp(opacity,.02,1.));
+    sky*=.935+.158*plumelet;
+  }else{
+    // The sun was out of frame. A warm scattering lobe and thin stretched
+    // cirrus sit over the near edge of the stand.
+    float left=dot(d.xz,vec2(-.593,.805));
+    float rise=y+.292*left*left;
+    float end=1.-smoothstep(.169,.741,rise);
+    vec3 azure=mix(vec3(.179,.347,.617),vec3(.721,.74,.784),end);
+    float window=smoothstep(.03,.731,left);
+    float veil=1.-smoothstep(.066,.368,abs(left-.503)+.269*(y-.326));
+    float spread=(window*.475+.427*veil)*smoothstep(.125,.492,y);
+    float thin=smoothstep(.177,.842,cloud);
+    float haze=spread*(.457+.526*thin+.199*(wisp-.5));
+    sky=mix(azure,vec3(.84,.807,.865),haze);
+    sky*=1.-.216*smoothstep(.51,.813,abs(left));
+    sky+=vec3(.093,.056,.05)*veil*end;
+    sky+=vec3(.059,.048,.029)*(cloud-.517)*(.49+.744*window);
   }
-  // The sun was out of frame. A warm scattering lobe and thin stretched
-  // cirrus sit over the near edge of the stand.
-  float left=dot(d.xz,vec2(-.593,.805));
-  float rise=y+.292*left*left;
-  float end=1.-smoothstep(.169,.741,rise);
-  vec3 azure=mix(vec3(.179,.347,.617),vec3(.721,.74,.784),end);
-  float window=smoothstep(.03,.731,left);
-  float veil=1.-smoothstep(.066,.368,abs(left-.503)+.269*(y-.326));
-  float spread=(window*.475+.427*veil)*smoothstep(.125,.492,y);
-  float thin=smoothstep(.177,.842,cloud);
-  float haze=spread*(.457+.526*thin+.199*(wisp-.5));
-  vec3 sky=mix(azure,vec3(.84,.807,.865),haze);
-  sky*=1.-.216*smoothstep(.51,.813,abs(left));
-  sky+=vec3(.093,.056,.05)*veil*end;
-  sky+=vec3(.059,.048,.029)*(cloud-.517)*(.49+.744*window);
   return sky;
 }`
