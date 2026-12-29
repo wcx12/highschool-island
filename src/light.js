@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {albumSky} from './album-light.js'
 import {courtSun} from './jingyuan-weather.js'
 import {fieldSkyGLSL} from './field-sky.js'
 import {nightSkyGLSL} from './night-sky.js'
@@ -39,6 +40,7 @@ float vapour(vec2 p){
 }
 ${nightSkyGLSL}
 ${fieldSkyGLSL}
+${albumSky}
 void main(){
   vec3 d=normalize(ray);
   float y=max(d.y,0.);
@@ -48,6 +50,8 @@ void main(){
   c+=glow*(pow(rd,7.)*.19+pow(rd,90.)*.23+pow(rd,1800.)*.75+smoothstep(.99979,.99991,rd)*2.);
   if(d.y>0.001&&abs(fieldDay)>.5){
     c=stadiumSky(d,fieldDay);
+  }else if(d.y>0.001&&fair>1.5){
+    c=albumClouds(d);
   }else if(d.y>0.001){
     vec2 uv=d.xz/(d.y+.075)*vec2(1.8,2.35);
     uv+=time*vec2(.006,.002);
@@ -99,7 +103,7 @@ export const SKIES={
   noir:{label:'冬夜自习',zenith:'#161125',horizon:'#583342',sky:'#9a90cf',ground:'#9c677e',ambient:.307,beam:'#d87962',brightness:.096,glow:'#c07460',sun:[-.47,.31,-.58],mist:'#492e38',density:.0051,cloud:.04,stars:1},
   oldLibrary:{label:'书窗 · 秋晨',zenith:'#bccdd7',horizon:'#f8f7ee',sky:'#fff1d6',ground:'#f2c08b',ambient:1.052,beam:'#fff2da',brightness:4.5,glow:'#fffee1',sun:[-.227,.941,1],mist:'#fbe6d5',density:.00247,cloud:-.24,stars:0},
   porch:{label:'知行 · 午间',zenith:'#8ab1cf',horizon:'#fbf2ec',sky:'#e1eafc',ground:'#e3d4cc',ambient:2.673,beam:'#fff8ed',brightness:3.27,glow:'#ffeacf',sun:[.93,.94,-.16],mist:'#dfe6ef',density:.0014,cloud:.22,stars:0},
-  album:{label:'旧相册 · 放晴',zenith:'#45abe4',horizon:'#d3e3eb',sky:'#ecf6fb',ground:'#f5dcc4',ambient:2.072,beam:'#fff5e2',brightness:3.52,glow:'#fff6de',sun:[.16,.93,1.13],mist:'#ffeed8',density:.003,cloud:.41,stars:0},
+  album:{label:'旧相册 · 放晴',zenith:'#4babe5',horizon:'#d2ebf8',sky:'#ecf6fb',ground:'#f5dcc4',ambient:2.072,beam:'#fff5e2',brightness:3.52,glow:'#fff6de',sun:[.724,.936,1.13],mist:'#ffeed8',density:.003,cloud:.41,stars:0},
   sunLibrary:{label:'书窗 · 晴天',zenith:'#739bc2',horizon:'#faf0e6',sky:'#d9d7d3',ground:'#ffddbd',ambient:1.072,beam:'#fff6ec',brightness:4.23,glow:'#ffeece',sun:[-.646,1.29,1],mist:'#dde5f4',density:.0033,cloud:.2,stars:0},
   haze:{label:'晴天 · 树梢',zenith:'#efeff0',horizon:'#ffffff',sky:'#f1f5ff',ground:'#f6f4f0',ambient:2.89,beam:'#fffde1',brightness:3.45,glow:'#ffffe7',sun:[-.79,.83,-.42],mist:'#ecf2fa',density:.0066,cloud:.18,stars:0},
   square:{label:'庭院 · 下午',zenith:'#8baddb',horizon:'#eff7fe',sky:'#f1f6ff',ground:'#ebe6e5',ambient:1.723,beam:'#fff3df',brightness:2.68,glow:'#ffe9ba',sun:courtSun,mist:'#d5e2f1',density:.00287,cloud:.206,stars:0},
@@ -167,7 +171,7 @@ export function makeLight(scene,renderer,palette,tier='high'){
     uniforms.fieldDay.value=name==='curveDay'?1:name==='trackDay'?-1:0
     if(palette.leafBacklight)palette.leafBacklight.value=name==='curveDay'?(s.backlight??1.421):name==='haze'?3.16:0
     if(palette.dialContrast)palette.dialContrast.value=name==='curveDay'?1:0
-    uniforms.fair.value=name==='gate'?1:name==='reverse'?-1:0
+    uniforms.fair.value=name==='album'?2:name==='gate'?1:name==='reverse'?-1:0
     uniforms.skyEast.value.set(Math.cos(turn),-Math.sin(turn))
     uniforms.stars.value=s.stars
     uniforms.embers.value=name==='noir'?1:.27

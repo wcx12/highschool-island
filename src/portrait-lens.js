@@ -1,3 +1,4 @@
+import {albumLight} from './album-light.js'
 import {studyLight} from './study-light.js'
 import {secondBed} from './terrace-plants.js'
 import * as T from 'three'
@@ -278,16 +279,7 @@ void main(){
   if(glare<-.5){
     // Two old lenses. A bright glint at the edge of the sky and a warmer, closer portrait.
     if(glare< -1.5){
-      vec2 nearPane=(tex-.5)/size;
-      float radius=length(nearPane);
-      float rimLight=smoothstep(.18,.65,tex.y)*(1.-smoothstep(9.,34.,center));
-      color*=vec3(1.012,.992,.968);
-      color*=1.-.15*smoothstep(.47,.92,radius);
-      color+=vec3(.24,.225,.055)*rimLight*smoothstep(.18,.43,color.g);
-      vec2 sunPoint=nearPane-vec2(-.312,.35);
-      color+=vec3(.32,.278,.15)*exp(-dot(sunPoint,sunPoint)*12.);
-      vec2 spot=nearPane-vec2(-.111,.32);
-      color+=vec3(.103,.082,.055)*(1.-smoothstep(.051,.066,length(spot)));
+      ${albumLight}
     }else{
       ${studyLight}
     }

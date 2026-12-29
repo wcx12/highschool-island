@@ -6,7 +6,7 @@ import {underArch} from './court-link.js'
 import {makeClassmates} from './classmates.js'
 import {createStudentFactory} from './student.js'
 import {nearby,moveBody,route,followDistance} from './navigation.js'
-import {nearestPlace,ORIGIN,artStop} from './places.js'
+import {nearestPlace,ORIGIN,artStop,modelStop} from './places.js'
 import {newLap,lapTick} from './lap.js'
 import {trackPin} from './oval.js'
 
@@ -33,6 +33,7 @@ export function makeWalk(camera,world,canvas,hooks) {
   function preferredPitch(){
     const site=nearestPlace(p,true)
     if(mode==='follow'&&dist(p,ORIGIN)<5.43)return innerHeight<480?.179:innerWidth/innerHeight<.79?.116:.141
+    if(site===modelStop)return mode==='eyes'?site.pitch:mode==='follow'?.143:pitchDefault[mode]
     if(mode==='follow'&&site?.id==='xuai')return .094
     if(mode==='follow'&&site?.id==='row')return -.036
     if(mode==='follow'&&site?.id==='quay')return -.216

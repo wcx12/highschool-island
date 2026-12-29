@@ -10,7 +10,7 @@ import {SHOTS,setPlate} from './plan.js'
 import {photoNotes} from './photo-notes.js'
 import {courtBook} from './court-book.js'
 import {SKIES} from './light.js'
-import {places,placeById,ORIGIN,leafStop,artStop,mapStops,squareStop} from './places.js'
+import {places,placeById,ORIGIN,leafStop,artStop,modelStop,mapStops,squareStop} from './places.js'
 import {makeWalk} from './walk.js'
 import {createSave,SKIES_ALLOWED} from './state.js'
 import {icon,iconize} from './icons.js'
@@ -209,7 +209,7 @@ function enterPhoto(){
   const {screen,start,dest}=fromPhoto(shotKey)
   if(screen==='boat'){enterPool();return}
   if(screen==='library'){enterLibrary();return}
-  if(screen==='stand'){jumpTo(placeById.album);return}
+  if(screen==='stand'){aimModel(exhibitFront);jumpTo(placeById.album);return}
   if(screen==='stars'){begin(placeById.clock);drawStars();return}
   // Never drop the player at camera altitude or give a stamp for looking.
   // Walk on the existing surface, so movement or the stop button takes over.
@@ -237,6 +237,27 @@ function updateNear(near){
     b.querySelector('small').textContent=near.name
     $('hint').style.opacity='0'
   }
+}
+// Two viewpoints, one entry. The player may stop the short walk at any
+// point. Pressing the photo's entry link always leads to the front again.
+const exhibitFront=Object.freeze({...placeById.album})
+function aimModel(p){
+  walk.setMode(p===modelStop?'eyes':'follow')
+  walk.center()
+}
+function reachModel(target){
+  if(mode!=='walk')begin()
+  close()
+  if(reduced){
+    aimModel(target)
+    jumpTo(target)
+  }else walk.goTo(target)
+}
+function arrived(p){
+  if(p===modelStop||p===exhibitFront)aimModel(p)
+  remember()
+  visit(p.id)
+  message('到了 · '+p.name)
 }
 function go(p){
   if(!has3D||reading){place(p);return}
@@ -585,7 +606,12 @@ function place(p){
     button(row(),'到钟楼下画星图',drawStars,'solid','moon')
     if(has3D&&!reading)button(row(),'取景 · 钟楼夜色',()=>photo('nocturne'),'line','camera')
   }
-  if(p.id==='album'&&has3D&&!reading)button(row(),'放大模型 · 正心楼旧影',()=>photo('zhengxin'),'line','camera')
+  if(p.id==='album'&&has3D&&!reading){
+    button(row(),'放大模型 · 正心楼旧影',()=>photo('zhengxin'),'line','camera')
+    const side=p===modelStop
+    const target=side?exhibitFront:modelStop
+    button(row(),side?'回到展台前':'走到模型侧面',()=>reachModel(target),'line','walker').id='walkModel'
+  }
   if(p.id==='pavilion'&&has3D&&!reading)button(row(),'进亭里坐下',breakTime,'solid','sun')
   const actions=row()
   const stamp=button(actions,'',()=>{
@@ -1066,7 +1092,7 @@ function init(launchWalk=false){
           $('prompt').hidden=true
         }else $('prompt').hidden=!walk.near
       },
-      arrived:p=>{remember();visit(p.id);message('到了 · '+p.name)}
+      arrived
     })
     has3D=true;buffer()
     canvas.addEventListener('webglcontextlost',lostContext)

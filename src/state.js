@@ -2,6 +2,7 @@ import {placeById} from './places.js'
 import {leafWalls,laneTrunks} from './leaf-lane-plan.js'
 import {newTrunks,shadeWalls,forecourtWalls,carWalls,smallBedWall,gatePotBounds} from './terrace-plants.js'
 import {easelWall} from './jingyuan-plan.js'
+import {albumStems} from './schoolrooms-plan.js'
 import {gardenWalls} from './garden-plan.js'
 import {toYard} from './district.js'
 import {free,nearby,playerRadius} from './navigation.js'
@@ -43,8 +44,9 @@ export function normalize(data) {
     const nearPavilion=gardenWalls.some(coversSpot)
     const [x0,x1,z0,z1]=easelWall
     const nearArt=pos.x>=x0-playerRadius&&pos.x<=x1+playerRadius&&pos.z>=z0-playerRadius&&pos.z<=z1+playerRadius
-    if(nearArt||nearGarden||nearGate||nearTreeBed||nearHedge||nearPot||nearLane||nearBasin||nearPavilion){
-      const next=nearby(pos,nearBasin?5.1:nearPot?1.6:nearGate?1.2:5.1)
+    const nearAlbum=albumStems.some(([x,z,r])=>Math.hypot(u-x,v-z)<=r+playerRadius)
+    if(nearAlbum||nearArt||nearGarden||nearGate||nearTreeBed||nearHedge||nearPot||nearLane||nearBasin||nearPavilion){
+      const next=nearby(pos,nearAlbum?1.61:nearBasin?5.1:nearPot?1.6:nearGate?1.2:5.1)
       if(next)valid.last={...next,yaw:pos.yaw}
     }
     for(const [x,z,r] of newTrunks){

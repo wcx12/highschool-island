@@ -1,7 +1,7 @@
 import {courtAxis} from './court-link.js'
 import {trackPin} from './oval.js'
 import {galleryPoint} from './promenade.js'
-import {classPorch,albumStand} from './schoolrooms-plan.js'
+import {classPorch,albumStand,modelView} from './schoolrooms-plan.js'
 import {outsideLibrary} from './library-plan.js'
 import {pavilion} from './garden-plan.js'
 import {groveView,leftBank} from './leaf-lane-plan.js'
@@ -54,6 +54,10 @@ export const places=[
     detail:'这座小码头是岛上虚构的一站。沿着江岸望向远处，对岸还有别的岛。'}
 ]
 export const placeById=Object.freeze(Object.fromEntries(places.map(p=>[p.id,p])))
+// Step around the same miniature. It shares an entry and has no extra stamp.
+export const modelStop=Object.freeze({...placeById.album,...modelView,name:'展台侧面',
+  range:.71,action:'对照旧影',intro:'顺着两道白檐看向楼角。竖排的「正心楼」旁边，有两层小挑台。',
+  detail:'放大后，视线会低一些。树梢在楼前合拢，就像翻到了那张 2019 年的旧照。'})
 // Walk up to the tree-side exhibition or use the sketchbook action.
 // The two viewpoints share the same three colour choices and stamp.
 export const artStop=Object.freeze({...placeById.jingyuan,...artView,range:4.36,
@@ -75,6 +79,7 @@ export const archExit=Object.freeze({...squareStop,z:courtAxis.z-6.33,range:1.21
 export const mapStops=[...places,squareStop,rowStop]
 export function nearestPlace({x,z},onlyInRange=false){
   if(onlyInRange){
+    if(Math.hypot(x-modelStop.x,z-modelStop.z)<=modelStop.range)return modelStop
     if(Math.hypot(x-artStop.x,z-artStop.z-1.924)<=artStop.range)return artStop
     if(besideTrees(x,z))return rowStop
     if(Math.abs(x-courtAxis.x)<8.18&&z>=courtAxis.z-7.72&&z<=courtAxis.z+35.14)return z<courtAxis.z-4.81?archExit:squareStop
