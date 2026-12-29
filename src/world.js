@@ -34,7 +34,7 @@ export function buildWorld(renderer,tier='high'){
   const root=new Batch('黄花园',scene,palette)
   ground(root)
   cityMaterials(palette)
-  athletics(root)
+  const exposeTrack=athletics(root)
   fieldBank(root)
   const planes=sideline(root)
   const cityLights=cityWest(root)
@@ -64,6 +64,7 @@ export function buildWorld(renderer,tier='high'){
   root.finish()
   const detail=viewDetail(root.group,{shadow:light.sun.shadow,prepare:onApproach,blocked:blockedOnHill})
   function update(t,photo=''){
+    if(exposeTrack(photo))renderer.shadowMap.needsUpdate=true
     if(treeDisplay(photo))renderer.shadowMap.needsUpdate=true
     tintLeaves(photo==='bodhi'||photo==='drizzle')
     cityLights.visible=light.uniforms.stars.value>.1

@@ -35,9 +35,12 @@ function farEaves(root){
     b.box(a,H-.096,-d/2+step,w+.22,.238,d+.193,'#c4a079','grain')
     b.box(a-1.08,H+.303,-d*.46+step,w*.33,.612,d*.54,'#997564','stone')
   }
-  block(-1.7,8,4,10.29,'#d69770',0)
-  block(11.59,3,5,6.34,'#d2b080',.18)
+  block(-1.7,8,6,10.29,'#e6ac93',0)
+  block(11.59,3,5,6.34,'#dc9586',.18)
   b.box(-2.72,-.327,-5.13,21.58,1.96,10.77,'#776653','base')
+  b.box(26.644,2.851,-21.728,18.573,5.789,8.476,'#e9c097','base')
+  b.box(26.648,5.943,-21.746,18.84,.483,8.733,'#974e39')
+  b.panel(26.63,4.37,-17.416,18.33,2.31,'#f2e4bd','city-row',0,rectUV(2,.25))
 }
 
 // Broad clearance probes for the stand strip, preserving the legacy bounds
@@ -56,7 +59,7 @@ export function sideline(root){
   // The outer strip follows the edge of the island.
   for(let k=0;k<9;k++){
     const z=-153.31-k*2.647,x=k<3?-109.64:-120.38
-    tree(b,x,0,z,pick(5.82,9.16),pick(4.4,6.14),'deep',7332+k,1)
+    tree(b,x,0,z,pick(5.82,9.16)*(k>6?.52:k>3?.884:1),pick(4.4,6.14)*(k>4?.673:1),'deep',7332+k,1)
     shrub(b,x,1.01,z,1.27,1.59,2.47,'#293f27',221+k,18)
   }
   return buildPlanes(root)

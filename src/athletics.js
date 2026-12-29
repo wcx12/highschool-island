@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {coatTrack,strips} from './track-paint.js'
+import {raceDay} from './race-day.js'
 import {PI,TAU,rng} from './math.js'
 import {rectUV,shade} from './mesh.js'
 import {TRACK,straight,outer,startLine,goals} from './oval.js'
@@ -12,15 +14,17 @@ function sportsPaint(palette){
     vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1.1,polygonOffsetUnits:-2
   }),{casts:false})
   const id=palette.illustration('goal-net',256,256,(g,w,h)=>{
-    g.strokeStyle='#d2d5bb'
-    g.lineWidth=1.7
+    g.strokeStyle='#eff5de'
+    g.lineWidth=2.21
     g.beginPath()
     for(let i=0;i<=8;i++){
       g.moveTo(i*32,0);g.lineTo(i*32,h);g.moveTo(0,i*32);g.lineTo(w,i*32)
     }
     g.stroke()
-  },{double:true,cut:.24})
+  },{double:true,cut:.038,transparent:true,bright:true})
   const net=palette.get(id)
+  net.depthWrite=false
+  net.forceSinglePass=true
   net.map.wrapS=net.map.wrapT=T.RepeatWrapping
   net.map.anisotropy=4
   const grass=palette.illustration('pitch-grass',512,512,(g,w,h)=>{
@@ -49,32 +53,31 @@ function sector(b,x0,z0,radIn,radOut,start,arc,h,col,material,n){
   }
 }
 function curve(b,x0,R,start,h,col,mat,width=.059){
-  sector(b,x0,z,R-width/2,R+width/2,start,PI,h,col,mat,96)
+  sector(b,x0,z,R-width/2,R+width/2,start,PI,h,col,mat,128)
 }
-function trackSurface(b){
+function trackSurface(b,start){
   // The base slab replaces the paving, avoiding distant Z-fighting when looking down the oval.
-  b.floor(-58,y-.028,-184.5,136.01,51.01,turf,'grain')
-  b.floor(cx,y-.008,z,straight,2*(outer+.23),red,'grain')
+  b.floor(-58,y-.028,-184.5,136.01,51.01,turf,strips.green)
+  b.floor(cx,y-.008,z,straight,2*(outer+.021),red,strips.rubber)
   for(const [x0,start] of [[east,0],[west,PI]]){
-    sector(b,x0,z,0,outer+.23,start,PI,y-.008,red,'grain',96)
+    sector(b,x0,z,0,outer+.061,start,PI,y-.008,red,strips.rubber,128)
     for(let i=0;i<=lanes;i++)curve(b,x0,r+i*lane,start,y,pale,mark)
   }
-  b.floor(cx,y-.012,z+outer-2.47,straight+24,5*lane+.52,red,'grain')
+  b.floor(cx,y-.012,z+outer-2.5*lane,straight+24,5*lane+.025,red,strips.rubber)
   for(let i=0;i<=lanes;i++){
     const a=r+i*lane
     for(const s of [-1,1])b.floor(cx,y,z+s*a,straight,.062,pale,mark)
     // The extra sprint lanes continue through the bend as broken lines.
     for(let j=0;j<11;j++){
       const x=east+1.64+j*.927
-      b.floor(x,y,z+a,i===lanes?.931:.55,.041,'#f1dfc5',mark)
+      b.floor(x,y,z+a,i===lanes?.931:.55,.041,'#f1dfc5',strips.extra)
     }
-    if(i===lanes)b.floor(east+1.02,y,z+a,2.04,.055,pale,mark)
+    if(i===lanes)b.floor(east+1.02,y,z+a,2.04,.055,pale,strips.extra)
   }
   for(let i=0;i<lanes;i++){
     const zz=z+r+(i+.5)*lane
-    b.floor(startLine,y,zz,.09,lane,pale,mark)
-    b.floor(east+1.73,y,zz,.066,lane,pale,mark)
-    b.floor(east+8.06,y,zz,.07,lane,'#ecbe47',mark)
+    start.floor(startLine,y,zz,.09,lane,pale,mark)
+    if(i>2)b.floor(east+8.06,y,zz,.07,lane,'#ecbe47',strips.extra)
     b.floor(west-1.48,y,zz,.065,lane,pale,mark)
     for(let j=0;j<6;j++)b.floor(west+4+j*10,y,zz+.44,.07,.178,j%2?'#f9cc44':pale,mark)
   }
@@ -84,7 +87,7 @@ function trackSurface(b){
   })
   const numLayer=b.palette.get(nums)
   numLayer.polygonOffset=true;numLayer.polygonOffsetFactor=-1;numLayer.polygonOffsetUnits=-3
-  b.quad([startLine-1.31,y,z+r],[startLine-1.31,y,z+outer],[startLine-.23,y,z+outer],[startLine-.23,y,z+r],'#ffffff',nums)
+  start.quad([startLine-1.31,y,z+r],[startLine-1.31,y,z+outer],[startLine-.23,y,z+outer],[startLine-.23,y,z+r],'#ffffff',nums)
   // Sport turf extends beyond the tangent, as in the 2013 study.
   const len=straight+2*TRACK.end,w=(r-TRACK.margin)*2
   for(let i=0;i<16;i++)b.floor(cx+len*((i+.5)/16-.5),y-.001,z,len/16,w,i%2?'#788727':'#6d7721','pitch-grass')
@@ -103,17 +106,17 @@ function trackSurface(b){
 }
 function addGoal(parent,g,i){
   const {width,height}=g
-  const w=width/2,h=height,d=1.58,k=.49,col='#eff4e9'
+  const w=width/2,h=height,d=i===1?1.982:1.58,k=i===1?1.54:.49,col='#f4f5ea'
   const b=parent.fork('球门 '+i,[g.x,y,g.z],g.yaw)
   const pipe=(a,c,r=.055)=>b.tube(a,c,r,r,col,'plain',8,{smooth:true})
   for(const x of [-w,w]){
     pipe([x,0,0],[x,h,0]);pipe([x,0,0],[x,.055,-d],.039)
-    pipe([x,.055,-d],[x,h,-k],.027);pipe([x,h,-k],[x,h,0],.034)
+    pipe([x,.055,-d],[x,h,-k],.039);pipe([x,h,-k],[x,h,0],.04)
     b.quad([x,0,0],[x,0,-d],[x,h,-k],[x,h,0],'#f4f1da','goal-net',[0,0,1.5,0,.55,2.15,0,2.15])
   }
   pipe([-w-.05,h,0],[w+.05,h,0],.064)
   pipe([-w,.055,-d],[w,.055,-d],.04)
-  pipe([-w,h,-k],[w,h,-k],.027)
+  pipe([-w,h,-k],[w,h,-k],.04)
   b.quad([-w,0,-d],[w,0,-d],[w,h,-k],[-w,h,-k],'#f6f3ec','goal-net',rectUV(width*1.08,2.3))
   b.quad([-w,h,0],[w,h,0],[w,h,-k],[-w,h,-k],'#f6f3ec','goal-net',rectUV(width*1.08,.52))
   b.contact(0,0,-.71,width*1.56,2.6,.32,true)
@@ -127,25 +130,44 @@ function stands(b){
   for(const x of [-86,-75,-64,-52,-41,-30]){
     b.box(x,y+.34,-157.462,1.39,.681,1.209,'#c6bca1','stone')
   }
-  b.box(-44,y+.43,-160.36,8.36,.85,2.71,'#677268','base')
-  b.box(-44,y+.852,-160.36,8.49,.11,2.8,'#dfdfd0','grain')
-  for(let i=0;i<4;i++)b.box(-39.44+i*.45,y+.408-i*.106,-160.36,.45,.824-i*.21,2.71,'#d2d4c7','grain')
+  b.box(-41.864,y+.581,-160.36,7.677,1.162,2.71,'#593e3c','base')
+  b.box(-41.864,y+1.148,-160.36,7.717,.075,2.763,'#b4ab99','grain')
+  // The pale steps face the track. Reuse the existing collision area.
+  for(let i=0;i<6;i++){
+    const h=1.155-.19*i,z=-159.371-i*.423
+    b.box(-46.86,y+h*.5,z,2.318,h,.43,'#eeeee5','grain')
+    b.box(-46.86,y+h,z,2.32,.041,.451,'#ffffef')
+  }
+  for(const x of [-48.07,-45.644]){
+    b.tube([x,y+1.288,-159.132],[x,y+.236,-161.611],.075,.069,'#fbf2e6','plain',6)
+  }
+  // A dark seat-side return and light horizontal rail show in the left
+  // corner of the low view. The occluded face stays undecorated.
+  b.box(-38.009,y+.862,-160.36,.14,1.718,2.652,'#3d3030','base')
+  b.box(-37.922,y+.937,-160.36,.043,.628,2.649,'#392e26')
+  for(let j=0;j<=9;j++){
+    b.box(-37.893,y+1.139,-161.631+j*.281,.058,.99,.042,'#c0c5ba')
+  }
+  for(const h of [.383,.614,1.633])b.box(-37.924,y+h,-160.36,.11,.054,2.655,'#b6ada6')
   for(let k=0;k<3;k++){
     const x=-45.16+k*1.19,h=k===1?11.68:10.75
-    b.post(x,-161.188,y+.88,h,.094,'#d9deda','metal',10,.05)
-    b.orb(x,y+.88+h,-161.188,.115,.115,.115,'#ceb269','metal',7,5)
+    b.post(x,-161.188,y+1.17,h,.094,'#d9deda','metal',10,.05)
+    b.orb(x,y+1.17+h,-161.188,.115,.115,.115,'#ceb269','metal',7,5)
     for(let j=0;j<10;j++){
-      const p=i=>[x+.065+i*.16,y+.63+h+Math.sin(i*.66)*.092-i*.036,-161.188+Math.sin(i*.72+k)*.117]
-      const d=v=>[v[0],v[1]-1.02,v[2]]
+      const p=i=>[x+.065+i*.088,y+.82+h+Math.sin(i*.66)*.071-i*.095,-161.188+Math.sin(i*.72+k)*.086]
+      const d=v=>[v[0]+.1,v[1]-1.6,v[2]-.046]
       const a=p(j),c=p(j+1)
       b.quad(d(a),d(c),c,a,k===1?'#b53932':k===2?'#a68656':'#a73c32','both')
     }
   }
   // Edging and short bands of the low platform seen from the sprint lanes.
-  for(let i=0;i<4;i++){
-    b.box(-47.47+i*2.18,y+.514,-161.684,2.168,.52,.092,'#a2a397','base')
-    b.box(-47.47+i*2.18,y+.823,-161.69,2.191,.058,.119,'#fff2d5')
+  for(let i=0;i<5;i++){
+    b.box(-44.851+i*1.511,y+.379,-161.686,1.438,.69,.08,'#ddd7c3','base')
+    b.box(-44.851+i*1.511,y+.82,-161.69,1.493,.174,.119,'#76524c')
+    b.box(-44.851+i*1.511,y+1.61,-161.413,1.544,.916,.53,'#222822','base')
   }
+}
+function parked(b){
   // Portable low hurdles parked against the green apron.
   for(let j=0;j<5;j++){
     const x=2.94+j*.39,zz=-184.39
@@ -160,7 +182,19 @@ function stands(b){
 export function athletics(root){
   const b=root.fork('红跑道')
   sportsPaint(b.palette)
-  trackSurface(b)
+  const lighting=coatTrack(b.palette)
+  const start=b.fork('五道的起点')
+  start.group.userData.dynamicBounds=true
+  trackSurface(b,start)
   goals.forEach((g,i)=>addGoal(b,g,i))
   stands(b)
+  const stored=b.fork('平日的跨栏架')
+  parked(stored)
+  const props=raceDay(b,stored)
+  return photo=>{
+    // Move the row of lane numbers only in the old straight photo.
+    start.group.position.x=photo==='straight'?1.81:0
+    lighting(photo)
+    return props(photo)
+  }
 }

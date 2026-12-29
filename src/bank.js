@@ -2,6 +2,7 @@ import {rng,clamp,PI} from './math.js'
 import {rectUV,shade,blend} from './mesh.js'
 import {tree,shrub,card} from './trees.js'
 import {TRACK} from './oval.js'
+import {curtains,behindGrove} from './field-garden.js'
 import eye from './field.json' with {type:'json'}
 
 // The straight fixes an angle, not a depth. The raised western end was
@@ -47,7 +48,7 @@ function hangingGarden(b,y,depth,elevation){
       const t=(j+pick(0,.73))/n
       const point=p(t),w=pick(.284,.664)*(1-.41*t)
       const ink=shade(green,pick(.49,1.34)*(1.09-.29*t))
-      card(b,point,[w,pick(-.113,.12),w*.36],[.31*w,w*pick(1.04,1.83),.12],ink,j%3?'spray-leaf':'spray-mass',[-.37,pick(-.06,.74),.83])
+      card(b,point,[w,pick(-.113,.12),w*.58],[.31*w,w*pick(1.04,1.83),.12],ink,j%3?'spray-leaf':'spray-mass',[-.59,pick(-.06,.74),.652])
     }
   }
 }
@@ -57,7 +58,11 @@ export function fieldBank(root) {
   // Keep the east bank's independent foliage pattern when the west end is cleared.
   const rnd=rng(b.palette.low?1355136961:3243282145)
   const depth=x=>-210.65+clamp((x+17)/40)*8.72
+  const bulge=(x,c,w)=>Math.exp(-(((x-c)/w)**2))
   const elevation=x=>5.1+13.47*clamp((x+50)/51)-2.58*clamp((x-3)/16)
+    +1.948*bulge(x,-7.09,2.694)-.74*bulge(x,-.19,2.14)+.673*bulge(x,6.5,3.22)
+    +3.15*bulge(x,-57.6,11.37)-1.26*bulge(x,14,2.8)
+    -2.046*bulge(x,-12.77,3.31)-1.844*bulge(x,-10.853,1.95)
   const tone=t=>blend('#294134','#70a044',t)
   // From the straight, the lower salmon-coloured storeys of the towers are visible
   // over a low boundary, next to a thin strip of pink. No signs are recreated.
@@ -86,7 +91,8 @@ export function fieldBank(root) {
       for(let k=0;k<n;k++){
         const o=[xx+rnd(-2.2,2.2),y+h*t+rnd(-1.8,1.8),zh+rnd(1.05,1.92)]
         const w=rnd(.91,1.87)
-        card(b,o,[w,.26,rnd(-.68,.68)],[rnd(-.66,.73),rnd(1.92,3.12),-.2],shade(c,rnd(.57,1.29)),k%3===0?'spray-leaf':'spray-mass',[.1,.32,.93])
+        const normal=x<-10?[-.571,.161,.788]:[-.36+.187*Math.cos(k),.322,.791]
+        card(b,o,[w,.26,rnd(-.68,.68)+.427],[rnd(-.66,.73),rnd(1.92,3.12),-.2],shade(c,rnd(.57,1.29)),k%3===0?'spray-leaf':'spray-mass',normal)
       }
     }
     for(let j=0;j<2;j++){
@@ -106,6 +112,7 @@ export function fieldBank(root) {
     }
   }
   hangingGarden(b,y,depth,elevation)
+  curtains(b,depth,elevation)
   for(let x=-96;x<-16;x+=8.1){
     const h=rnd(6.92,9.62),w=rnd(7.5,10),seed=Math.round(rnd(1,3511))
     if(x>-68)tree(b,x,y,x<-42?-212.491:-208.34,h,w,'banyan',seed,0)
@@ -155,4 +162,5 @@ export function fieldBank(root) {
   tree(b,11.38,y+1,-190.47,9.32,9.67,'banyan',863,2)
   tree(b,17.32,y,-194.01,11.19,8.48,'banyan',826,2)
   for(let j=0;j<7;j++)shrub(b,14.9+j*1.53,y+1.6,-192.37,1.58,rnd(1.26,2.26),1.55,'#425633')
+  behindGrove(root)
 }

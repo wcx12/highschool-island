@@ -28,12 +28,23 @@ test('outbound sources are fixed HTTPS links without tracking or credentials',()
       unique.add(link)
     }
   }
-  assert.equal(unique.size,23)
+  assert.equal(unique.size,25)
+})
+test('The two field sources credit both the photo and its page with distinct dates',()=>{
+  for(const [key,code,dates] of [['curve',9002,/2018.*上午.*2019/],['straight',8994,/2013.*下午.*2011/]]){
+    assert.equal(photoNotes[key].source,'https://bashu.com.cn/BsNew/'+code)
+    assert.match(photoNotes[key].href,/^https:\/\/bashu\.com\.cn\/.+\.jpg$/)
+    assert.match(photoNotes[key].when,dates)
+    assert.match(photoNotes[key].when,/未经独立校准/)
+    assert.match(photoNotes[key].limit,/估算|没有实测/)
+  }
+  assert.equal(photoNotes.curve.related,'straight')
+  assert.equal(photoNotes.straight.related,'curve')
 })
 test('press credits, secondary collections, uncertain affiliation and dating are explicit',()=>{
   const keys=pred=>Object.keys(photoNotes).filter(k=>pred(photoNotes[k])).sort()
   assert.deepEqual(keys(n=>n.source?.includes('cnr.cn')),['bodhi','gate','motto'])
-  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['drizzle','lantern','reverse','row','xuai'])
+  assert.deepEqual(keys(n=>n.source?.includes('bashu.com.cn')),['curve','drizzle','lantern','reverse','row','straight','xuai'])
   assert.equal(photoNotes.row.source,'https://bashu.com.cn/BsNew/9078')
   assert.match(photoNotes.row.href,/\/files\/image\/20201004\/\d+\.JPG$/)
   for(const [key,day] of [['lantern',2],['row',2],['xuai',3],['drizzle',3]]){

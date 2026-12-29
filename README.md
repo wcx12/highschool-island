@@ -46,7 +46,9 @@
 
 在[至善楼侧面](https://wcx12.github.io/highschool-island/#photo-other)看穿过叶隙的阳光，能同时看见背光的钟盘和另一侧较亮的一面。转到[楼前俯瞰](https://wcx12.github.io/highschool-island/#photo-overlook)，可以看清树池和外廊。阳光方向由画面亮区估计，远坡上的树群为游戏补景。
 
-从[直道](https://wcx12.github.io/highschool-island/#photo-straight)看起点边的树、台阶和远楼，再转到[弯道](https://wcx12.github.io/highschool-island/#photo-curve)看树荫里的跑道和至善楼。两幅图用同一座操场，分别参考[室外运动场](https://bashu.com.cn/BsNew/8994)与[钟楼组图](https://bashu.com.cn/BsNew/9002)第一张。照片拍摄字段分别记录 2013 年和 2018 年，光线单独设置，跑道长度、树高和看台后方为游戏估算。可以从取景走去操场，在手记里选「站上起跑线」。
+在[直道](https://wcx12.github.io/highschool-island/#photo-straight)看六条白线穿过绿色边带旁的斜阳。点取景标题，选“换个角度看”，转到[弯道](https://wcx12.github.io/highschool-island/#photo-curve)看球门后垂下的藤叶。两幅取景共用跑步时的操场。点“去跑道”，可以从直道走到起点，或留在已经能互动的弯道。打开「田径场」选“站上起跑线”，按住空格或加速键就能冲刺。
+
+[校方室外运动场页面](https://bashu.com.cn/BsNew/8994)标注 2011 年，[直道原图](https://bashu.com.cn/up/img/20110414150023665653.jpg)的相机记录指向 2013 年 10 月 8 日下午。[钟楼组图](https://bashu.com.cn/BsNew/9002)页面标注 2019 年，[第一张照片](https://bashu.com.cn/files/image/20190410/6369048794632657432335108.jpg)的相机记录指向 2018 年 6 月 26 日上午。两张照片的光线和临时布置分别重绘。浅色小点被演绎为一只球。场边器材只参考了轮廓，白线编号在日常跑步时回到游戏起点。跑道长度、树高、坡面和高楼间距均由游戏估算，圈速只供玩家自己回看。
 
 在[一树一楼](https://wcx12.github.io/highschool-island/#photo-bodhi)看看分开的树梢、露出的蓝天、刷白的根部和钟盘里的菱形花纹。从[静远楼甲](https://wcx12.github.io/highschool-island/#photo-jia)再往回翻，梢头一簇黄叶会随取景换成绿叶。两幅图共用枝条。树池旁的木座与花木为游戏设计。两张主要取景的外观参考[校方供图的校庆报道](https://cq.cnr.cn/cqjy/2021jyyw/20230912/t20230912_526417442.shtml)中的[现代校门](https://mediabluk.cnr.cn/record/img/cnr/CNRCDP/2023/0912/163082f3baef42309a3a42de9223579c10.jpg)和[菩提树与至善楼](https://mediabluk.cnr.cn/record/img/cnr/CNRCDP/2023/0912/c56b41b6cddf4205bf3af28b68f176fd10.jpg)。
 
@@ -152,6 +154,7 @@ npm run test:cards
 | 钟面和玻璃材质、树冠换季、校庆红花切换、从树下返回手记 | `study-turn`、`bodhi` |
 | 鹿鸣广场取景、走到墙前选字、旧记录与画面切换 | `plaza` |
 | 雨后取景、临时布景收放、两种下载和走到廊下 | `drizzle` |
+| 直道、弯道、出处切换、下载净画面、回到起点、暂停和旧成绩 | `track-views` |
 | 走过勖艾广场、雨中穿拱、展板阅读与旧版站位恢复 | `xuai`、`arch-weather`、`exhibit`、`legacy-save` |
 | 沿路走的全部起终点、相机视线与拱廊的三角面相交测试 | `route-check`、`walk-random`、`arch-probes` |
 | 长廊步行、手动盖章、纪念页与清晰和省电模式切换 | `gallery` |

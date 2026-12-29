@@ -327,6 +327,23 @@ function tower(b) {
   const dial=clockSurface(b.palette)
   const dayMap=b.palette.get(dial).map,nightMap=b.palette.get(clockSurface(b.palette,true)).map
   const shaded=b.palette.define('shaded-clock',b.palette.get(dial).clone(),{casts:false})
+  // At 500 px the track-side face is about twenty pixels wide. Keep
+  // the existing dial and hands. Restore the contrast between their
+  // dark strokes and the lighter ground after mip filtering.
+  const dialContrast=b.palette.dialContrast={value:0}
+  b.palette.get(shaded).onBeforeCompile=shader=>{
+    shader.uniforms.dialContrast=dialContrast
+    shader.fragmentShader='uniform float dialContrast;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      #ifdef USE_MAP
+        vec2 extent=fwidth(vMapUv);
+        float small=smoothstep(.006,.043,max(extent.x,extent.y));
+        float density=dot(diffuseColor.rgb/max(diffuse,vec3(.01)),vec3(.213,.715,.072));
+        float paper=pow(smoothstep(.012,.996,density),3.747);
+        vec3 dial=mix(vec3(.006,.008,.005),vec3(.906,.821,.389),paper);
+        diffuseColor.rgb=mix(diffuseColor.rgb,dial,dialContrast*small);
+      #endif`)
+  }
   const glass=b.palette.get('window').clone()
   glass.roughness=.76
   glass.metalness=.23
@@ -385,7 +402,7 @@ function tower(b) {
       for(const y of [1.014,2.023])q.box(.167,h0+y,.319,1.751,.027,.061,'#292a36')
       q.box(.167,h0+3.162,.357,2.11,.085,.249,'#282439','tower-slate')
     }
-    if(track)hallName(q,.084,-.066,h0-6.566,true)
+    if(track)hallName(q,-.042,-.116,h0-7.014,true)
   }
   display('广场面',w,[w/2,0,0],0)
   display('跑道面',d,[0,0,-d/2],-PI/2)
@@ -407,7 +424,42 @@ function tower(b) {
   }
   return night=>{b.palette.get(dial).map=b.palette.get(shaded).map=night?nightMap:dayMap}
 }
+// The raised corner on the track side can also be seen by the bodhi
+// and under the angled clock. This short return catches morning light.
+// Its upper profile is estimated from the two oblique views.
+const cornerTop=[[-34.157,21.241],[-33.133,22.515],[-32.041,22.136],[-31.404,22.41]]
+function cornerPier(b){
+  const base=first,top=cornerTop[0][1]
+  const left=-34.227,front=.459,back=-1.726
+  const side=(back+front)/2,length=front-back
+  b.box(left,(base+top)*.5,side,.177,top-base,length,'#ffefd8','stone')
+  b.box(left+.112,(base+top)*.5,front,.118,top-base,.082,'#826650','base')
+  b.box(-31.719,(base+22.041)*.5,.339,.303,22.041-base,.235,'#efdbc1','stone')
+  for(let k=2;k<=5;k++){
+    for(const [dy,h,r,ink] of [[-.421,.111,.088,'#9b7453'],[-.291,.162,.043,'#ebdab2'],[.078,.095,.147,'#ffe7cb']]){
+      b.box(left-r,floors[k]+dy,side,.195,h,length+.076,ink,'grain')
+    }
+  }
+  for(let j=1;j<cornerTop.length;j++){
+    const [l,a]=cornerTop[j-1],[r,c]=cornerTop[j]
+    const u=[l,a,front],v=[r,c,front],w=[r,c,back],q=[l,a,back]
+    b.quad([l,20.332,front],[r,20.332,front],v,u,'#e1ccaf','stone',rectUV(r-l,1.72))
+    b.quad([l,20.332,back],q,w,[r,20.332,back],'#958378')
+    b.quad(u,v,w,q,'#786759','grain')
+    const high=t=>[t[0],t[1]+.071,t[2]+.065]
+    b.quad(u,v,high(v),high(u),'#65564a','both')
+    if(j===1)b.quad([l,20.33,back],[l,20.33,front],u,q,'#fff1db')
+    if(j===cornerTop.length-1)b.quad([r,20.33,front],[r,20.33,back],w,v,'#b3a292')
+  }
+  b.box(left-.096,top+.049,side,.143,.097,length+.343,'#efcf9e','grain')
+  // Short horizontal bands on the reveal meet the posts on the front.
+  for(const dy of [-.12,.51]){
+    b.box(-33.064,21.096+dy,front+.041,2.107,.082,.156,'#8d7663','base')
+    b.box(-33.064,21.206+dy,front+.036,2.115,.144,.131,'#ffebc5','stone')
+  }
+}
 function endWalls(b){
+  cornerPier(b)
   for(const s of [-1,1]){
     const x=s*(W/2+p.end/2)
     const endZ=p.corner

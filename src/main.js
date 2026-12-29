@@ -187,7 +187,9 @@ function photo(key){
   $('shotTitle').textContent=SHOTS[key].label
   $('readSource').setAttribute('aria-label','查看'+SHOTS[key].label+'的取景出处')
   const order=Object.keys(SHOTS)
-  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':['xuai','lantern','row','drizzle'].includes(key)?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
+  const prefix=key==='leaves'?'校景习作 · 地点待考':key==='zhengxin'?'校方旧照 · 2019':
+    key==='straight'?'校方旧照 · 2013':key==='curve'?'校方旧照 · 2018':
+    ['xuai','lantern','row','drizzle'].includes(key)?'校方图集 · 2020':key==='festival'?'临时布景 · 2023':'黄花园 · 取景'
   $('lens').textContent=prefix+'　'+String(order.indexOf(key)+1).padStart(2,'0')+' / '+order.length
   const action=fromPhoto(key)
   const enter=$('enterShot')
@@ -1080,6 +1082,12 @@ function init(launchWalk=false){
         return {low:visible('树下 · 低枝'),frame:visible('菩提树 · 斜撑与绿篱'),flowers:visible('树下 · 九十周年红花'),sign:!!festival?.visible}
       },
       get planes(){return {panels:world.planes.active}},
+      get track(){
+        const group=name=>world.scene.getObjectByName(name)
+        return {bend:group('弯道的场边器材').visible,dashes:world.palette.get('relay-lines').visible,
+          stripe:group('直道的旧标记').visible,frames:group('平日的跨栏架').visible,
+          offset:group('五道的起点').position.x,backlight:world.palette.leafBacklight.value}
+      },
       get drizzle(){return !!drizzle?.group.visible},
       get slate(){return !!drizzle?.group.visible&&drizzle.water.visible},
       get leaves(){return leaves?.info()||{active:false,draws:0}},

@@ -52,8 +52,8 @@ export const hallScript=[
 // The colours are dark bronze at the edge, with a slightly cooler face.
 export function hallName(b,z,x0=0,y0=0,vertical=false){
   for(const [i,letter] of hallScript.entries()){
-    const sx=vertical?1.394:letter.w,sy=vertical?1.454:letter.h
-    const x=x0+(vertical?0:letter.x),y=y0+(vertical?(1-i)*1.917:letter.y)
+    const sx=vertical?1.206:letter.w,sy=vertical?1.166:letter.h
+    const x=x0+(vertical?0:letter.x),y=y0+(vertical?(1-i)*1.695:letter.y)
     for(const [j,s] of letter.ink.entries()){
       const pts=outline(s,sx,sy)
       const contour=ShapeUtils.triangulateShape(pts,[])

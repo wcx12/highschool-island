@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fieldSkyGLSL} from './field-sky.js'
 import {nightSkyGLSL} from './night-sky.js'
 import {clamp} from './math.js'
 
@@ -13,7 +14,7 @@ void main(){
 const skyFrag=`
 varying vec3 ray;
 uniform vec3 zenith, horizon, sun, glow;
-uniform float cloudiness, time, stars, embers, fair;
+uniform float cloudiness, time, stars, embers, fair, fieldDay;
 uniform vec2 skyEast;
 float hash21(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);
@@ -36,6 +37,7 @@ float vapour(vec2 p){
   return v;
 }
 ${nightSkyGLSL}
+${fieldSkyGLSL}
 void main(){
   vec3 d=normalize(ray);
   float y=max(d.y,0.);
@@ -43,7 +45,9 @@ void main(){
   vec3 c=mix(horizon,zenith,pow(smoothstep(-.04,.7,y),.48));
   float rd=max(0.,dot(d,sun));
   c+=glow*(pow(rd,7.)*.19+pow(rd,90.)*.23+pow(rd,1800.)*.75+smoothstep(.99979,.99991,rd)*2.);
-  if(d.y>0.001){
+  if(d.y>0.001&&abs(fieldDay)>.5){
+    c=stadiumSky(d,fieldDay);
+  }else if(d.y>0.001){
     vec2 uv=d.xz/(d.y+.075)*vec2(1.8,2.35);
     uv+=time*vec2(.006,.002);
     float f=vapour(uv);
@@ -89,8 +93,8 @@ export const SKIES={
   displayDay:{label:'广场 · 云下',zenith:'#ffffff',horizon:'#faffff',sky:'#e4f5ff',ground:'#e4e6e6',ambient:3.62,beam:'#fff9df',brightness:1.95,glow:'#fbf8f4',sun:[-.51,1.06,.29],mist:'#eff7ff',density:.0046,cloud:.3,stars:0},
   drizzle:{label:'树下 · 雨后',zenith:'#ffffff',horizon:'#ffffff',sky:'#d9f5ff',ground:'#e4edfc',ambient:3.04,beam:'#ffffff',brightness:.64,glow:'#ffffff',sun:[-.76,1.16,.36],mist:'#dcf7ff',density:.0039,cloud:.27,stars:0},
   highGarden:{label:'楼前 · 俯望',zenith:'#b2d3ff',horizon:'#e0fffa',sky:'#d3e9ff',ground:'#e7d4c3',ambient:1.22,beam:'#fff8d7',brightness:3.97,glow:'#fffde8',sun:[-.684,.65,-.974],mist:'#c5fff0',density:.00293,cloud:.31,stars:0},
-  curveDay:{label:'弯道 · 树荫',dial:'#dfcb93',zenith:'#436e98',horizon:'#d1e1ea',sky:'#b6cefd',ground:'#e5c9ba',ambient:.325,beam:'#ffefcf',brightness:4.69,glow:'#f4fcff',sun:[-.611,.309,1.009],mist:'#a2bbce',density:.00105,cloud:.408,stars:0},
-  trackDay:{label:'直道 · 斜阳',zenith:'#a5bbd6',horizon:'#f3e6d7',sky:'#cce2fa',ground:'#e2bc8f',ambient:.654,beam:'#fff1ce',brightness:4.69,glow:'#ffe5c1',sun:[.79,1.189,.363],mist:'#f1e0d7',density:.00123,cloud:.16,stars:0},
+  curveDay:{label:'弯道 · 树荫',dial:'#dfcb93',zenith:'#436e98',horizon:'#d1e1ea',sky:'#b6cefd',ground:'#e5c9ba',ambient:.459,beam:'#fff2d8',brightness:4.17,glow:'#f4fcff',sun:[-.784,.566,-.126],mist:'#a2bbce',density:.00105,cloud:.408,stars:0},
+  trackDay:{label:'直道 · 斜阳',zenith:'#a5bbd6',horizon:'#f3e6d7',sky:'#cce2fa',ground:'#e2bc8f',ambient:.215,beam:'#fff1ce',brightness:5.2,glow:'#ffe5c1',sun:[.934,1.385,.27],mist:'#f1e0d7',density:.00123,cloud:.16,stars:0},
   noir:{label:'冬夜自习',zenith:'#161125',horizon:'#583342',sky:'#9a90cf',ground:'#9c677e',ambient:.307,beam:'#d87962',brightness:.096,glow:'#c07460',sun:[-.47,.31,-.58],mist:'#492e38',density:.0051,cloud:.04,stars:1},
   oldLibrary:{label:'书窗 · 秋晨',zenith:'#87aacf',horizon:'#f5f4ef',sky:'#dae6f4',ground:'#dfc9a4',ambient:1.61,beam:'#fff4dc',brightness:3.73,glow:'#fffee1',sun:[.29,.84,.91],mist:'#f7efe6',density:.0028,cloud:.073,stars:0},
   porch:{label:'知行 · 午间',zenith:'#8ab1cf',horizon:'#fbf2ec',sky:'#e1eafc',ground:'#e3d4cc',ambient:2.673,beam:'#fff8ed',brightness:3.27,glow:'#ffeacf',sun:[.93,.94,-.16],mist:'#dfe6ef',density:.0014,cloud:.22,stars:0},
@@ -116,7 +120,7 @@ export function makeLight(scene,renderer,palette,tier='high'){
   for(const name of ['zenith','horizon','glow'])uniforms[name]={value:new T.Color()}
   uniforms.sun={value:new T.Vector3()}
   uniforms.skyEast={value:new T.Vector2()}
-  for(const name of ['cloudiness','time','stars','embers','fair'])uniforms[name]={value:0}
+  for(const name of ['cloudiness','time','stars','embers','fair','fieldDay'])uniforms[name]={value:0}
   const sky=new T.Mesh(new T.SphereGeometry(1,36,18),new T.ShaderMaterial({
     uniforms,vertexShader:skyVert,fragmentShader:skyFrag,side:T.BackSide,depthTest:false,depthWrite:false
   }))
@@ -159,6 +163,9 @@ export function makeLight(scene,renderer,palette,tier='high'){
     dir.fromArray(s.sun).normalize().applyAxisAngle(new T.Vector3(0,1,0),turn)
     uniforms.sun.value.copy(dir)
     uniforms.cloudiness.value=s.cloud
+    uniforms.fieldDay.value=name==='curveDay'?1:name==='trackDay'?-1:0
+    if(palette.leafBacklight)palette.leafBacklight.value=name==='curveDay'?(s.backlight??1.421):0
+    if(palette.dialContrast)palette.dialContrast.value=name==='curveDay'?1:0
     uniforms.fair.value=name==='gate'?1:name==='reverse'?-1:0
     uniforms.skyEast.value.set(Math.cos(turn),-Math.sin(turn))
     uniforms.stars.value=s.stars
@@ -190,8 +197,8 @@ export function makeLight(scene,renderer,palette,tier='high'){
         name==='highGarden'?[5.16,3.81,2.17]:name==='ceremony'?[1.441,1.16,.83]:[1.83,1.27,.774]
       if(palette.store.has('limewash'))palette.get('limewash').color.setRGB(...white)
       palette.get('spray-leaf').alphaTest=name==='lateSun'?.63:name==='highGarden'?.42:.34
-      palette.get('shaded-clock').color.set(name==='lateSun'?'#e7e9e2':name==='curveDay'?'#8e805c':s.dial||'#ffffff')
-      palette.get('tower-glass').emissive.set(name==='lateSun'?'#5083ad':name==='curveDay'?'#081e2c':'#101724')
+      palette.get('shaded-clock').color.set(name==='lateSun'?'#e7e9e2':name==='curveDay'?'#9d966c':s.dial||'#ffffff')
+      palette.get('tower-glass').emissive.set(name==='lateSun'?'#5083ad':name==='curveDay'?'#334455':'#101724')
       palette.get('hall-window-panes').emissive.set(name==='noir'?'#040406':name==='blue'?'#110d0e':'#0b1115')
     }
     palette.get('lantern').emissive.set(name==='noir'?'#34272f':name==='blue'?'#ffe2a0':'#937044')

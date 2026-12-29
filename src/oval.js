@@ -46,7 +46,7 @@ export function onLane(p){
 export const trackPin=lanePoint(0)
 export const goals=[
   {x:.81,z:-191.14,width:5.41,height:2.01,yaw:-1.146},
-  {x:east+.64,z:z-3.9,width:5.86,height:2.12,yaw:-PI/2},
+  {x:east+.64,z:z-3.9,width:5.86,height:2.34,yaw:-PI/2},
   {x:west-.64,z:z-3.9,width:5.86,height:2.12,yaw:PI/2}
 ]
 export const goalPosts=goals.flatMap(g=>[-1,1].map(s=>[g.x+Math.cos(g.yaw)*s*g.width/2,g.z-Math.sin(g.yaw)*s*g.width/2,.09]))

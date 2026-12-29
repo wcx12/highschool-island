@@ -27,7 +27,8 @@ await exercise('study-turn',async({open,p,shot,tap,state})=>{
   // Include the temporary flower display, both clock faces and the patterned
   // avenue glass. Compare repeat visits at the screen's own aspect ratio.
   const sequence=['bodhi','jia','nocturne','other','overlook','anniversary','festival',
-    'avenue','bookSide','drizzle','jia','curve','jia','drizzle','festival','other','curve','avenue','bookSide',
+    'avenue','bookSide','drizzle','jia','curve','straight','jia','drizzle','festival','other',
+    'straight','curve','avenue','bookSide',
     'anniversary','nocturne','overlook','bodhi']
   for(const key of sequence){
     if(frames.length){

@@ -9,6 +9,7 @@ import study from './study.json' with {type:'json'}
 
 export function foliageMaterials(palette){
   const wind={value:0}
+  const backlight=palette.leafBacklight={value:0}
   for(let variety of ['leaf','mass','palm','flower']){
     const id='spray-'+variety
     palette.illustration(id,512,512,(g,w,h)=>{
@@ -71,12 +72,24 @@ export function foliageMaterials(palette){
     mat.shadowSide=T.DoubleSide
     mat.onBeforeCompile=shader=>{
       shader.uniforms.leafTime=wind
+      shader.uniforms.leafBacklight=backlight
       shader.vertexShader='uniform float leafTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
         vec3 wp=(modelMatrix*vec4(position,1.)).xyz;
         float sway=(.018+.004*min(abs(wp.y),15.))*sin(wp.z*.51+wp.x*.8+leafTime*1.35);
         transformed.x+=sway*uv.y;
         transformed.z+=.014*cos(wp.x*3.1+leafTime*2.)*uv.y;`)
+      // Morning light through thin leaves at the edge of the playing
+      // field. Use the same light for the whole grove. Branches, grass
+      // and stone stay in shade. Use world normals, even on a tilted view.
+      shader.fragmentShader='uniform float leafBacklight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        if(leafBacklight>0.){
+          vec3 facing=inverseTransformDirection(normal,viewMatrix);
+          float transmitted=abs(dot(facing,vec3(-.804,.58,-.129)));
+          float rim=.135+.919*transmitted*transmitted;
+          outgoingLight+=diffuseColor.rgb*leafBacklight*rim*vec3(1.21,1.04,.348);
+        }
+        #include <opaque_fragment>`)
     }
     palette.define(id,mat)
     src.dispose()

@@ -84,7 +84,7 @@ function roundedTower(root,x,z,h,n,angle,k,lamps,scale=1){
   const windows=lamps.fork('山城零星灯光',base,angle),scatter=rng(k*3131)
   b.group.scale.setScalar(scale)
   windows.group.scale.setScalar(scale)
-  const salmon='#e38f7c',cream='#f7d5b7',dark='#534a4c',shale='#526d72'
+  const salmon='#f29878',cream='#ffe3c8',dark='#43393c',shale='#475562'
   const sill=7.73,top=h-3,dy=(top-sill)/n
   b.box(0,3.8,0,23.6,7.61,21.7,'#d59274','base')
   b.box(0,6.16,0,24.33,.66,22.44,dark,'grain')
@@ -109,19 +109,46 @@ function roundedTower(root,x,z,h,n,angle,k,lamps,scale=1){
     b.box(s*9.15,h-1.9,-.8,4.86,1.26,15.7,cream)
     b.box(s*9.75,h-1.12,-.8,4.16,.38,15.35,shale)
   }
-  const arc=(t,rad,Y)=>[Math.sin(t)*rad,Y,6.93+Math.cos(t)*rad]
-  const count=10
+  // The sunlit rounded balconies are wider than the windows beside
+  // them. A darker return, a light cap and an offset fin separate the
+  // two silhouettes. Depth, storey count and hidden faces are estimates.
+  const width=k===1?1.67:k===2?1.215:1
+  const arc=(t,rad,Y)=>[Math.sin(t)*rad*width,Y,6.93+Math.cos(t)*rad]
+  const count=k===1?14:10
+  if(k!==3){
+    const left=k===1?-16.679:-12.371,edge=k===1?8.521:6.953
+    const inner=k===1?-9.4:-8.058
+    const len=inner-left,mid=(left+inner)*.5
+    const crown=k===1?h+1.897:h+1.003
+    b.box(mid,(top+sill)*.5,1.274,len+.136,top-sill,11.502,'#c67859')
+    b.panel(mid,(top+sill)*.5,7.043,len-.15,top-sill,'#fac298','city-ledger',0,rectUV(.654,n/4))
+    b.box(left,(crown+sill)/2,edge-.569,.736,crown-sill,1.4,'#fff6e5')
+    b.box(left+.598,(crown+sill)/2,edge-.837,.548,crown-sill,1.22,'#896754')
+    b.box(left+1.533,(top+sill)/2,edge-2.133,1.639,top-sill,3.566,'#fd8b56')
+    b.box(mid,crown-.473,edge-.109,len+1.559,.356,.984,'#393e40')
+    b.box(mid,crown-.191,edge-.114,len+2.629,.273,1.146,'#b1b9b5')
+    b.box(mid,top+.057,7.36,len+.469,.622,.535,'#5f524d')
+    if(k===1){
+      b.box(left-1.983,(top+sill)*.5-3.38,1.134,3.925,top-sill-6.76,8.567,'#de6748')
+      b.box(left-3.198,(top+sill)*.5-3.42,5.419,.483,top-sill-6.84,.367,'#a05238')
+      b.box(6.775,h-.853,8.241,.576,4.542,.761,'#504138')
+      b.box(6.775,h+1.358,8.243,1.199,.354,1.897,'#394656')
+    }
+  }
   for(let i=0;i<count;i++){
     const a=(i/count-.5)*PI,d=((i+1)/count-.5)*PI
     const A=arc(a,4.12,sill),C=arc(d,4.12,sill)
-    b.quad(A,C,arc(d,4.12,top),arc(a,4.12,top),'#e4c6a5','city-ledger',rectUV(.18,n/4,i*.18,0))
+    b.quad(A,C,arc(d,4.12,top),arc(a,4.12,top),k===3?'#e4c6a5':'#cec1b2','city-ledger',rectUV(.207,n/4,i*.207,0))
     if(i%2===0){
       const [x,y,z]=arc(a,4.29,sill)
       b.box(x,(top+sill)/2,z,.27,top-sill,.27,cream)
     }
     for(let j=0;j<=n;j++){
       const y=sill+dy*j,t=j===n
-      b.quad(arc(a,4.59,y-.32),arc(d,4.59,y-.32),arc(d,4.59,y+.07),arc(a,4.59,y+.07),t?shale:cream)
+      b.quad(arc(a,4.59,y-.423),arc(d,4.59,y-.423),arc(d,4.59,y+.11),arc(a,4.59,y+.11),t?shale:cream)
+      if(k!==3&&!b.palette.low){
+        b.quad(arc(a,4.22,y-.847),arc(d,4.22,y-.847),arc(d,4.22,y-.437),arc(a,4.22,y-.437),dark)
+      }
       b.quad(arc(a,4.58,y+.061),arc(d,4.58,y+.061),arc(d,4.06,y+.061),arc(a,4.06,y+.061),dark)
     }
     for(let k=0;k<2;k++){
@@ -156,9 +183,9 @@ export function cityWest(root){
   // Exterior silhouette after the school sports photograph. Distant volume spacing is invented.
   const lamps=root.fork('山城夜灯')
   lamps.group.visible=false
-  roundedTower(root,-120.3,-220.22,105.8,31,1.12,1,lamps,1.14)
-  roundedTower(root,-148.2,-202.7,83.7,25,1.26,2,lamps,1.34)
-  roundedTower(root,-130.762,-240.337,110.36,33,1.117,3,lamps)
+  roundedTower(root,-118.21,-226.61,101.98,30,1.09,1,lamps,1.14)
+  roundedTower(root,-147.25,-206.26,84.94,25,1.26,2,lamps,1.34)
+  roundedTower(root,-130.762,-240.337,114.16,33,1.117,3,lamps)
   const b=root.fork('层层楼影')
   // Move the three invented middle blocks along the sports photograph's
   // sight lines. They must not break the swathe of sky over the gate.
@@ -167,8 +194,8 @@ export function cityWest(root){
   near.group.scale.setScalar(scale)
   for(const [i,v] of [
     [-108,-267,19,20,58,'#ddceb3','row'],[-86,-276,15,22,58,'#b9b7b1','row'],
-    [-75,-284,16,23,63,'#cec6b1','grid'],[-57,-265,24,28,52,'#ddccb3','row'],
-    [-42,-279,21,19,64,'#9baeb0','grid'],[-21,-284,17,22,62,'#b9bfbc','grid'],
+    [-75,-284,16,23,63,'#cec6b1','grid'],[-57,-265,24,28,50.9,'#ddccb3','row'],
+    [-42,-279,21,19,54.47,'#9baeb0','grid'],[-21,-284,17,22,41.1,'#b9bfbc','grid'],
     [-126,-289,15,18,52,'#dfd2c0','row']
   ].entries())highRise(i>=3&&i<=5?near:b,...v,-4,18,i*11+57)
   return lamps.group
